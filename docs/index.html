@@ -35,6 +35,13 @@ section h2 { font-size: 26px; margin: 8px 0 4px; }
 .note { background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--yellow); border-radius: 10px; padding: 16px 20px; margin: 0 0 48px; }
 kbd { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--bg); border: 1px solid var(--border); border-radius: 5px; padding: 1px 6px; }
 pre { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; overflow-x: auto; font-size: 14px; }
+.shots-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.shots-head h2 { margin: 0; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--card); }
+.seg button { font: inherit; font-size: 14px; padding: 7px 14px; border: 0; background: transparent; color: var(--muted); cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--border); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; padding: 8px 0 40px; align-items: start; }
 .shots img { width: 100%; height: auto; border: 1px solid var(--border); border-radius: 12px; background: #fff; display: block; }
 .wide { grid-column: 1 / -1; }
@@ -53,10 +60,21 @@ footer { color: var(--muted); font-size: 14px; text-align: center; padding: 32px
 </header>
 
 <main class="wrap">
-  <section class="shots" aria-label="Screenshots">
-    <img src="screenshots/command-palette.png" alt="Command palette filtering snooze actions" width="560" height="445">
-    <img src="screenshots/message-ai-summary.png" alt="Message panel with an AI summary, snooze, unsubscribe and tracker report" width="600" height="700">
-    <img class="wide" src="screenshots/options.png" alt="Options page: every feature can be switched off and configured" width="1280" height="860">
+  <section aria-labelledby="shots-title">
+    <div class="shots-head">
+      <h2 id="shots-title">Screenshots</h2>
+      <div class="seg" role="group" aria-label="Screenshot language">
+        <button type="button" data-lang="en" aria-pressed="true">English</button>
+        <button type="button" data-lang="es" aria-pressed="false" lang="es">Español</button>
+      </div>
+    </div>
+    <div class="shots">
+      <img data-shot="command-palette" src="screenshots/command-palette.png" alt="Command palette filtering snooze actions" width="560" height="445">
+      <img data-shot="message-ai-summary" src="screenshots/message-ai-summary.png" alt="Message panel with an AI summary, snooze, unsubscribe and tracker report" width="600" height="700">
+      <img data-shot="compose" src="screenshots/compose.png" alt="Compose panel with send later, follow-up reminder, snippets and AI writing tools" width="560" height="540">
+      <img class="wide" data-shot="options" src="screenshots/options.png" alt="Options page: every feature can be switched off and configured" width="1280" height="860">
+      <img class="wide" data-shot="dashboard" src="screenshots/dashboard.png" alt="Dashboard listing snoozed messages" width="1200" height="400">
+    </div>
   </section>
 
   <section>
@@ -87,5 +105,17 @@ footer { color: var(--muted); font-size: 14px; text-align: center; padding: 32px
 </main>
 
 <footer class="wrap">Thunder Lightning · MPL-2.0 licence · Not affiliated with Mozilla or MZLA Technologies.</footer>
+<script>
+(() => {
+  const imgs = document.querySelectorAll("img[data-shot]");
+  const btns = document.querySelectorAll(".seg button");
+  const show = (lang) => {
+    imgs.forEach((img) => { img.src = `screenshots/${lang === "es" ? "es/" : ""}${img.dataset.shot}.png`; });
+    btns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+  };
+  btns.forEach((b) => b.addEventListener("click", () => show(b.dataset.lang)));
+  if ((navigator.language || "").toLowerCase().startsWith("es")) show("es");
+})();
+</script>
 </body>
 </html>
