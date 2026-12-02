@@ -1,62 +1,62 @@
 # ⚡ Thunder Lightning
 
-**Las funciones de los clientes de correo "de vanguardia" (Superhuman, Spark, HEY, Gmail, Outlook, Apple Mail…), dentro de Thunderbird.** Cada función se puede activar o desactivar y configurar al detalle desde las opciones del complemento.
+**Features from today's leading mail clients (Superhuman, Spark, HEY, Gmail, Outlook, Apple Mail…), in Thunderbird.** You can turn each feature on or off and configure it in detail from the add-on's options.
 
-> *English:* A Thunderbird MailExtension (TB ≥ 128, Manifest V3) that adds snooze, send later, undo send, follow-up reminders, split inbox, a HEY-style screener, one-click unsubscribe, tracker detection, snippets, a command palette and an AI assistant (Claude, on-device Apple Intelligence or Ollama). Every feature can be turned on or off and is configurable in detail.
+Thunder Lightning is a Thunderbird MailExtension (Thunderbird 128 or later, Manifest V3).
 
-## Funciones
+## Features
 
-| Módulo | Qué hace |
+| Module | What it does |
 |---|---|
-| **Paleta de comandos** (`Ctrl+Shift+L`) | Búsqueda difusa de todas las acciones, ir a carpeta, filtrar por categoría, acciones recientes. |
-| **Posponer (snooze)** | Oculta mensajes hasta una fecha. Ofrece presets, lenguaje natural («mañana 9:30», «viernes», «en 3 días») y vuelta anticipada si llega una respuesta. Puede mover a una carpeta o solo etiquetar. |
-| **Envío programado** | Programa el envío desde la ventana de redacción. Gestiona los envíos que se perdieron con Thunderbird cerrado (enviar, preguntar u omitir). |
-| **Deshacer envío** | Ventana de cuenta atrás configurable para cancelar un envío, con exclusiones por destinatario. |
-| **Seguimientos** | Avisa si no te responden en N días (laborables opcionales): notifica, etiqueta, marca o prepara un borrador de recordatorio, también con IA. |
-| **Bandeja dividida** | Clasifica en Importante, Newsletters, Notificaciones, Recibos, Calendario y categorías propias con reglas (de, para, asunto, cabeceras, regex). |
-| **Screener** | Los remitentes nuevos esperan tu aprobación. Puedes permitirlos o bloquearlos, y sembrar la lista desde Enviados. |
-| **Bajas de suscripción** | Baja en un clic (RFC 8058), por mailto o abriendo la web. Incluye un panel de remitentes y acciones posteriores. |
-| **Detección de rastreadores** | Marca píxeles espía y enlaces con rastreo en los mensajes que abres. |
-| **Snippets** | Plantillas con variables (`{{to.firstName}}`, `{{date+2d}}`, `{{ask:Hora\|10:00}}`…) y atajos. |
-| **Asistente IA** | Resume mensajes e hilos, propone respuestas rápidas, redacta respuestas, mejora, corrige, acorta, cambia el tono, traduce y extrae tareas. Los prompts se pueden editar. |
+| **Command palette** (`Ctrl+Shift+L`) | Fuzzy search over every action, plus jump to folder, filter by category and recent actions. |
+| **Snooze** | Hides messages until a chosen time. You can pick a preset, type a natural-language date ("tomorrow 9:30", "friday", "in 3 days") or choose one on a calendar. Messages come back early if someone replies, and can be moved to a folder or just tagged. |
+| **Send later** | Schedules a message from the compose window. Sends that were missed while Thunderbird was closed can be sent, asked about or skipped. |
+| **Undo send** | A configurable countdown window to cancel a send, with per-recipient exclusions. |
+| **Follow-up reminders** | If nobody replies within N days (optionally business days), it notifies you, tags or flags the message, or drafts a nudge (optionally written by the AI). |
+| **Split inbox** | Sorts mail into Important, Newsletters, Notifications, Receipts, Calendar and your own categories. Custom categories use rules on from, to, subject, headers or regex. |
+| **Screener** | First-time senders wait for your approval. Allow or block them, and seed the allow list from your Sent folder. |
+| **Unsubscribe** | One-click unsubscribe (RFC 8058), by mailto or by opening the web page, with a subscriptions dashboard and actions to take afterwards. |
+| **Tracker detection** | Flags tracking pixels and tracked links in the messages you open. |
+| **Snippets** | Templates with variables (`{{to.firstName}}`, `{{date+2d}}`, `{{ask:Time\|10:00}}`…) and shortcuts. |
+| **AI assistant** | Summarises messages and threads, suggests quick replies, drafts replies, and improves, proofreads, shortens, changes the tone of or translates your text. It can also extract tasks. Every prompt can be edited. |
 
-Además hay un **panel** con pospuestos, programados, seguimientos, suscripciones y screener, un **editor de atajos de teclado** y la opción de **exportar o importar** la configuración.
+There is also a **dashboard** with snoozed, scheduled, follow-up, subscription and screener lists, a **keyboard shortcut editor**, and settings **import/export**.
 
-## Instalación
+## Installation
 
-- **Desde addons.thunderbird.net** (cuando esté publicado): busca "Thunder Lightning".
-- **Manual:** descarga el `.xpi` de la página de [Releases](../../releases) y, en Thunderbird, abre *Complementos y temas* → ⚙️ → *Instalar complemento desde archivo…*
+- **From addons.thunderbird.net** (once it is listed): search for "Thunder Lightning".
+- **Manually:** download the `.xpi` from [Releases](../../releases). In Thunderbird, open *Add-ons and Themes* → ⚙️ → *Install Add-on From File…*
 
-### Proveedores de IA (opcionales; la IA viene desactivada)
+### AI providers (optional; AI is off by default)
 
-- **Claude (API de Anthropic):** pega tu API key en las opciones. El modelo por defecto es `claude-opus-5-5` y se puede cambiar.
-- **Ollama:** indica la URL (por defecto `http://localhost:11434`) y concede el permiso de acceso desde las opciones.
-- **Apple Intelligence (macOS 26+, Apple Silicon):** se ejecuta en el dispositivo con FoundationModels a través de un pequeño helper nativo:
+- **Claude (Anthropic API):** paste your API key in the options. The default model is `claude-opus-5-5`, and you can change it.
+- **Ollama:** set the server URL (default `http://localhost:11434`), then grant the host permission from the options.
+- **Apple Intelligence (macOS 26+, Apple silicon):** runs on-device with FoundationModels through a small native helper:
 
   ```bash
   sh native/apple-intelligence/install.sh
   ```
 
-  Para desinstalarlo, usa `sh native/apple-intelligence/uninstall.sh`. Private Cloud Compute requiere una app firmada con el entitlement de Apple, así que el helper usa el modelo en el dispositivo.
+  To remove it, run `sh native/apple-intelligence/uninstall.sh`. Apple only allows Private Cloud Compute from signed apps with an Apple entitlement, so the helper uses the on-device model.
 
-## Desarrollo
+## Development
 
 ```bash
 npm ci
-npm test             # tests unitarios + integración (mock de la API de Thunderbird)
+npm test             # unit + integration tests (mocked Thunderbird APIs)
 npm run lint         # web-ext lint
-npm run build        # regenera vendor/anthropic.mjs, ejecuta los tests y crea dist/*.xpi
+npm run build        # rebuilds vendor/anthropic.mjs, runs the tests and creates dist/*.xpi
 ```
 
-- `extension/`: el complemento (MV3). Los ajustes se generan a partir de un único esquema, `extension/modules/settings-schema.js`.
-- `extension/vendor/anthropic.mjs`: el SDK oficial `@anthropic-ai/sdk` empaquetado con esbuild, sin minificar (consulta [docs/ATN.md](docs/ATN.md)).
-- `tests/preview/`: vista previa de las páginas de la interfaz en un navegador con un Thunderbird simulado (`python3 -m http.server 8765` y luego abre `/tests/preview/`).
-- `docs/INVESTIGACION.md`: investigación inicial y definición de los módulos.
+- `extension/`: the add-on (MV3). All settings and the options page are generated from one schema, `extension/modules/settings-schema.js`.
+- `extension/vendor/anthropic.mjs`: the official `@anthropic-ai/sdk`, bundled with esbuild and not minified (see [docs/ATN.md](docs/ATN.md)).
+- `tests/preview/`: previews every UI page in a normal browser, with a mocked Thunderbird. Run `python3 -m http.server 8765` and open `/tests/preview/`.
+- `docs/RESEARCH.md`: the initial research and the definition of each module.
 
-## Privacidad
+## Privacy
 
-Todo funciona en local. El complemento solo envía contenido de correo a un servicio externo si **tú** activas la IA con un proveedor en la nube, y por defecto pide confirmación antes de hacerlo. Más detalles en [PRIVACY.md](PRIVACY.md).
+Everything runs locally. Email content is sent to an external service only if **you** enable the AI assistant with a cloud provider. By default the add-on asks for confirmation before doing so. See [PRIVACY.md](PRIVACY.md).
 
-## Licencia
+## License
 
 [MPL-2.0](LICENSE)

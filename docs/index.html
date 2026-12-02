@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Thunder Lightning</title>
-<meta name="description" content="Posponer, envío programado, deshacer envío, seguimientos, bandeja dividida, screener, bajas en un clic, rastreadores, snippets, paleta de comandos e IA para Thunderbird.">
+<meta name="description" content="Snooze, send later, undo send, follow-up reminders, split inbox, screener, one-click unsubscribe, tracker detection, snippets, command palette and AI for Thunderbird.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
 :root {
@@ -42,41 +42,41 @@ footer { color: var(--muted); font-size: 14px; text-align: center; padding: 32px
 <header class="wrap">
   <img src="icon.svg" alt="">
   <h1>Thunder Lightning</h1>
-  <p class="tag">Lo mejor de los clientes de correo modernos, dentro de Thunderbird. Cada función se activa y se configura a tu medida.</p>
+  <p class="tag">The best of modern mail clients, in Thunderbird. Turn on only the features you want, and configure each one in detail.</p>
   <div class="btns">
-    <a class="btn primary" href="https://github.com/lcajigasm/thunder-lightning/releases/latest">Descargar .xpi</a>
-    <a class="btn" href="https://github.com/lcajigasm/thunder-lightning">Código en GitHub</a>
+    <a class="btn primary" href="https://github.com/lcajigasm/thunder-lightning/releases/latest">Download .xpi</a>
+    <a class="btn" href="https://github.com/lcajigasm/thunder-lightning">Source on GitHub</a>
   </div>
 </header>
 
 <main class="wrap">
   <section>
-    <h2>Funciones</h2>
+    <h2>Features</h2>
     <div class="grid">
-      <div class="card"><div class="ico">⌨️</div><h3>Paleta de comandos</h3><p>Pulsa <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd> y ejecuta cualquier acción con búsqueda difusa.</p></div>
-      <div class="card"><div class="ico">⏰</div><h3>Posponer</h3><p>«Mañana 9:30», «viernes», «en 3 días». El mensaje vuelve antes si te responden.</p></div>
-      <div class="card"><div class="ico">📤</div><h3>Envío programado</h3><p>Escribe ahora y envía cuando quieras, incluso si Thunderbird estaba cerrado.</p></div>
-      <div class="card"><div class="ico">↩️</div><h3>Deshacer envío</h3><p>Una cuenta atrás configurable para arrepentirte a tiempo.</p></div>
-      <div class="card"><div class="ico">🔔</div><h3>Seguimientos</h3><p>Te avisa si no te responden e incluso prepara el recordatorio.</p></div>
-      <div class="card"><div class="ico">🗂️</div><h3>Bandeja dividida</h3><p>Importante, newsletters, notificaciones, recibos y tus propias categorías con reglas.</p></div>
-      <div class="card"><div class="ico">🛡️</div><h3>Screener</h3><p>Quien te escribe por primera vez espera tu aprobación.</p></div>
-      <div class="card"><div class="ico">🚫</div><h3>Baja en un clic</h3><p>RFC 8058, mailto o web, con un panel de todas tus suscripciones.</p></div>
-      <div class="card"><div class="ico">🕵️</div><h3>Rastreadores</h3><p>Detecta píxeles espía y enlaces con rastreo.</p></div>
-      <div class="card"><div class="ico">🧩</div><h3>Snippets</h3><p>Plantillas con variables, fechas relativas y campos a rellenar.</p></div>
-      <div class="card"><div class="ico">✨</div><h3>Asistente IA</h3><p>Resume, sugiere respuestas, redacta, corrige, cambia el tono y traduce con Claude, Apple Intelligence (en tu Mac) u Ollama.</p></div>
-      <div class="card"><div class="ico">⚙️</div><h3>Configurable al detalle</h3><p>Más de 190 opciones: presets, prompts, reglas, atajos, importar y exportar.</p></div>
+      <div class="card"><div class="ico">⌨️</div><h3>Command palette</h3><p>Press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd> and fuzzy-search any action.</p></div>
+      <div class="card"><div class="ico">⏰</div><h3>Snooze</h3><p>"Tomorrow 9:30", "friday", "in 3 days". Messages come back early if someone replies.</p></div>
+      <div class="card"><div class="ico">📤</div><h3>Send later</h3><p>Write now and send at the right time. Sends missed while Thunderbird was closed are handled too.</p></div>
+      <div class="card"><div class="ico">↩️</div><h3>Undo send</h3><p>A configurable countdown to change your mind.</p></div>
+      <div class="card"><div class="ico">🔔</div><h3>Follow-up reminders</h3><p>Get reminded when nobody replies, with a nudge drafted for you.</p></div>
+      <div class="card"><div class="ico">🗂️</div><h3>Split inbox</h3><p>Important, newsletters, notifications, receipts and your own rule-based categories.</p></div>
+      <div class="card"><div class="ico">🛡️</div><h3>Screener</h3><p>First-time senders wait for your approval.</p></div>
+      <div class="card"><div class="ico">🚫</div><h3>One-click unsubscribe</h3><p>Unsubscribe with RFC 8058, mailto or the web page, and see all your subscriptions in one dashboard.</p></div>
+      <div class="card"><div class="ico">🕵️</div><h3>Tracker detection</h3><p>Spots tracking pixels and tracked links.</p></div>
+      <div class="card"><div class="ico">🧩</div><h3>Snippets</h3><p>Templates with variables, relative dates and fill-in fields.</p></div>
+      <div class="card"><div class="ico">✨</div><h3>AI assistant</h3><p>Summarise, suggest replies, draft, proofread, change tone and translate with Claude, Apple Intelligence (on your Mac) or Ollama.</p></div>
+      <div class="card"><div class="ico">⚙️</div><h3>Configurable in detail</h3><p>190+ settings: presets, prompts, rules, shortcuts, import and export.</p></div>
     </div>
   </section>
 
   <section>
-    <h2>Instalación</h2>
-    <p>Descarga el <code>.xpi</code> y, en Thunderbird, ve a <em>Complementos y temas</em> → ⚙️ → <em>Instalar complemento desde archivo…</em>. Necesitas Thunderbird 128 o posterior.</p>
-    <p>Para usar Apple Intelligence en el Mac, instala el helper nativo desde el repositorio:</p>
+    <h2>Installation</h2>
+    <p>Download the <code>.xpi</code>, then in Thunderbird go to <em>Add-ons and Themes</em> → ⚙️ → <em>Install Add-on From File…</em>. Thunderbird 128 or later is required.</p>
+    <p>To use Apple Intelligence on a Mac, install the native helper from the repository:</p>
     <pre>sh native/apple-intelligence/install.sh</pre>
-    <div class="note"><strong>Privacidad.</strong> Todo funciona en local y no hay telemetría. La IA viene desactivada, y el contenido de un correo solo sale de tu equipo si activas un proveedor en la nube; aun así, el complemento te pide confirmación antes. <a href="https://github.com/lcajigasm/thunder-lightning/blob/main/PRIVACY.md">Política de privacidad</a>.</div>
+    <div class="note"><strong>Privacy.</strong> Everything runs locally and there is no telemetry. AI is off by default. Email content leaves your computer only if you enable a cloud provider, and even then you are asked to confirm first. <a href="https://github.com/lcajigasm/thunder-lightning/blob/main/PRIVACY.md">Privacy policy</a>.</div>
   </section>
 </main>
 
-<footer class="wrap">Thunder Lightning · Licencia MPL-2.0 · No afiliado a Mozilla ni a MZLA Technologies.</footer>
+<footer class="wrap">Thunder Lightning · MPL-2.0 licence · Not affiliated with Mozilla or MZLA Technologies.</footer>
 </body>
 </html>

@@ -6,4 +6,4 @@ rm -f "$HOME/Library/Mozilla/NativeMessagingHosts/$NAME.json" \
       "$HOME/Library/Application Support/Mozilla/NativeMessagingHosts/$NAME.json" \
       "$HOME/Library/Application Support/Thunderbird/NativeMessagingHosts/$NAME.json"
 rm -rf "$HOME/Library/Application Support/ThunderLightning"
-echo "Helper de Apple Intelligence desinstalado."
+echo "Apple Intelligence helper uninstalled."

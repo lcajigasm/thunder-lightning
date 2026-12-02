@@ -9,11 +9,11 @@ EXT_ID="thunder-lightning@thunderlightning.app"
 DEST_DIR="$HOME/Library/Application Support/ThunderLightning"
 BIN="$DEST_DIR/$NAME"
 
-if [[ "$(uname)" != "Darwin" ]]; then echo "Solo para macOS." >&2; exit 1; fi
-if ! command -v swiftc >/dev/null; then echo "Necesitas las Command Line Tools de Xcode: xcode-select --install" >&2; exit 1; fi
+if [[ "$(uname)" != "Darwin" ]]; then echo "macOS only." >&2; exit 1; fi
+if ! command -v swiftc >/dev/null; then echo "Xcode Command Line Tools are required: xcode-select --install" >&2; exit 1; fi
 
 mkdir -p "$DEST_DIR"
-echo "→ Compilando helper…"
+echo "→ Building helper…"
 swiftc -O -parse-as-library -o "$BIN" "$HERE/main.swift" 2>/dev/null || swiftc -O -o "$BIN" "$HERE/main.swift"
 codesign --force --sign - "$BIN" >/dev/null 2>&1 || true
 
@@ -33,10 +33,10 @@ for dir in "$HOME/Library/Mozilla/NativeMessagingHosts" \
            "$HOME/Library/Application Support/Thunderbird/NativeMessagingHosts"; do
   mkdir -p "$dir"
   printf '%s\n' "$MANIFEST" > "$dir/$NAME.json"
-  echo "→ Registrado en: $dir/$NAME.json"
+  echo "→ Registered at: $dir/$NAME.json"
 done
 
-echo "→ Comprobando estado…"
+echo "→ Checking status…"
 python3 - "$BIN" <<'PY'
 import json, struct, subprocess, sys
 p = subprocess.Popen([sys.argv[1]], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
@@ -45,4 +45,4 @@ p.stdin.write(struct.pack("<I", len(msg)) + msg); p.stdin.close()
 n = struct.unpack("<I", p.stdout.read(4))[0]
 print(json.dumps(json.loads(p.stdout.read(n)), ensure_ascii=False, indent=2))
 PY
-echo "✓ Listo. En Thunderbird: Opciones de Thunder Lightning › Asistente IA › Proveedor = Apple Intelligence › Probar proveedor."
+echo "✓ Done. In Thunderbird: Thunder Lightning options › AI assistant › Provider = Apple Intelligence › Test provider."

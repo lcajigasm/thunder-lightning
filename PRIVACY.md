@@ -1,17 +1,11 @@
-# Política de privacidad / Privacy policy
+# Privacy policy
 
-## Español
+Thunder Lightning **does not collect or send any data to its authors**. It has no analytics and no telemetry.
 
-Thunder Lightning **no recopila ni envía datos a sus autores** y no incluye analítica ni telemetría.
-
-- **Datos locales:** los ajustes, la lista del screener y los mensajes pospuestos, programados o en seguimiento se guardan en el almacenamiento local de Thunderbird (`storage.local`) y nunca salen de tu equipo.
-- **Asistente IA (desactivado por defecto):** solo cuando lo activas y ejecutas una acción, se envía el texto necesario (el mensaje, el hilo o el borrador) al proveedor que hayas elegido:
-  - *Claude:* a `api.anthropic.com`, con tu propia API key, según la [política de privacidad de Anthropic](https://www.anthropic.com/legal/privacy). Por defecto, el complemento pide confirmación antes del primer envío de cada sesión.
-  - *Apple Intelligence:* se procesa en tu Mac, en el dispositivo, mediante el helper nativo.
-  - *Ollama:* se envía al servidor que configures (normalmente tu propio equipo).
-- **Bajas de suscripción:** solo cuando pulsas *Darse de baja* se hace la petición que indica la cabecera `List-Unsubscribe` del remitente (un POST HTTPS de un clic, un correo o abrir la web).
-- **Rastreadores:** el análisis se hace en local. El complemento no carga contenido remoto.
-
-## English
-
-Thunder Lightning **does not collect or transmit any data to its authors** and has no analytics or telemetry. Settings and state live in Thunderbird's local storage. Email content is sent to a third party only when you enable the AI assistant with a cloud provider (Anthropic) and run an action. By default the add-on asks for confirmation before the first request of each session. Apple Intelligence runs on-device, and Ollama talks to the server you configure. Unsubscribe requests go only to the URL or address in the sender's `List-Unsubscribe` header, and only when you click the button.
+- **Local data:** settings, the screener lists, and your snoozed, scheduled and follow-up messages are kept in Thunderbird's local extension storage (`storage.local`). They never leave your computer.
+- **AI assistant (off by default):** content is sent only when you enable the assistant and run an action, and only the text that action needs (the message, the thread or your draft). It goes to the provider you chose:
+  - *Claude:* sent to `api.anthropic.com` with your own API key, under [Anthropic's privacy policy](https://www.anthropic.com/legal/privacy). By default, the add-on asks you to confirm before the first request of each session.
+  - *Apple Intelligence:* processed on your Mac, on-device, through the native helper.
+  - *Ollama:* sent to the server you configure (usually your own computer).
+- **Unsubscribe:** a request goes out only when you click *Unsubscribe*. It goes to the URL or address in the sender's `List-Unsubscribe` header, as a one-click HTTPS POST, an email, or by opening that page.
+- **Tracker detection:** the analysis happens locally. The add-on never loads remote content.
