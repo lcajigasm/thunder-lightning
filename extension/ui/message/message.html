@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Thunder Lightning · Mensaje</title>
+  <link rel="stylesheet" href="../common.css">
+  <style>
+    body { width: 440px; padding: 12px; }
+    body.standalone { width: auto; max-width: 760px; margin: 20px auto; }
+    section { margin-bottom: 14px; }
+    .replies button { text-align: left; white-space: normal; }
+    details summary { cursor: pointer; }
+    ul.list { margin: 4px 0; padding-left: 18px; max-height: 140px; overflow: auto; font-size: 12px; word-break: break-all; }
+  </style>
+</head>
+<body>
+  <h2 id="subject" class="hidden"></h2>
+  <section id="ai" class="hidden">
+    <h3>✨ Asistente IA</h3>
+    <div class="chips" id="aiActions"></div>
+    <div id="draftBox" class="stack hidden" style="margin-top:6px">
+      <textarea id="instr" rows="3" placeholder="¿Qué quieres responder? p. ej. «acepta la reunión pero propón el jueves»"></textarea>
+      <button class="primary" id="draftGo">Redactar respuesta</button>
+    </div>
+    <div id="aiOut" class="stack" style="margin-top:6px"></div>
+  </section>
+  <section id="snooze" class="hidden">
+    <h3>⏰ Posponer</h3>
+    <div class="chips" id="snoozePresets"></div>
+  </section>
+  <section id="unsub" class="hidden">
+    <h3>🚫 Suscripción</h3>
+    <div id="unsubBody"></div>
+  </section>
+  <section id="tracking" class="hidden">
+    <h3>🕵️ Rastreo</h3>
+    <div id="trackBody"></div>
+  </section>
+  <div id="msg"></div>
+  <script type="module" src="message.js"></script>
+</body>
+</html>

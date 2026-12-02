@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Enviando…</title>
+  <link rel="stylesheet" href="../common.css">
+  <style>
+    body { padding: 14px; }
+    .bar { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; margin: 10px 0; }
+    .bar div { height: 100%; background: var(--accent); width: 100%; }
+    #subject { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <div class="row"><strong>✉️ Enviando en <span id="secs"></span> s</strong></div>
+  <div id="subject" class="muted"></div>
+  <div class="bar"><div id="fill"></div></div>
+  <div class="row"><button class="primary" id="undo">⏪ Deshacer (Esc)</button><button id="now">Enviar ya</button></div>
+  <script type="module" src="undo.js"></script>
+</body>
+</html>

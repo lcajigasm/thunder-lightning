@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Thunder Lightning</title>
+  <link rel="stylesheet" href="../common.css">
+  <style>
+    body { width: 420px; padding: 12px; }
+    section { margin-bottom: 14px; }
+    section > h3 { margin-bottom: 6px; }
+    #snipList button { text-align: left; width: 100%; display: flex; justify-content: space-between; }
+    #snipList { max-height: 160px; overflow: auto; display: grid; gap: 4px; margin-top: 6px; }
+    #schedPreview { font-size: 12px; }
+  </style>
+</head>
+<body>
+  <section id="sched" class="hidden">
+    <h3>⏰ Programar envío</h3>
+    <div class="chips" id="schedPresets"></div>
+    <div class="row" style="margin-top:6px">
+      <input type="text" id="schedText" placeholder="p. ej. «mañana 9:30», «lunes», «en 2 horas»" style="flex:1">
+      <input type="datetime-local" id="schedDate" style="width:auto">
+    </div>
+    <div class="row" style="margin-top:6px"><span id="schedPreview" class="muted"></span><span style="flex:1"></span><button class="primary" id="schedGo">Programar</button></div>
+  </section>
+
+  <section id="fu" class="hidden">
+    <h3>🔔 Seguimiento</h3>
+    <label class="row"><input type="checkbox" id="fuOn"> Avisarme si no responden en <input type="number" id="fuDays" min="1" max="60" style="width:60px"> días</label>
+  </section>
+
+  <section id="snip" class="hidden">
+    <h3>🧩 Snippets</h3>
+    <input type="text" id="snipQ" placeholder="Buscar snippet…">
+    <div id="snipList"></div>
+    <div id="snipAsk" class="stack hidden" style="margin-top:6px"></div>
+  </section>
+
+  <section id="ai" class="hidden">
+    <h3>✨ Asistente IA</h3>
+    <div class="chips" id="aiActions"></div>
+    <div id="aiOpts" class="row hidden" style="margin-top:6px"></div>
+    <div id="aiOut" class="stack" style="margin-top:6px"></div>
+  </section>
+
+  <div id="none" class="muted hidden">Todas las funciones de redacción están desactivadas. <a href="#" id="opts">Opciones</a></div>
+  <div id="msg"></div>
+  <script type="module" src="compose.js"></script>
+</body>
+</html>

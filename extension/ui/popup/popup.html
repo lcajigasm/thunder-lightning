@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Thunder Lightning</title>
+  <link rel="stylesheet" href="../common.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div id="split" class="tabs hidden"></div>
+  <input id="q" type="text" placeholder="Escribe un comando… (posponer, ir a, snippet, resumir)" autocomplete="off" autofocus>
+  <ul id="results" role="listbox"></ul>
+  <div id="disabled" class="hidden muted pad">La paleta está desactivada. <a href="#" id="openOpts">Abrir opciones</a></div>
+  <footer class="muted"><span>↑↓ navegar · ↵ ejecutar · Esc cerrar</span><a href="#" id="opts">Opciones</a></footer>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

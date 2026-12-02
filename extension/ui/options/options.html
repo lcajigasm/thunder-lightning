@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Thunder Lightning · Opciones</title>
+  <link rel="stylesheet" href="../common.css">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <aside>
+    <div class="brand"><img src="../../icons/icon.svg" alt=""> Thunder Lightning</div>
+    <input type="text" id="search" placeholder="Buscar ajuste…">
+    <nav id="nav"></nav>
+    <div class="side-actions stack">
+      <button id="export">Exportar ajustes</button>
+      <button id="import">Importar ajustes</button>
+      <input type="file" id="importFile" accept="application/json" class="hidden">
+      <button id="resetAll" class="danger">Restablecer todo</button>
+    </div>
+  </aside>
+  <main id="main"></main>
+  <div id="saved" class="saved hidden">Guardado ✓</div>
+  <script type="module" src="options.js"></script>
+</body>
+</html>

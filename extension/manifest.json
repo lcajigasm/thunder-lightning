@@ -1,0 +1,99 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_extName__",
+  "description": "__MSG_extDescription__",
+  "version": "1.0.0",
+  "author": "Thunder Lightning contributors",
+  "homepage_url": "https://github.com/luisdrsim/thunder-lightning",
+  "default_locale": "es",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "thunder-lightning@thunderlightning.app",
+      "strict_min_version": "128.0"
+    }
+  },
+  "icons": {
+    "16": "icons/icon.svg",
+    "32": "icons/icon.svg",
+    "48": "icons/icon-48.png",
+    "96": "icons/icon-96.png",
+    "128": "icons/icon-128.png"
+  },
+  "background": {
+    "scripts": ["background.js"],
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Thunder Lightning (paleta de comandos)",
+    "default_icon": "icons/icon.svg",
+    "default_popup": "ui/popup/popup.html",
+    "default_label": ""
+  },
+  "compose_action": {
+    "default_title": "Thunder Lightning: programar, seguimiento, snippets e IA",
+    "default_icon": "icons/icon.svg",
+    "default_popup": "ui/compose/compose.html",
+    "default_label": "⚡"
+  },
+  "message_display_action": {
+    "default_title": "Thunder Lightning",
+    "default_icon": "icons/icon.svg",
+    "default_popup": "ui/message/message.html",
+    "default_label": "⚡"
+  },
+  "options_ui": {
+    "page": "ui/options/options.html",
+    "open_in_tab": true
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": { "default": "Ctrl+Shift+L" },
+      "description": "Abrir la paleta de comandos"
+    },
+    "_execute_compose_action": {
+      "suggested_key": { "default": "Alt+Shift+L" },
+      "description": "Abrir el panel de redacción (programar, snippets, IA)"
+    },
+    "_execute_message_display_action": {
+      "suggested_key": { "default": "Alt+Shift+M" },
+      "description": "Abrir el panel del mensaje (resumen, rastreo, baja)"
+    },
+    "tl-snooze": {
+      "suggested_key": { "default": "Alt+Shift+Z" },
+      "description": "Posponer los mensajes seleccionados…"
+    },
+    "tl-summarize": {
+      "suggested_key": { "default": "Alt+Shift+S" },
+      "description": "Resumir el mensaje seleccionado con IA"
+    },
+    "tl-dashboard": {
+      "suggested_key": { "default": "Alt+Shift+D" },
+      "description": "Abrir el panel de control"
+    }
+  },
+  "permissions": [
+    "accountsRead",
+    "accountsFolders",
+    "messagesRead",
+    "messagesUpdate",
+    "messagesMove",
+    "messagesDelete",
+    "messagesTags",
+    "messagesTagsList",
+    "compose",
+    "compose.send",
+    "compose.save",
+    "menus",
+    "storage",
+    "alarms",
+    "notifications",
+    "tabs",
+    "nativeMessaging"
+  ],
+  "host_permissions": [
+    "https://api.anthropic.com/*"
+  ],
+  "optional_host_permissions": [
+    "<all_urls>"
+  ]
+}

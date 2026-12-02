@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Bienvenido a Thunder Lightning</title>
+  <link rel="stylesheet" href="../common.css">
+  <style>
+    body { max-width: 760px; margin: 40px auto; padding: 0 20px; }
+    .hero { display: flex; gap: 16px; align-items: center; }
+    .hero img { width: 64px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin: 20px 0; }
+    kbd { border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="hero"><img src="../../icons/icon.svg" alt=""><div><h1>Thunder Lightning ya está activo</h1><p class="muted">Las funciones de los clientes de correo más avanzados, dentro de Thunderbird. Todas se pueden activar, desactivar y ajustar.</p></div></div>
+  <div class="grid">
+    <div class="card"><strong>⚡ Paleta de comandos</strong><p class="muted"><kbd>Ctrl/⌘</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd> o el icono ⚡ de la barra.</p></div>
+    <div class="card"><strong>⏰ Snooze</strong><p class="muted">Clic derecho en un mensaje › Posponer, o <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd>.</p></div>
+    <div class="card"><strong>🕒 Programar envío y seguimiento</strong><p class="muted">Botón ⚡ en la ventana de redacción.</p></div>
+    <div class="card"><strong>⏪ Deshacer envío</strong><p class="muted">Activado: 10 s de margen al enviar.</p></div>
+    <div class="card"><strong>🗂 Bandeja dividida</strong><p class="muted">El correo nuevo se clasifica solo. Cambia de vista desde la paleta.</p></div>
+    <div class="card"><strong>🕵️ Anti-tracking y bajas</strong><p class="muted">Botón ⚡ en la barra del mensaje.</p></div>
+    <div class="card"><strong>✨ Asistente IA</strong><p class="muted">Desactivado por defecto: elige Claude, Apple Intelligence u Ollama en Opciones.</p></div>
+    <div class="card"><strong>🛡 Screener</strong><p class="muted">Desactivado por defecto: los remitentes nuevos esperan tu aprobación.</p></div>
+  </div>
+  <div class="row"><button class="primary" id="opts">Abrir opciones</button><button id="reclass">Clasificar mi bandeja ahora</button><span id="msg" class="muted"></span></div>
+  <script type="module" src="welcome.js"></script>
+</body>
+</html>

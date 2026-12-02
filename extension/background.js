@@ -1,0 +1,261 @@
+import { getSettings, setSettings, resetSettings } from "./modules/settings.js";
+import { SCHEMA, DEFAULTS } from "./modules/settings-schema.js";
+import { presetLabel } from "./modules/util.js";
+import { notify, selectedMessages, allFolders, activeMailTab, getState } from "./modules/tb.js";
+import * as snooze from "./modules/snooze.js";
+import * as sendLater from "./modules/sendLater.js";
+import * as undoSend from "./modules/undoSend.js";
+import * as followUp from "./modules/followUp.js";
+import * as split from "./modules/split.js";
+import * as screener from "./modules/screener.js";
+import * as unsubscribe from "./modules/unsubscribe.js";
+import * as tracking from "./modules/tracking.js";
+import * as snippets from "./modules/snippets.js";
+import * as ai from "./modules/ai/index.js";
+import { allCategories } from "./modules/classifier.js";
+
+// ------------------------------------------------------------------ alarms
+const TICK = "tl-tick";
+
+async function ensureTick() {
+  const s = await getSettings();
+  const existing = await messenger.alarms.get(TICK);
+  if (!existing || existing.periodInMinutes !== s["general.tickMinutes"]) {
+    await messenger.alarms.create(TICK, { periodInMinutes: s["general.tickMinutes"], delayInMinutes: 1 });
+  }
+}
+
+async function processAll(startup = false) {
+  const s = await getSettings();
+  if (s["snooze.enabled"]) await snooze.processDue().catch(console.error);
+  if (s["sendLater.enabled"]) await sendLater.processDue({ startup }).catch(console.error);
+  if (s["followUp.enabled"]) await followUp.processDue().catch(console.error);
+}
+
+messenger.alarms.onAlarm.addListener(async (alarm) => {
+  const [kind, id] = alarm.name.split(":");
+  try {
+    if (alarm.name === TICK) return processAll();
+    if (kind === "snooze") return snooze.wake(id);
+    if (kind === "send") return sendLater.sendNow(id);
+    if (kind === "followup") return followUp.check(id);
+  } catch (e) { console.error("alarm", alarm.name, e); }
+});
+
+// ------------------------------------------------------------------ mail events
+messenger.messages.onNewMailReceived.addListener(async (folder, list) => {
+  const messages = list?.messages || [];
+  if (!messages.length) return;
+  await screener.onNewMail(folder, messages).catch(console.error);
+  await split.onNewMail(folder, messages).catch(console.error);
+  await snooze.onNewMail(messages).catch(console.error);
+  await followUp.onNewMail(messages).catch(console.error);
+});
+
+messenger.compose.onBeforeSend.addListener((tab, details) => undoSend.onBeforeSend(tab, details));
+
+messenger.compose.onAfterSend.addListener(async (tab, sendInfo) => {
+  await followUp.onAfterSend(tab, sendInfo).catch(console.error);
+  await screener.onAfterSend(tab, sendInfo).catch(console.error);
+});
+
+messenger.messageDisplay.onMessagesDisplayed.addListener((tab, displayed) => tracking.onMessagesDisplayed(tab, displayed).catch(console.error));
+
+// ------------------------------------------------------------------ menus
+async function buildMenus() {
+  await messenger.menus.removeAll();
+  const s = await getSettings();
+  const add = (props) => messenger.menus.create(props);
+  if (s["menus.messageList"]) {
+    if (s["snooze.enabled"] && s["snooze.contextMenu"]) {
+      add({ id: "tl-snooze", title: "⏰ Posponer", contexts: ["message_list"] });
+      for (const p of s["snooze.presets"]) add({ id: `tl-snooze:${p}`, parentId: "tl-snooze", title: presetLabel(p), contexts: ["message_list"] });
+      add({ id: "tl-snooze-sep", parentId: "tl-snooze", type: "separator", contexts: ["message_list"] });
+      add({ id: "tl-snooze:custom", parentId: "tl-snooze", title: "Elegir fecha…", contexts: ["message_list"] });
+    }
+    if (s["split.enabled"] && s["menus.splitMove"]) {
+      add({ id: "tl-cat", title: "🗂 Mover a categoría", contexts: ["message_list"] });
+      for (const c of allCategories(s)) add({ id: `tl-cat:${c.id}`, parentId: "tl-cat", title: c.name, contexts: ["message_list"] });
+      add({ id: "tl-cat:none", parentId: "tl-cat", title: "Sin categoría", contexts: ["message_list"] });
+    }
+    if (s["screener.enabled"] && s["menus.screener"]) {
+      add({ id: "tl-scr", title: "🛡 Screener", contexts: ["message_list"] });
+      add({ id: "tl-scr:allow", parentId: "tl-scr", title: "Aprobar remitente", contexts: ["message_list"] });
+      add({ id: "tl-scr:block", parentId: "tl-scr", title: "Bloquear remitente", contexts: ["message_list"] });
+    }
+    if (s["unsubscribe.enabled"] && s["menus.unsubscribe"]) add({ id: "tl-unsub", title: "🚫 Darse de baja de este remitente", contexts: ["message_list"] });
+    if (s["ai.enabled"] && s["menus.ai"] && s["ai.feature.summarize"]) add({ id: "tl-ai-sum", title: "✨ IA: resumir", contexts: ["message_list"] });
+  }
+  if (s["menus.toolsMenu"]) {
+    add({ id: "tl-tools-dashboard", title: "Thunder Lightning: panel", contexts: ["tools_menu"] });
+    add({ id: "tl-tools-options", title: "Thunder Lightning: opciones", contexts: ["tools_menu"] });
+  }
+}
+
+async function openPicker(purpose, ids) {
+  await messenger.windows.create({ url: messenger.runtime.getURL(`ui/picker/picker.html?purpose=${purpose}&ids=${ids.join(",")}`), type: "popup", width: 380, height: 420 });
+}
+
+async function openPage(path) {
+  const url = messenger.runtime.getURL(path);
+  await messenger.tabs.create({ url });
+}
+
+messenger.menus.onClicked.addListener(async (info, tab) => {
+  try {
+    const id = String(info.menuItemId);
+    const msgs = info.selectedMessages ? (info.selectedMessages.messages || []) : await selectedMessages(tab);
+    if (id === "tl-tools-dashboard") return openPage("ui/dashboard/dashboard.html");
+    if (id === "tl-tools-options") return messenger.runtime.openOptionsPage();
+    if (!msgs.length) return;
+    if (id === "tl-snooze:custom") return openPicker("snooze", msgs.map((m) => m.id));
+    if (id.startsWith("tl-snooze:")) {
+      const r = await snooze.snoozeMessages(msgs, id.slice(10));
+      return notify("Pospuesto", `${r.count} mensaje(s) hasta ${r.label}`);
+    }
+    if (id.startsWith("tl-cat:")) { const r = await split.moveToCategory(msgs, id.slice(7)); return notify("Categoría", `${r.count} → ${r.category}`); }
+    if (id.startsWith("tl-scr:")) {
+      const { parseAddress } = await import("./modules/util.js");
+      for (const e of new Set(msgs.map((m) => parseAddress(m.author).email))) await screener.setDecision(e, id.slice(7));
+      return notify("Screener", id.endsWith("allow") ? "Remitente aprobado" : "Remitente bloqueado");
+    }
+    if (id === "tl-unsub") return openPage(`ui/dashboard/dashboard.html#subs:${msgs[0].id}`);
+    if (id === "tl-ai-sum") return openPage(`ui/message/message.html?messageId=${msgs[0].id}&action=summarize&standalone=1`);
+  } catch (e) {
+    await notify("Error", e.message || String(e));
+  }
+});
+
+// ------------------------------------------------------------------ commands
+messenger.commands.onCommand.addListener(async (command, tab) => {
+  try {
+    const s = await getSettings();
+    if (command === "tl-snooze" && s["snooze.enabled"]) {
+      const msgs = await selectedMessages(tab);
+      if (msgs.length) await openPicker("snooze", msgs.map((m) => m.id));
+    }
+    if (command === "tl-summarize" && s["ai.enabled"]) {
+      const msgs = await selectedMessages(tab);
+      if (msgs.length) await openPage(`ui/message/message.html?messageId=${msgs[0].id}&action=summarize&standalone=1`);
+    }
+    if (command === "tl-dashboard") await openPage("ui/dashboard/dashboard.html");
+  } catch (e) { await notify("Error", e.message || String(e)); }
+});
+
+// ------------------------------------------------------------------ message router for UI pages
+const handlers = {
+  // settings
+  "settings:get": () => getSettings(),
+  "settings:schema": () => ({ schema: SCHEMA, defaults: DEFAULTS }),
+  "settings:set": ({ values }) => setSettings(values),
+  "settings:reset": ({ keys }) => resetSettings(keys),
+  // context
+  "ctx:selected": async () => { const t = await activeMailTab(); return t ? selectedMessages(t) : []; },
+  "ctx:folders": () => allFolders(),
+  "ctx:openFolder": async ({ folderId }) => { const t = await activeMailTab(); await messenger.mailTabs.update(t.tabId ?? t.id, { displayedFolderId: folderId }); },
+  "ctx:open": ({ path }) => openPage(path),
+  "ctx:options": () => messenger.runtime.openOptionsPage(),
+  "ctx:compose": () => messenger.compose.beginNew(),
+  "ctx:archive": async () => { const m = await handlers["ctx:selected"](); if (m.length) await messenger.messages.archive(m.map((x) => x.id)); return m.length; },
+  "ctx:markRead": async ({ read = true }) => { const m = await handlers["ctx:selected"](); for (const x of m) await messenger.messages.update(x.id, { read }); return m.length; },
+  "ctx:flag": async () => { const m = await handlers["ctx:selected"](); for (const x of m) await messenger.messages.update(x.id, { flagged: !x.flagged }); return m.length; },
+  "ctx:reply": async ({ all }) => { const m = await handlers["ctx:selected"](); if (m[0]) await messenger.compose.beginReply(m[0].id, all ? "replyToAll" : "replyToSender"); },
+  "ctx:forward": async () => { const m = await handlers["ctx:selected"](); if (m[0]) await messenger.compose.beginForward(m[0].id, "forwardInline"); },
+  "ctx:picker": ({ purpose, ids }) => openPicker(purpose, ids),
+  "ctx:recent": () => getState("paletteRecent", []),
+  "ctx:pushRecent": async ({ id }) => {
+    const s = await getSettings();
+    const max = s["palette.rememberRecent"];
+    const cur = (await getState("paletteRecent", [])).filter((x) => x !== id);
+    await messenger.storage.local.set({ paletteRecent: max ? [id, ...cur].slice(0, max) : [] });
+  },
+  // snooze
+  "snooze:apply": async ({ ids, when }) => { const msgs = ids ? await Promise.all(ids.map((i) => messenger.messages.get(i))) : await handlers["ctx:selected"](); return snooze.snoozeMessages(msgs, when); },
+  "snooze:list": () => snooze.listSnoozes(),
+  "snooze:wake": ({ id }) => snooze.wake(id, "manual"),
+  "snooze:reschedule": ({ id, when }) => snooze.reschedule(id, when),
+  // send later
+  "send:schedule": ({ tabId, when, followUpDays }) => sendLater.schedule(tabId, when, { followUpDays }),
+  "send:list": () => sendLater.listScheduled(),
+  "send:cancel": ({ id }) => sendLater.cancelScheduled(id),
+  "send:now": ({ id }) => sendLater.confirmMissed(id),
+  "send:reschedule": ({ id, when }) => sendLater.reschedule(id, when),
+  "send:edit": ({ id }) => sendLater.openDraft(id),
+  // undo
+  "undo:decide": ({ token, decision }) => undoSend.decide(token, decision),
+  "undo:pending": () => undoSend.pendingSends(),
+  // follow-up
+  "followup:setForTab": ({ tabId, days }) => followUp.setPendingForTab(tabId, days),
+  "followup:getForTab": ({ tabId }) => followUp.getPendingForTab(tabId),
+  "followup:list": () => followUp.listFollowUps(),
+  "followup:cancel": ({ id }) => followUp.cancelFollowUp(id),
+  "followup:checkNow": ({ id }) => followUp.check(id),
+  // split
+  "split:categories": async () => allCategories(await getSettings()),
+  "split:counts": () => split.unreadCounts(),
+  "split:show": ({ id }) => split.showCategory(id),
+  "split:reclassify": () => split.reclassifyInbox(),
+  "split:move": async ({ id }) => split.moveToCategory(await handlers["ctx:selected"](), id),
+  // screener
+  "screener:get": () => screener.getScreener(),
+  "screener:decide": ({ email, kind }) => screener.setDecision(email, kind),
+  "screener:seed": () => screener.seedFromSent(),
+  // unsubscribe
+  "unsub:scan": () => unsubscribe.scan(),
+  "unsub:do": (p) => unsubscribe.unsubscribe(p),
+  "unsub:forMessage": async ({ messageId }) => {
+    const m = await messenger.messages.get(messageId);
+    const { parseAddress } = await import("./modules/util.js");
+    const email = parseAddress(m.author).email;
+    return { email, name: parseAddress(m.author).name, unsub: await unsubscribe.infoForMessage(messageId), messageIds: await unsubscribe.messagesFromSender(email) };
+  },
+  // tracking
+  "tracking:report": ({ messageId }) => tracking.analyze(messageId),
+  // snippets
+  "snippets:list": () => snippets.listSnippets(),
+  "snippets:ask": async ({ index }) => snippets.askFields((await snippets.listSnippets())[index]?.body || ""),
+  "snippets:insert": ({ tabId, index, answers }) => snippets.insertSnippet(tabId, index, answers),
+  // AI
+  "ai:run": async (p) => {
+    try { return { ok: true, result: await ai.runAction(p.action, p) }; }
+    catch (e) { return { ok: false, code: e.code, provider: e.provider, error: e.message || String(e) }; }
+  },
+  "ai:confirmSession": () => ai.confirmCloudForSession(),
+  "ai:composeText": ({ tabId }) => ai.composeEditableText(tabId),
+  "ai:composeReplace": ({ tabId, text }) => ai.replaceComposeEditable(tabId, text),
+  "ai:replyWith": ({ messageId, text, replyType }) => ai.replyWith(messageId, text, replyType),
+  "ai:test": async () => { try { return { ok: true, result: await ai.testProvider() } } catch (e) { return { ok: false, error: e.message || String(e) }; } },
+  // commands
+  "commands:list": () => messenger.commands.getAll(),
+  "commands:update": ({ name, shortcut }) => messenger.commands.update({ name, shortcut }),
+  "commands:reset": ({ name }) => messenger.commands.reset(name)
+};
+
+messenger.runtime.onMessage.addListener((msg) => {
+  const h = handlers[msg?.type];
+  if (!h) return undefined;
+  return Promise.resolve(h(msg)).catch((e) => { console.error(msg.type, e); throw e; });
+});
+
+// ------------------------------------------------------------------ lifecycle
+messenger.storage.onChanged.addListener(async (changes, area) => {
+  if (area !== "local" || !changes.settings) return;
+  await buildMenus().catch(console.error);
+  await ensureTick().catch(console.error);
+  const s = await getSettings();
+  if (s["split.enabled"]) split.ensureCategoryTags().catch(console.error);
+});
+
+async function init(startup) {
+  await buildMenus().catch(console.error);
+  await ensureTick().catch(console.error);
+  const s = await getSettings();
+  if (s["split.enabled"]) await split.ensureCategoryTags().catch(console.error);
+  await processAll(startup).catch(console.error);
+}
+
+messenger.runtime.onInstalled.addListener(async ({ reason }) => {
+  await init(false);
+  if (reason === "install") await openPage("ui/welcome/welcome.html");
+});
+messenger.runtime.onStartup.addListener(() => init(true));
