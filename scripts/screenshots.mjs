@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Regenerates docs/screenshots/*.png from the dev preview (tests/preview) with headless Chrome,
 // driven over the DevTools protocol (no extra dependencies; needs Node 22+ and Google Chrome).
-//   node scripts/screenshots.mjs [--lang=en] [--chrome=/path/to/chrome]
+//   node scripts/screenshots.mjs [--lang=en|es] [--theme=light|dark] [--chrome=/path/to/chrome]
 import { spawn } from "node:child_process";
 import { mkdirSync, writeFileSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -16,9 +16,9 @@ const PORT = 8766, DEBUG = 9333;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const SHOTS = [
-  { name: "command-palette", page: "popup", w: 560, h: 445, run: `const q=document.getElementById("q"); q.value="snooze"; q.dispatchEvent(new Event("input",{bubbles:true}));` },
+  { name: "command-palette", page: "popup", w: 560, h: 445, run: `const q=document.getElementById("q"); q.value=${JSON.stringify(LANG === "es" ? "posponer" : "snooze")}; q.dispatchEvent(new Event("input",{bubbles:true}));` },
   { name: "options", page: "options", w: 1280, h: 860 },
-  { name: "compose", page: "compose", w: 560, h: 500 },
+  { name: "compose", page: "compose", w: 560, h: 540 },
   { name: "message-ai-summary", page: "message", w: 600, h: 700, query: "&action=summarize" },
   { name: "dashboard", page: "dashboard", w: 1200, h: 400 },
   { name: "undo-send", page: "undo", w: 480, h: 125 },
@@ -54,7 +54,9 @@ try {
   await c.send("Runtime.enable");
   await c.send("Emulation.setLocaleOverride", { locale: LANG === "es" ? "es-ES" : "en-US" });
   await c.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: arg("theme", "light") }] });
-  mkdirSync(OUT, { recursive: true });
+  // English goes to docs/screenshots/, other languages to docs/screenshots/<lang>/
+  const DIR = LANG === "en" ? OUT : join(OUT, LANG);
+  mkdirSync(DIR, { recursive: true });
   for (const s of SHOTS) {
     await c.send("Emulation.setDeviceMetricsOverride", { width: s.w, height: s.h, deviceScaleFactor: 2, mobile: false });
     const loaded = c.once("Page.loadEventFired");
@@ -65,7 +67,7 @@ try {
     await c.send("Runtime.evaluate", { expression: `document.querySelectorAll('input[type=datetime-local]').forEach((i) => { i.value = "2026-12-15T09:00"; })` });
     if (s.run) { await c.send("Runtime.evaluate", { expression: s.run, awaitPromise: true }); await sleep(600); }
     const { data } = await c.send("Page.captureScreenshot", { format: "png" });
-    const file = join(OUT, `${s.name}${LANG === "en" ? "" : "." + LANG}.png`);
+    const file = join(DIR, `${s.name}.png`);
     writeFileSync(file, Buffer.from(data, "base64"));
     console.log(file);
   }

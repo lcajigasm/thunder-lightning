@@ -6,7 +6,7 @@
 2. Go to https://addons.thunderbird.net/developers/addon/submit/, choose **On this site**, and upload the `.xpi`.
 3. When asked whether the add-on contains generated or bundled code, answer **Yes** and upload the source zip.
 4. Paste the listing text and the reviewer notes below.
-5. Upload the screenshots from `docs/screenshots/` (all in English): `command-palette.png`, `message-ai-summary.png`, `options.png`, `compose.png`, `dashboard.png`, `undo-send.png`. To regenerate them, run `node scripts/screenshots.mjs`.
+5. Upload the screenshots from `docs/screenshots/` (all in English): `command-palette.png`, `message-ai-summary.png`, `options.png`, `compose.png`, `dashboard.png`, `undo-send.png`. For the Spanish version of the listing, upload the same set from `docs/screenshots/es/`. To regenerate them, run `node scripts/screenshots.mjs` (English) and `node scripts/screenshots.mjs --lang=es` (Spanish).
 6. Categories: *Message and News Reading*, *Miscellaneous*. Licence: MPL-2.0. Privacy policy: the contents of `PRIVACY.md`.
 
 ## Listing

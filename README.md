@@ -14,6 +14,8 @@ The interface is available in **English and Spanish**. It follows Thunderbird's 
   <img src="docs/screenshots/options.png" alt="Options page: every feature can be switched off and configured" width="860">
 </p>
 
+More screenshots are in [docs/screenshots](docs/screenshots), with the Spanish interface in [docs/screenshots/es](docs/screenshots/es).
+
 ## Features
 
 | Module | What it does |
@@ -62,7 +64,7 @@ npm run build        # rebuilds vendor/anthropic.mjs, runs the tests and creates
 - `extension/vendor/anthropic.mjs`: the official `@anthropic-ai/sdk`, bundled with esbuild and not minified (see [docs/ATN.md](docs/ATN.md)).
 - `tests/preview/`: previews every UI page in a normal browser, with a mocked Thunderbird. Run `python3 -m http.server 8765` and open `/tests/preview/`.
 - `extension/modules/i18n.js` + `extension/modules/i18n/es-*.js`: English source strings with a Spanish dictionary. `tests/i18n-coverage.test.js` fails if any string lacks a translation.
-- `scripts/screenshots.mjs`: regenerates `docs/screenshots/` from the preview with headless Chrome (`node scripts/screenshots.mjs`).
+- `scripts/screenshots.mjs`: regenerates `docs/screenshots/` from the preview with headless Chrome (`node scripts/screenshots.mjs`, or `--lang=es` for `docs/screenshots/es/`).
 - `docs/RESEARCH.md`: the initial research and the definition of each module.
 
 ## Privacy
