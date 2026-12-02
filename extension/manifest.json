@@ -4,7 +4,7 @@
   "description": "__MSG_extDescription__",
   "version": "1.0.0",
   "author": "Thunder Lightning contributors",
-  "homepage_url": "https://github.com/luisdrsim/thunder-lightning",
+  "homepage_url": "https://github.com/lcajigasm/thunder-lightning",
   "default_locale": "es",
   "browser_specific_settings": {
     "gecko": {
