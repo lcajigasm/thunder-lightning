@@ -6,7 +6,8 @@
 2. Go to https://addons.thunderbird.net/developers/addon/submit/, choose **On this site**, and upload the `.xpi`.
 3. When asked whether the add-on contains generated or bundled code, answer **Yes** and upload the source zip.
 4. Paste the listing text and the reviewer notes below.
-5. Categories: *Message and News Reading*, *Miscellaneous*. Licence: MPL-2.0. Privacy policy: the contents of `PRIVACY.md`.
+5. Upload the screenshots from `docs/screenshots/` (all in English): `command-palette.png`, `message-ai-summary.png`, `options.png`, `compose.png`, `dashboard.png`, `undo-send.png`. To regenerate them, run `node scripts/screenshots.mjs`.
+6. Categories: *Message and News Reading*, *Miscellaneous*. Licence: MPL-2.0. Privacy policy: the contents of `PRIVACY.md`.
 
 ## Listing
 
@@ -30,7 +31,7 @@ Thunder Lightning brings the features of modern mail clients to Thunderbird:
 - 🧩 Snippets with variables
 - ✨ Optional AI assistant (off by default): summarise, reply suggestions, draft, improve, proofread, shorten, change tone, translate, extract tasks. It can use Claude (your own API key), on-device Apple Intelligence or a local Ollama.
 
-Everything is configurable, down to prompts, presets and keyboard shortcuts.
+Everything is configurable, down to prompts, presets and keyboard shortcuts. The interface is available in English and Spanish.
 
 ## Notes for reviewers
 

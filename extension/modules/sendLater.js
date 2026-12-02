@@ -1,4 +1,5 @@
 import { getSettings } from "./settings.js";
+import { t } from "./i18n.js";
 import { resolveWhen, formatWhen, uid } from "./util.js";
 import { timeConfig } from "./snooze.js";
 import { log, notify, getState, updateState, findByHeaderMessageId } from "./tb.js";
@@ -12,12 +13,12 @@ export async function listScheduled() { return Object.values(await getState(KEY,
 
 export async function schedule(tabId, when, { followUpDays = 0 } = {}) {
   const s = await getSettings();
-  if (!s["sendLater.enabled"]) throw new Error("Programar envío está desactivado en las opciones.");
+  if (!s["sendLater.enabled"]) throw new Error(t("Send later is turned off in the options."));
   const cfg = timeConfig(s);
   const sendAt = resolveWhen(when, cfg);
-  if (!sendAt || sendAt.getTime() <= Date.now() + 30_000) throw new Error("Elige una hora al menos 1 minuto en el futuro.");
+  if (!sendAt || sendAt.getTime() <= Date.now() + 30_000) throw new Error(t("Pick a time at least 1 minute in the future."));
   const details = await messenger.compose.getComposeDetails(tabId);
-  if (!(details.to || []).length && !(details.cc || []).length && !(details.bcc || []).length) throw new Error("Añade al menos un destinatario.");
+  if (!(details.to || []).length && !(details.cc || []).length && !(details.bcc || []).length) throw new Error(t("Add at least one recipient."));
   if (s["sendLater.markHeader"]) {
     const headers = (details.customHeaders || []).filter((h) => h.name.toLowerCase() !== "x-tl-send-at");
     headers.push({ name: "X-TL-Send-At", value: new Date(sendAt).toISOString() });
@@ -27,7 +28,7 @@ export async function schedule(tabId, when, { followUpDays = 0 } = {}) {
   const draft = saved.messages[0];
   const id = uid();
   const item = {
-    id, sendAt: sendAt.getTime(), createdAt: Date.now(), subject: details.subject || "(sin asunto)",
+    id, sendAt: sendAt.getTime(), createdAt: Date.now(), subject: details.subject || t("(no subject)"),
     to: (details.to || []).join(", "), headerMessageId: draft.headerMessageId, draftFolderId: draft.folder.id,
     identityId: details.identityId, attempts: 0, followUpDays: Number(followUpDays) || 0, status: "scheduled"
   };
@@ -46,7 +47,7 @@ export async function cancelScheduled(id) {
 export async function reschedule(id, when) {
   const s = await getSettings();
   const d = resolveWhen(when, timeConfig(s));
-  if (!d) throw new Error("Fecha no válida");
+  if (!d) throw new Error(t("Invalid date"));
   await updateState(KEY, {}, (all) => { if (all[id]) { all[id].sendAt = d.getTime(); all[id].status = "scheduled"; } return all; });
   await messenger.alarms.create(`send:${id}`, { when: d.getTime() });
 }
@@ -55,7 +56,7 @@ export async function openDraft(id) {
   const item = (await getState(KEY, {}))[id];
   if (!item) return;
   const draft = await findByHeaderMessageId(item.headerMessageId, item.draftFolderId);
-  if (!draft) throw new Error("No se encuentra el borrador");
+  if (!draft) throw new Error(t("Draft not found"));
   await cancelScheduled(id);
   await messenger.compose.beginNew(draft.id);
 }
@@ -70,13 +71,13 @@ export async function sendNow(id, { missedCheck = false } = {}) {
   if (missedCheck && Date.now() - item.sendAt > s["sendLater.missedGraceMinutes"] * 60_000) {
     if (s["sendLater.missed"] === "skip") {
       await cancelScheduled(id);
-      await notify("Envío programado no realizado", `"${item.subject}" se quedó en borradores porque Thunderbird estaba cerrado.`);
+      await notify(t("Scheduled send missed"), t("\"{subject}\" stayed in Drafts because Thunderbird was closed.", { subject: item.subject }));
       return;
     }
     if (s["sendLater.missed"] === "ask" && item.status !== "confirmed") {
       if (item.status !== "missed") {
         await updateState(KEY, {}, (a) => { if (a[id]) a[id].status = "missed"; return a; });
-        await notify("Envío programado pendiente", `"${item.subject}" no se envió a su hora. Ábrelo en el panel para enviarlo o cancelarlo.`);
+        await notify(t("Scheduled send pending"), t("\"{subject}\" was not sent on time. Open it in the dashboard to send or cancel it.", { subject: item.subject }));
       }
       return;
     }
@@ -86,7 +87,7 @@ export async function sendNow(id, { missedCheck = false } = {}) {
   let tab;
   try {
     const draft = await findByHeaderMessageId(item.headerMessageId, item.draftFolderId);
-    if (!draft) throw new Error("No se encuentra el borrador (¿se ha borrado o editado?)");
+    if (!draft) throw new Error(t("Draft not found (was it deleted or edited?)"));
     tab = await messenger.compose.beginNew(draft.id);
     const details = await messenger.compose.getComposeDetails(tab.id);
     const headers = (details.customHeaders || []).filter((h) => h.name.toLowerCase() !== "x-tl-send-at");
@@ -100,7 +101,7 @@ export async function sendNow(id, { missedCheck = false } = {}) {
     if (item.followUpDays > 0 && res?.headerMessageId) {
       await registerFollowUp({ headerMessageId: res.headerMessageId, subject: item.subject, to: item.to, days: item.followUpDays });
     }
-    if (s["sendLater.notifyOnSent"]) await notify("Mensaje enviado", item.subject);
+    if (s["sendLater.notifyOnSent"]) await notify(t("Message sent"), item.subject);
   } catch (e) {
     console.error("scheduled send failed", e);
     if (tab) await messenger.tabs.remove(tab.id).catch(() => {});
@@ -111,7 +112,7 @@ export async function sendNow(id, { missedCheck = false } = {}) {
       await messenger.alarms.create(`send:${id}`, { when: next });
     } else {
       await updateState(KEY, {}, (a) => { if (a[id]) { a[id].status = "failed"; a[id].lastError = String(e.message || e); } return a; });
-      await notify("Fallo al enviar mensaje programado", `${item.subject}: ${e.message || e}`);
+      await notify(t("Scheduled message failed to send"), `${item.subject}: ${e.message || e}`);
     }
   } finally {
     inFlight.delete(id);

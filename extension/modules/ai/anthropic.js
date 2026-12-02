@@ -1,4 +1,5 @@
 import Anthropic from "../../vendor/anthropic.mjs";
+import { t } from "../i18n.js";
 
 // Models that accept the server-side `fallbacks` parameter.
 const FALLBACK_MODELS = /^claude-(opus-5-5|opus-5|sonnet-5-5|fable-5(-1|-2)?)$/;
@@ -7,7 +8,7 @@ const NO_EFFORT = /^claude-(haiku-4-5|sonnet-4-5|3)/;
 
 export async function generate({ system, prompt, settings: s }) {
   const apiKey = s["ai.anthropic.apiKey"];
-  if (!apiKey) throw new Error("Falta la API key de Claude (Opciones › Asistente IA).");
+  if (!apiKey) throw new Error(t("Missing Claude API key (Options › AI assistant)."));
   const model = s["ai.anthropic.model"] || "claude-opus-5-5";
   const client = new Anthropic({
     apiKey,
@@ -31,21 +32,21 @@ export async function generate({ system, prompt, settings: s }) {
       response = await client.messages.create(params);
     }
   } catch (e) {
-    if (e instanceof Anthropic.AuthenticationError) throw new Error("API key de Claude no válida.");
-    if (e instanceof Anthropic.PermissionDeniedError) throw new Error("La API key no tiene acceso a este modelo.");
-    if (e instanceof Anthropic.NotFoundError) throw new Error(`Modelo no encontrado: ${model}`);
-    if (e instanceof Anthropic.RateLimitError) throw new Error("Límite de uso de Claude alcanzado. Inténtalo en un momento.");
-    if (e instanceof Anthropic.BadRequestError) throw new Error(`Petición rechazada por la API: ${e.message}`);
-    if (e instanceof Anthropic.APIConnectionError) throw new Error("No se pudo conectar con la API de Claude.");
-    if (e instanceof Anthropic.APIError) throw new Error(`Error de la API de Claude (${e.status ?? "?"}): ${e.message}`);
+    if (e instanceof Anthropic.AuthenticationError) throw new Error(t("Invalid Claude API key."));
+    if (e instanceof Anthropic.PermissionDeniedError) throw new Error(t("This API key has no access to this model."));
+    if (e instanceof Anthropic.NotFoundError) throw new Error(t("Model not found: {model}", { model }));
+    if (e instanceof Anthropic.RateLimitError) throw new Error(t("Claude usage limit reached. Try again in a moment."));
+    if (e instanceof Anthropic.BadRequestError) throw new Error(t("Request rejected by the API: {message}", { message: e.message }));
+    if (e instanceof Anthropic.APIConnectionError) throw new Error(t("Could not connect to the Claude API."));
+    if (e instanceof Anthropic.APIError) throw new Error(t("Claude API error ({status}): {message}", { status: e.status ?? "?", message: e.message }));
     throw e;
   }
 
   if (response.stop_reason === "refusal") {
     const why = response.stop_details?.explanation || response.stop_details?.category || "";
-    throw new Error(`Claude ha declinado la petición${why ? `: ${why}` : ""}.`);
+    throw new Error(why ? t("Claude declined the request: {reason}.", { reason: why }) : t("Claude declined the request."));
   }
   let text = response.content.filter((b) => b.type === "text").map((b) => b.text).join("").trim();
-  if (response.stop_reason === "max_tokens") text += "\n\n[Respuesta cortada: sube «Tokens máximos de salida» en las opciones]";
+  if (response.stop_reason === "max_tokens") text += "\n\n" + t("[Response cut off: raise “Maximum output tokens” in the options]");
   return text;
 }

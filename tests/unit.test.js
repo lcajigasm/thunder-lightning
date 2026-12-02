@@ -8,6 +8,11 @@ import { classify } from "../extension/modules/classifier.js";
 import { parseListUnsubscribe, parseMailto, detectTrackers } from "../extension/modules/detect.js";
 import { expandSnippet, askFields, splitSubject } from "../extension/modules/snippets-core.js";
 import { SCHEMA, DEFAULTS, flattenSchema } from "../extension/modules/settings-schema.js";
+import { t, setLanguage, getLanguage, locale } from "../extension/modules/i18n.js";
+import ES_DEFAULTS from "../extension/modules/i18n/es-defaults.js";
+import { createMessenger } from "./mock-messenger.js";
+
+setLanguage("en"); // deterministic regardless of the machine's locale
 
 // Wednesday 2 Dec 2026, 15:00 local
 const NOW = new Date(2026, 11, 2, 15, 0, 0);
@@ -81,8 +86,18 @@ test("fuzzy and labels", () => {
   assert.ok(fuzzyScore("pos", "Posponer: Mañana") > fuzzyScore("pos", "Ir a carpeta"));
   assert.ok(fuzzyScore("psp", "Posponer") > 0);
   assert.equal(fuzzyScore("xyz", "Posponer"), 0);
-  assert.equal(presetLabel("tomorrow"), "Mañana");
-  assert.equal(presetLabel("+2h"), "En 2 h");
+  assert.equal(presetLabel("tomorrow"), "Tomorrow");
+  assert.equal(presetLabel("+2h"), "In 2 h");
+  assert.equal(presetLabel("+1w"), "In 1 week");
+  assert.equal(presetLabel("+3d"), "In 3 days");
+  assert.equal(presetLabel("lunes 10:00"), "lunes 10:00");
+  setLanguage("es");
+  try {
+    assert.equal(presetLabel("tomorrow"), "Mañana");
+    assert.equal(presetLabel("+2h"), "En 2 h");
+    assert.equal(presetLabel("+1M"), "En 1 mes");
+    assert.equal(presetLabel("+3d"), "En 3 días");
+  } finally { setLanguage("en"); }
 });
 
 // ---------- classifier ----------
@@ -170,4 +185,101 @@ test("schema integrity: unique keys, valid defaults, enabledBy targets exist", (
   for (const id of ["palette", "snooze", "sendLater", "undoSend", "followUp", "split", "screener", "unsubscribe", "tracking", "ai", "snippets"]) {
     assert.ok(keys.includes(`${id}.enabled`), `${id} has no master switch`);
   }
+});
+
+// ---------- i18n ----------
+test("i18n: t() with and without vars, in English and Spanish", () => {
+  setLanguage("en");
+  try {
+    assert.equal(getLanguage(), "en");
+    assert.equal(locale(), "en-US");
+    assert.equal(t("Invalid date"), "Invalid date");
+    assert.equal(t("In {n} days", { n: 3 }), "In 3 days");
+    setLanguage("es");
+    assert.equal(getLanguage(), "es");
+    assert.equal(locale(), "es-ES");
+    assert.equal(t("Invalid date"), "Fecha no válida");
+    assert.equal(t("In {n} days", { n: 3 }), "En 3 días");
+    assert.equal(t("Model not found: {model}", { model: "x" }), "Modelo no encontrado: x");
+    assert.equal(t("In {n} days"), "En {n} días", "placeholders kept when no vars");
+    assert.equal(t("In {n} days", {}), "En {n} días", "unknown vars left as-is");
+  } finally { setLanguage("en"); }
+});
+
+test("i18n: unknown keys fall back to English", () => {
+  setLanguage("es");
+  try {
+    assert.equal(t("This string is not in any dictionary"), "This string is not in any dictionary");
+    assert.equal(t("Hello {name}", { name: "Ana" }), "Hello Ana");
+  } finally { setLanguage("en"); }
+  assert.equal(setLanguage("fr"), "en", "unsupported languages fall back to English");
+});
+
+test("i18n: setLanguage('auto') follows messenger.i18n.getUILanguage()", () => {
+  const prev = globalThis.messenger;
+  try {
+    globalThis.messenger = createMessenger({ uiLanguage: "es-ES" });
+    assert.equal(setLanguage("auto"), "es");
+    globalThis.messenger.i18n._uiLanguage = "en-GB";
+    assert.equal(setLanguage("auto"), "en");
+    globalThis.messenger.i18n._uiLanguage = "de";
+    assert.equal(setLanguage("auto"), "en");
+    globalThis.messenger.i18n._uiLanguage = "es";
+    assert.equal(setLanguage("en"), "en", "explicit preference wins over the UI language");
+  } finally { globalThis.messenger = prev; setLanguage("en"); }
+});
+
+test("i18n: initI18n reads general.language from storage", async () => {
+  const prev = globalThis.messenger;
+  const { initI18n } = await import("../extension/modules/i18n.js");
+  try {
+    globalThis.messenger = createMessenger({ uiLanguage: "en" });
+    await globalThis.messenger.storage.local.set({ settings: { "general.language": "es" } });
+    assert.equal(await initI18n(), "es");
+    await globalThis.messenger.storage.local.set({ settings: {} });
+    assert.equal(await initI18n(), "en");
+  } finally { globalThis.messenger = prev; setLanguage("en"); }
+});
+
+test("i18n: Spanish data defaults are applied on install only for a Spanish UI", async () => {
+  const prev = globalThis.messenger;
+  const { applyLocaleDefaults, getSettings, invalidateSettingsCache } = await import("../extension/modules/settings.js");
+  try {
+    // Spanish UI: every Spanish default is applied, but values the user already stored are kept.
+    globalThis.messenger = createMessenger({ uiLanguage: "es" });
+    setLanguage("auto");
+    invalidateSettingsCache();
+    await messenger.storage.local.set({ settings: { "snooze.folderName": "Mine" } });
+    const sample = { "snooze.folderName": "Pospuestos", "snooze.tagName": "Pospuesto", "not.a.setting": "x" };
+    const applied = await applyLocaleDefaults(getLanguage(), sample);
+    assert.deepEqual(applied, { "snooze.tagName": "Pospuesto" });
+    let s = await getSettings();
+    assert.equal(s["snooze.folderName"], "Mine");
+    assert.equal(s["snooze.tagName"], "Pospuesto");
+
+    // Default dictionary (i18n/es-defaults.js) on a fresh Spanish install.
+    globalThis.messenger = createMessenger({ uiLanguage: "es" });
+    setLanguage("auto");
+    invalidateSettingsCache();
+    await applyLocaleDefaults();
+    s = await getSettings();
+    for (const [k, v] of Object.entries(ES_DEFAULTS)) if (k in DEFAULTS) assert.deepEqual(s[k], v, k);
+
+    // English UI: nothing applied, defaults untouched.
+    globalThis.messenger = createMessenger({ uiLanguage: "en" });
+    setLanguage("auto");
+    invalidateSettingsCache();
+    assert.deepEqual(await applyLocaleDefaults(), {});
+    assert.equal((await messenger.storage.local.get("settings")).settings, undefined);
+    s = await getSettings();
+    for (const k of Object.keys(ES_DEFAULTS)) if (k in DEFAULTS) assert.deepEqual(s[k], DEFAULTS[k], k);
+  } finally { globalThis.messenger = prev; setLanguage("en"); invalidateSettingsCache(); }
+});
+
+test("i18n: snippet dates fall back to the UI locale when snippets.locale is empty", () => {
+  const ctx = { now: new Date(2026, 11, 2), dateFormat: "long", locale: "" };
+  setLanguage("es");
+  try { assert.equal(expandSnippet("{{date}}", ctx), new Date(2026, 11, 2).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" })); }
+  finally { setLanguage("en"); }
+  assert.equal(expandSnippet("{{date}}", ctx), new Date(2026, 11, 2).toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" }));
 });

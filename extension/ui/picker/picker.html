@@ -1,17 +1,17 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Posponer hasta…</title>
+  <title>Snooze until…</title>
   <link rel="stylesheet" href="../common.css">
   <style>body { padding: 14px; } .chips button { flex: 1 1 45%; }</style>
 </head>
 <body class="stack">
-  <h2>⏰ Posponer hasta…</h2>
+  <h2>⏰ Snooze until…</h2>
   <div class="chips" id="presets"></div>
-  <input type="text" id="text" placeholder="«mañana 9:30», «viernes», «en 3 días»" autofocus>
+  <input type="text" id="text" placeholder="“tomorrow 9:30”, “friday”, “in 3 days”" autofocus>
   <input type="datetime-local" id="date">
-  <div class="row"><span id="preview" class="muted"></span><span style="flex:1"></span><button id="cancel">Cancelar</button><button class="primary" id="go">Posponer</button></div>
+  <div class="row"><span id="preview" class="muted"></span><span style="flex:1"></span><button id="cancel">Cancel</button><button class="primary" id="go">Set snooze</button></div>
   <div id="msg"></div>
   <script type="module" src="picker.js"></script>
 </body>

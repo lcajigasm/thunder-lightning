@@ -1,8 +1,10 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head><meta charset="utf-8"><title>TL preview</title>
 <style>body{margin:0;font:13px system-ui} #bar{position:fixed;bottom:0;right:0;z-index:999;padding:4px 6px;background:#222;color:#fff;display:flex;gap:6px;font-size:11px;opacity:.85} #bar a{color:#9cf}</style></head>
 <body>
-<div id="bar">Preview (mock Thunderbird): <a href="?page=options">options</a><a href="?page=popup">popup</a><a href="?page=compose">compose</a><a href="?page=message">message</a><a href="?page=dashboard">dashboard</a><a href="?page=picker">picker</a><a href="?page=undo">undo</a><a href="?page=welcome">welcome</a></div>
+<div id="bar" data-no-i18n>Preview (mock Thunderbird): <a href="?page=options">options</a><a href="?page=popup">popup</a><a href="?page=compose">compose</a><a href="?page=message">message</a><a href="?page=dashboard">dashboard</a><a href="?page=picker">picker</a><a href="?page=undo">undo</a><a href="?page=welcome">welcome</a><a href="#" id="langToggle">es/en</a></div>
+<script>const L=new URLSearchParams(location.search).get("lang");if(L)for(const a of document.querySelectorAll("#bar a[href^='?page=']"))a.href+="&lang="+L;
+document.getElementById("langToggle").onclick=(e)=>{e.preventDefault();const q=new URLSearchParams(location.search);q.set("lang",q.get("lang")==="es"?"en":"es");location.search=q.toString();};</script>
 <script type="module" src="harness.js"></script>
 </body></html>

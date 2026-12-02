@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Bienvenido a Thunder Lightning</title>
+  <title>Welcome to Thunder Lightning</title>
   <link rel="stylesheet" href="../common.css">
   <style>
     body { max-width: 760px; margin: 40px auto; padding: 0 20px; }
@@ -13,18 +13,18 @@
   </style>
 </head>
 <body>
-  <div class="hero"><img src="../../icons/icon.svg" alt=""><div><h1>Thunder Lightning ya está activo</h1><p class="muted">Las funciones de los clientes de correo más avanzados, dentro de Thunderbird. Todas se pueden activar, desactivar y ajustar.</p></div></div>
+  <div class="hero"><img src="../../icons/icon.svg" alt=""><div><h1>Thunder Lightning is up and running</h1><p class="muted">The features of the most advanced email clients, right inside Thunderbird. Every one of them can be turned on, off and fine-tuned.</p></div></div>
   <div class="grid">
-    <div class="card"><strong>⚡ Paleta de comandos</strong><p class="muted"><kbd>Ctrl/⌘</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd> o el icono ⚡ de la barra.</p></div>
-    <div class="card"><strong>⏰ Snooze</strong><p class="muted">Clic derecho en un mensaje › Posponer, o <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd>.</p></div>
-    <div class="card"><strong>🕒 Programar envío y seguimiento</strong><p class="muted">Botón ⚡ en la ventana de redacción.</p></div>
-    <div class="card"><strong>⏪ Deshacer envío</strong><p class="muted">Activado: 10 s de margen al enviar.</p></div>
-    <div class="card"><strong>🗂 Bandeja dividida</strong><p class="muted">El correo nuevo se clasifica solo. Cambia de vista desde la paleta.</p></div>
-    <div class="card"><strong>🕵️ Anti-tracking y bajas</strong><p class="muted">Botón ⚡ en la barra del mensaje.</p></div>
-    <div class="card"><strong>✨ Asistente IA</strong><p class="muted">Desactivado por defecto: elige Claude, Apple Intelligence u Ollama en Opciones.</p></div>
-    <div class="card"><strong>🛡 Screener</strong><p class="muted">Desactivado por defecto: los remitentes nuevos esperan tu aprobación.</p></div>
+    <div class="card"><strong>⚡ <span>Command palette</span></strong><p class="muted"><span>Shortcut:</span> <kbd data-no-i18n>Ctrl/⌘</kbd>+<kbd data-no-i18n>Shift</kbd>+<kbd data-no-i18n>L</kbd></p><p class="muted">Or click the ⚡ toolbar icon.</p></div>
+    <div class="card"><strong>⏰ <span>Snooze</span></strong><p class="muted">Right-click a message › Snooze.</p><p class="muted"><span>Shortcut:</span> <kbd data-no-i18n>Alt</kbd>+<kbd data-no-i18n>Shift</kbd>+<kbd data-no-i18n>Z</kbd></p></div>
+    <div class="card"><strong>🕒 Send later and follow-up reminders</strong><p class="muted">⚡ button in the compose window.</p></div>
+    <div class="card"><strong>⏪ <span>Undo send</span></strong><p class="muted">On: 10 s to change your mind after sending.</p></div>
+    <div class="card"><strong>🗂 <span>Split inbox</span></strong><p class="muted">New mail is sorted automatically. Switch views from the command palette.</p></div>
+    <div class="card"><strong>🕵️ Tracker detection and unsubscribe</strong><p class="muted">⚡ button in the message toolbar.</p></div>
+    <div class="card"><strong>✨ <span>AI assistant</span></strong><p class="muted">Off by default: choose Claude, Apple Intelligence or Ollama in Options.</p></div>
+    <div class="card"><strong>🛡 <span>Screener</span></strong><p class="muted">Off by default: new senders wait for your approval.</p></div>
   </div>
-  <div class="row"><button class="primary" id="opts">Abrir opciones</button><button id="reclass">Clasificar mi bandeja ahora</button><span id="msg" class="muted"></span></div>
+  <div class="row"><button class="primary" id="opts">Open options</button><button id="reclass">Sort my inbox now</button><span id="msg" class="muted"></span></div>
   <script type="module" src="welcome.js"></script>
 </body>
 </html>

@@ -1,4 +1,5 @@
-import { getSettings, setSettings, resetSettings } from "./modules/settings.js";
+import { getSettings, setSettings, resetSettings, applyLocaleDefaults } from "./modules/settings.js";
+import { initI18n, t } from "./modules/i18n.js";
 import { SCHEMA, DEFAULTS } from "./modules/settings-schema.js";
 import { presetLabel } from "./modules/util.js";
 import { notify, selectedMessages, allFolders, activeMailTab, getState } from "./modules/tb.js";
@@ -13,6 +14,14 @@ import * as tracking from "./modules/tracking.js";
 import * as snippets from "./modules/snippets.js";
 import * as ai from "./modules/ai/index.js";
 import { allCategories } from "./modules/classifier.js";
+
+// ------------------------------------------------------------------ i18n
+// Event pages can restart and receive an event before init() runs, so every entry point awaits this.
+let i18nReady = null;
+function ensureI18n(force = false) {
+  if (force || !i18nReady) i18nReady = initI18n().catch((e) => console.error("i18n init failed", e));
+  return i18nReady;
+}
 
 // ------------------------------------------------------------------ alarms
 const TICK = "tl-tick";
@@ -35,6 +44,7 @@ async function processAll(startup = false) {
 messenger.alarms.onAlarm.addListener(async (alarm) => {
   const [kind, id] = alarm.name.split(":");
   try {
+    await ensureI18n();
     if (alarm.name === TICK) return processAll();
     if (kind === "snooze") return snooze.wake(id);
     if (kind === "send") return sendLater.sendNow(id);
@@ -46,20 +56,25 @@ messenger.alarms.onAlarm.addListener(async (alarm) => {
 messenger.messages.onNewMailReceived.addListener(async (folder, list) => {
   const messages = list?.messages || [];
   if (!messages.length) return;
+  await ensureI18n();
   await screener.onNewMail(folder, messages).catch(console.error);
   await split.onNewMail(folder, messages).catch(console.error);
   await snooze.onNewMail(messages).catch(console.error);
   await followUp.onNewMail(messages).catch(console.error);
 });
 
-messenger.compose.onBeforeSend.addListener((tab, details) => undoSend.onBeforeSend(tab, details));
+messenger.compose.onBeforeSend.addListener(async (tab, details) => { await ensureI18n(); return undoSend.onBeforeSend(tab, details); });
 
 messenger.compose.onAfterSend.addListener(async (tab, sendInfo) => {
+  await ensureI18n();
   await followUp.onAfterSend(tab, sendInfo).catch(console.error);
   await screener.onAfterSend(tab, sendInfo).catch(console.error);
 });
 
-messenger.messageDisplay.onMessagesDisplayed.addListener((tab, displayed) => tracking.onMessagesDisplayed(tab, displayed).catch(console.error));
+messenger.messageDisplay.onMessagesDisplayed.addListener(async (tab, displayed) => {
+  await ensureI18n();
+  await tracking.onMessagesDisplayed(tab, displayed).catch(console.error);
+});
 
 // ------------------------------------------------------------------ menus
 async function buildMenus() {
@@ -68,27 +83,27 @@ async function buildMenus() {
   const add = (props) => messenger.menus.create(props);
   if (s["menus.messageList"]) {
     if (s["snooze.enabled"] && s["snooze.contextMenu"]) {
-      add({ id: "tl-snooze", title: "⏰ Posponer", contexts: ["message_list"] });
+      add({ id: "tl-snooze", title: t("⏰ Snooze"), contexts: ["message_list"] });
       for (const p of s["snooze.presets"]) add({ id: `tl-snooze:${p}`, parentId: "tl-snooze", title: presetLabel(p), contexts: ["message_list"] });
       add({ id: "tl-snooze-sep", parentId: "tl-snooze", type: "separator", contexts: ["message_list"] });
-      add({ id: "tl-snooze:custom", parentId: "tl-snooze", title: "Elegir fecha…", contexts: ["message_list"] });
+      add({ id: "tl-snooze:custom", parentId: "tl-snooze", title: t("Pick a date…"), contexts: ["message_list"] });
     }
     if (s["split.enabled"] && s["menus.splitMove"]) {
-      add({ id: "tl-cat", title: "🗂 Mover a categoría", contexts: ["message_list"] });
+      add({ id: "tl-cat", title: t("🗂 Move to category"), contexts: ["message_list"] });
       for (const c of allCategories(s)) add({ id: `tl-cat:${c.id}`, parentId: "tl-cat", title: c.name, contexts: ["message_list"] });
-      add({ id: "tl-cat:none", parentId: "tl-cat", title: "Sin categoría", contexts: ["message_list"] });
+      add({ id: "tl-cat:none", parentId: "tl-cat", title: t("No category"), contexts: ["message_list"] });
     }
     if (s["screener.enabled"] && s["menus.screener"]) {
       add({ id: "tl-scr", title: "🛡 Screener", contexts: ["message_list"] });
-      add({ id: "tl-scr:allow", parentId: "tl-scr", title: "Aprobar remitente", contexts: ["message_list"] });
-      add({ id: "tl-scr:block", parentId: "tl-scr", title: "Bloquear remitente", contexts: ["message_list"] });
+      add({ id: "tl-scr:allow", parentId: "tl-scr", title: t("Approve sender"), contexts: ["message_list"] });
+      add({ id: "tl-scr:block", parentId: "tl-scr", title: t("Block sender"), contexts: ["message_list"] });
     }
-    if (s["unsubscribe.enabled"] && s["menus.unsubscribe"]) add({ id: "tl-unsub", title: "🚫 Darse de baja de este remitente", contexts: ["message_list"] });
-    if (s["ai.enabled"] && s["menus.ai"] && s["ai.feature.summarize"]) add({ id: "tl-ai-sum", title: "✨ IA: resumir", contexts: ["message_list"] });
+    if (s["unsubscribe.enabled"] && s["menus.unsubscribe"]) add({ id: "tl-unsub", title: t("🚫 Unsubscribe from this sender"), contexts: ["message_list"] });
+    if (s["ai.enabled"] && s["menus.ai"] && s["ai.feature.summarize"]) add({ id: "tl-ai-sum", title: t("✨ AI: summarize"), contexts: ["message_list"] });
   }
   if (s["menus.toolsMenu"]) {
-    add({ id: "tl-tools-dashboard", title: "Thunder Lightning: panel", contexts: ["tools_menu"] });
-    add({ id: "tl-tools-options", title: "Thunder Lightning: opciones", contexts: ["tools_menu"] });
+    add({ id: "tl-tools-dashboard", title: t("Thunder Lightning: dashboard"), contexts: ["tools_menu"] });
+    add({ id: "tl-tools-options", title: t("Thunder Lightning: options"), contexts: ["tools_menu"] });
   }
 }
 
@@ -102,6 +117,7 @@ async function openPage(path) {
 }
 
 messenger.menus.onClicked.addListener(async (info, tab) => {
+  await ensureI18n();
   try {
     const id = String(info.menuItemId);
     const msgs = info.selectedMessages ? (info.selectedMessages.messages || []) : await selectedMessages(tab);
@@ -111,23 +127,24 @@ messenger.menus.onClicked.addListener(async (info, tab) => {
     if (id === "tl-snooze:custom") return openPicker("snooze", msgs.map((m) => m.id));
     if (id.startsWith("tl-snooze:")) {
       const r = await snooze.snoozeMessages(msgs, id.slice(10));
-      return notify("Pospuesto", `${r.count} mensaje(s) hasta ${r.label}`);
+      return notify(t("Snoozed"), t("Until {when} · messages: {count}", { count: r.count, when: r.label }));
     }
-    if (id.startsWith("tl-cat:")) { const r = await split.moveToCategory(msgs, id.slice(7)); return notify("Categoría", `${r.count} → ${r.category}`); }
+    if (id.startsWith("tl-cat:")) { const r = await split.moveToCategory(msgs, id.slice(7)); return notify(t("Category"), `${r.count} → ${r.category}`); }
     if (id.startsWith("tl-scr:")) {
       const { parseAddress } = await import("./modules/util.js");
       for (const e of new Set(msgs.map((m) => parseAddress(m.author).email))) await screener.setDecision(e, id.slice(7));
-      return notify("Screener", id.endsWith("allow") ? "Remitente aprobado" : "Remitente bloqueado");
+      return notify(t("Screener"), id.endsWith("allow") ? t("Sender approved") : t("Sender blocked"));
     }
     if (id === "tl-unsub") return openPage(`ui/dashboard/dashboard.html#subs:${msgs[0].id}`);
     if (id === "tl-ai-sum") return openPage(`ui/message/message.html?messageId=${msgs[0].id}&action=summarize&standalone=1`);
   } catch (e) {
-    await notify("Error", e.message || String(e));
+    await notify(t("Error"), e.message || String(e));
   }
 });
 
 // ------------------------------------------------------------------ commands
 messenger.commands.onCommand.addListener(async (command, tab) => {
+  await ensureI18n();
   try {
     const s = await getSettings();
     if (command === "tl-snooze" && s["snooze.enabled"]) {
@@ -139,7 +156,7 @@ messenger.commands.onCommand.addListener(async (command, tab) => {
       if (msgs.length) await openPage(`ui/message/message.html?messageId=${msgs[0].id}&action=summarize&standalone=1`);
     }
     if (command === "tl-dashboard") await openPage("ui/dashboard/dashboard.html");
-  } catch (e) { await notify("Error", e.message || String(e)); }
+  } catch (e) { await notify(t("Error"), e.message || String(e)); }
 });
 
 // ------------------------------------------------------------------ message router for UI pages
@@ -150,9 +167,9 @@ const handlers = {
   "settings:set": ({ values }) => setSettings(values),
   "settings:reset": ({ keys }) => resetSettings(keys),
   // context
-  "ctx:selected": async () => { const t = await activeMailTab(); return t ? selectedMessages(t) : []; },
+  "ctx:selected": async () => { const tab = await activeMailTab(); return tab ? selectedMessages(tab) : []; },
   "ctx:folders": () => allFolders(),
-  "ctx:openFolder": async ({ folderId }) => { const t = await activeMailTab(); await messenger.mailTabs.update(t.tabId ?? t.id, { displayedFolderId: folderId }); },
+  "ctx:openFolder": async ({ folderId }) => { const tab = await activeMailTab(); await messenger.mailTabs.update(tab.tabId ?? tab.id, { displayedFolderId: folderId }); },
   "ctx:open": ({ path }) => openPage(path),
   "ctx:options": () => messenger.runtime.openOptionsPage(),
   "ctx:compose": () => messenger.compose.beginNew(),
@@ -234,12 +251,14 @@ const handlers = {
 messenger.runtime.onMessage.addListener((msg) => {
   const h = handlers[msg?.type];
   if (!h) return undefined;
-  return Promise.resolve(h(msg)).catch((e) => { console.error(msg.type, e); throw e; });
+  return ensureI18n().then(() => h(msg)).catch((e) => { console.error(msg.type, e); throw e; });
 });
 
 // ------------------------------------------------------------------ lifecycle
 messenger.storage.onChanged.addListener(async (changes, area) => {
   if (area !== "local" || !changes.settings) return;
+  const { oldValue = {}, newValue = {} } = changes.settings;
+  if (oldValue["general.language"] !== newValue["general.language"]) await ensureI18n(true);
   await buildMenus().catch(console.error);
   await ensureTick().catch(console.error);
   const s = await getSettings();
@@ -247,6 +266,7 @@ messenger.storage.onChanged.addListener(async (changes, area) => {
 });
 
 async function init(startup) {
+  await ensureI18n(true);
   await buildMenus().catch(console.error);
   await ensureTick().catch(console.error);
   const s = await getSettings();
@@ -255,6 +275,9 @@ async function init(startup) {
 }
 
 messenger.runtime.onInstalled.addListener(async ({ reason }) => {
+  await ensureI18n(true);
+  // First install with a Spanish UI: use Spanish folder/tag names and sample snippets.
+  if (reason === "install") await applyLocaleDefaults().catch(console.error);
   await init(false);
   if (reason === "install") await openPage("ui/welcome/welcome.html");
 });

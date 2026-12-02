@@ -1,3 +1,5 @@
+import { t, locale } from "../modules/i18n.js";
+
 export const send = (type, payload = {}) => messenger.runtime.sendMessage({ type, ...payload });
 
 export const $ = (sel, root = document) => root.querySelector(sel);
@@ -18,7 +20,7 @@ export function h(tag, props = {}, ...children) {
 }
 
 export function fmt(ts) {
-  return new Date(ts).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  return new Date(ts).toLocaleString(locale(), { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 }
 
 export function toast(msg, kind = "ok", root = document.body) {
@@ -35,7 +37,7 @@ export async function runAI(payload, render) {
   render({ loading: true });
   let res = await send("ai:run", payload);
   if (!res.ok && res.code === "CONFIRM_CLOUD") {
-    const provider = { anthropic: "Claude (Anthropic)", apple: "Apple Private Cloud Compute" }[res.provider] || "un servicio en la nube";
+    const provider = { anthropic: "Claude (Anthropic)", apple: "Apple Private Cloud Compute" }[res.provider] || t("a cloud service");
     return render({
       confirm: {
         provider,
@@ -54,25 +56,26 @@ export async function runAI(payload, render) {
 export function confirmBar(confirm, onCancel) {
   const remember = h("input", { type: "checkbox", id: "tl-remember" });
   return h("div", { class: "confirm-bar stack" },
-    h("div", {}, `Se enviará el contenido del correo a ${confirm.provider}. ¿Continuar?`),
-    h("label", { class: "row" }, remember, "No volver a preguntar en esta sesión"),
+    h("div", {}, t("The email content will be sent to {provider}. Continue?", { provider: confirm.provider })),
+    h("label", { class: "row" }, remember, t("Don't ask again this session")),
     h("div", { class: "row" },
-      h("button", { class: "primary", onclick: () => confirm.go(remember.checked) }, "Enviar"),
-      h("button", { onclick: onCancel }, "Cancelar"))
+      h("button", { class: "primary", onclick: () => confirm.go(remember.checked) }, t("Send")),
+      h("button", { onclick: onCancel }, t("Cancel")))
   );
 }
 
+// English source labels; translate with t() at call time (the language is known only after initI18n).
 export const PRESET_LABELS = {
-  later: "Más tarde", tonight: "Esta tarde", evening: "Esta tarde", tomorrow: "Mañana", workday: "Próxima jornada",
-  weekend: "Fin de semana", nextweek: "La semana que viene"
+  later: "Later", tonight: "This evening", evening: "This evening", tomorrow: "Tomorrow", workday: "Next workday",
+  weekend: "This weekend", nextweek: "Next week"
 };
 
 export function presetLabel(p) {
-  if (PRESET_LABELS[p]) return PRESET_LABELS[p];
+  if (PRESET_LABELS[p]) return t(PRESET_LABELS[p]);
   const rel = /^\+(\d+)\s*(m|min|h|d|w|mo|M)$/.exec(p);
   if (rel) {
-    const units = { m: "min", min: "min", h: "h", d: "d", w: "sem", mo: "mes", M: "mes" };
-    return `+${rel[1]} ${units[rel[2]]}`;
+    const units = { m: "+{n} min", min: "+{n} min", h: "+{n} h", d: "+{n} d", w: "+{n} wk", mo: "+{n} mo", M: "+{n} mo" };
+    return t(units[rel[2]], { n: rel[1] });
   }
   return p;
 }

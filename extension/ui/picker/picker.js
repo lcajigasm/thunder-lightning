@@ -1,5 +1,9 @@
 import { send, $, h, presetLabel } from "../common.js";
 import { resolveWhen, formatWhen } from "../../modules/util.js";
+import { t, initI18n, translateDom, locale } from "../../modules/i18n.js";
+
+await initI18n();
+translateDom();
 
 const params = new URLSearchParams(location.search);
 const ids = (params.get("ids") || "").split(",").filter(Boolean).map(Number);
@@ -13,15 +17,15 @@ const cfg = () => ({
 async function apply(when) {
   try {
     const r = await send("snooze:apply", { ids, when });
-    $("#msg").replaceChildren(h("div", { class: "ok" }, `Pospuesto hasta ${r.label}`));
+    $("#msg").replaceChildren(h("div", { class: "ok" }, t("Snoozed until {when}", { when: r.label })));
     setTimeout(() => window.close(), 700);
   } catch (e) { $("#msg").replaceChildren(h("div", { class: "error" }, e.message)); }
 }
 
 function preview() {
-  const t = $("#text").value.trim();
-  const d = t ? resolveWhen(t, cfg()) : $("#date").value ? new Date($("#date").value) : null;
-  $("#preview").textContent = d ? `→ ${formatWhen(d)}` : t ? "No entiendo esa fecha" : "";
+  const txt = $("#text").value.trim();
+  const d = txt ? resolveWhen(txt, cfg()) : $("#date").value ? new Date($("#date").value) : null;
+  $("#preview").textContent = d ? `→ ${formatWhen(d, locale())}` : txt ? t("Can't understand that date") : "";
   return d;
 }
 
@@ -29,7 +33,7 @@ async function main() {
   s = await send("settings:get");
   $("#presets").replaceChildren(...s["snooze.presets"].map((p) => {
     const d = resolveWhen(p, cfg());
-    return h("button", { title: d ? formatWhen(d) : "", onclick: () => apply(d ? d.getTime() : p) }, presetLabel(p), d ? h("div", { class: "muted", style: { fontSize: "11px" } }, formatWhen(d)) : null);
+    return h("button", { title: d ? formatWhen(d, locale()) : "", onclick: () => apply(d ? d.getTime() : p) }, presetLabel(p), d ? h("div", { class: "muted", style: { fontSize: "11px" } }, formatWhen(d, locale())) : null);
   }));
   $("#text").addEventListener("input", preview);
   $("#date").addEventListener("input", () => { $("#text").value = ""; preview(); });

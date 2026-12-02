@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Enviando…</title>
+  <title>Sending…</title>
   <link rel="stylesheet" href="../common.css">
   <style>
     body { padding: 14px; }
@@ -12,10 +12,10 @@
   </style>
 </head>
 <body>
-  <div class="row"><strong>✉️ Enviando en <span id="secs"></span> s</strong></div>
+  <div class="row"><strong id="countdown" data-no-i18n></strong></div>
   <div id="subject" class="muted"></div>
   <div class="bar"><div id="fill"></div></div>
-  <div class="row"><button class="primary" id="undo">⏪ Deshacer (Esc)</button><button id="now">Enviar ya</button></div>
+  <div class="row"><button class="primary" id="undo">⏪ Undo (Esc)</button><button id="now">Send now</button></div>
   <script type="module" src="undo.js"></script>
 </body>
 </html>

@@ -1,4 +1,5 @@
 import { getSettings } from "./settings.js";
+import { t } from "./i18n.js";
 import { resolveWhen, formatWhen, uid } from "./util.js";
 import {
   log, notify, updateState, getState, ensureFolder, ensureTag, tagKeyFor, addTag, removeTag,
@@ -19,9 +20,9 @@ export async function listSnoozes() { return Object.values(await getState(KEY, {
 
 export async function snoozeMessages(messages, when) {
   const s = await getSettings();
-  if (!s["snooze.enabled"]) throw new Error("El snooze está desactivado en las opciones.");
+  if (!s["snooze.enabled"]) throw new Error(t("Snooze is turned off in the options."));
   const wake = resolveWhen(when, timeConfig(s));
-  if (!wake || wake <= new Date()) throw new Error("Fecha de snooze no válida o en el pasado.");
+  if (!wake || wake <= new Date()) throw new Error(t("Invalid snooze date, or it is in the past."));
   const tagKey = s["snooze.tagName"] ? await ensureTag(tagKeyFor(s["snooze.tagName"]), s["snooze.tagName"], s["snooze.tagColor"]) : null;
   const items = [];
   for (const m of messages) {
@@ -76,7 +77,7 @@ export async function wake(id, reason = "time") {
   await messenger.storage.local.set({ [KEY]: all });
   await messenger.alarms.clear(`snooze:${id}`);
   if (s["snooze.notifyOnReturn"]) {
-    await notify(reason === "reply" ? "Respuesta en un hilo pospuesto" : "Ha vuelto un mensaje", item.subject || "(sin asunto)", `tl-snooze-${id}`);
+    await notify(reason === "reply" ? t("Reply in a snoozed thread") : t("A message is back"), item.subject || t("(no subject)"), `tl-snooze-${id}`);
   }
 }
 
@@ -85,7 +86,7 @@ export async function cancel(id) { return wake(id, "cancel"); }
 export async function reschedule(id, when) {
   const s = await getSettings();
   const d = resolveWhen(when, timeConfig(s));
-  if (!d) throw new Error("Fecha no válida");
+  if (!d) throw new Error(t("Invalid date"));
   await updateState(KEY, {}, (all) => { if (all[id]) all[id].wakeAt = d.getTime(); return all; });
   await messenger.alarms.create(`snooze:${id}`, { when: d.getTime() });
 }

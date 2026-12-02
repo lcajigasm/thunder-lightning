@@ -1,4 +1,5 @@
 import { getSettings } from "../settings.js";
+import { t } from "../i18n.js";
 import { fillTemplate, htmlToText, normalizeSubject, parseAddress, splitComposeHtml, splitComposePlain, textToHtml } from "../util.js";
 import { getBodies, collect, identityInfo } from "../tb.js";
 import * as anthropic from "./anthropic.js";
@@ -6,9 +7,13 @@ import * as apple from "./apple.js";
 import * as ollama from "./ollama.js";
 
 const PROVIDERS = { anthropic, apple, ollama };
-const LANG = { auto: "el mismo idioma del correo", es: "español", en: "inglés", fr: "francés", de: "alemán", it: "italiano", pt: "portugués", ca: "catalán", eu: "euskera", gl: "gallego", nl: "neerlandés", ja: "japonés", zh: "chino" };
-const TONE = { neutral: "neutral", formal: "formal", friendly: "cercano y amable", concise: "conciso y directo", persuasive: "persuasivo", empathetic: "empático" };
-const LENGTH = { short: "1-2 frases", medium: "3-5 viñetas breves", long: "un resumen detallado con viñetas" };
+// Values interpolated into prompts. They are for the model, so they stay in English (never t()).
+const LANG = {
+  auto: "the same language as the email", es: "Spanish", en: "English", fr: "French", de: "German", it: "Italian",
+  pt: "Portuguese", ca: "Catalan", eu: "Basque", gl: "Galician", nl: "Dutch", ja: "Japanese", zh: "Chinese"
+};
+const TONE = { neutral: "neutral", formal: "formal", friendly: "warm and friendly", concise: "concise and direct", persuasive: "persuasive", empathetic: "empathetic" };
+const LENGTH = { short: "1-2 sentences", medium: "3-5 short bullet points", long: "a detailed summary with bullet points" };
 
 const MESSAGE_ACTIONS = ["summarize", "threadSummary", "smartReplies", "draftReply", "extractActions", "followUpNudge"];
 const TEXT_ACTIONS = ["improve", "proofread", "shorten", "tone", "translate"];
@@ -26,7 +31,7 @@ async function messageText(messageId) {
   const m = await messenger.messages.get(messageId);
   const { html, text } = await getBodies(messageId);
   const body = (text || htmlToText(html)).split("\n").filter((l) => !/^>/.test(l)).join("\n").trim();
-  return { header: m, text: `De: ${m.author}\nPara: ${(m.recipients || []).join(", ")}\nFecha: ${new Date(m.date).toLocaleString()}\nAsunto: ${m.subject}\n\n${body}` };
+  return { header: m, text: `From: ${m.author}\nTo: ${(m.recipients || []).join(", ")}\nDate: ${new Date(m.date).toString()}\nSubject: ${m.subject}\n\n${body}` };
 }
 
 async function threadText(messageId, s) {
@@ -47,8 +52,8 @@ async function threadText(messageId, s) {
 function enforceLimit(text, s) {
   const max = s["ai.maxInputChars"];
   if (text.length <= max) return { text, note: "" };
-  if (s["ai.overLimit"] === "truncate") return { text: text.slice(0, max), note: `\n\n[Aviso: la entrada se recortó de ${text.length} a ${max} caracteres]` };
-  throw new Error(`El contenido tiene ${text.length} caracteres y supera el máximo configurado (${max}). Súbelo en Opciones › Asistente IA o elige «Recortar».`);
+  if (s["ai.overLimit"] === "truncate") return { text: text.slice(0, max), note: "\n\n" + t("[Note: the input was truncated from {from} to {to} characters]", { from: text.length, to: max }) };
+  throw new Error(t("The content has {length} characters and exceeds the configured maximum ({max}). Raise it in Options › AI assistant or choose “Truncate and note it in the result”.", { length: text.length, max }));
 }
 
 /**
@@ -57,10 +62,10 @@ function enforceLimit(text, s) {
  */
 export async function runAction(action, opts = {}) {
   const s = await getSettings();
-  if (!s["ai.enabled"]) throw new Error("El asistente IA está desactivado en las opciones.");
+  if (!s["ai.enabled"]) throw new Error(t("The AI assistant is turned off in the options."));
   const feature = FEATURE_OF[action] === null ? null : `ai.feature.${action}`;
-  if (feature && s[feature] === false) throw new Error("Esta función de IA está desactivada en las opciones.");
-  if (!MESSAGE_ACTIONS.includes(action) && !TEXT_ACTIONS.includes(action)) throw new Error(`Acción desconocida: ${action}`);
+  if (feature && s[feature] === false) throw new Error(t("This AI feature is turned off in the options."));
+  if (!MESSAGE_ACTIONS.includes(action) && !TEXT_ACTIONS.includes(action)) throw new Error(t("Unknown action: {action}", { action }));
 
   if (s["ai.confirmCloud"] && (await isCloud(s)) && !opts.confirmed) {
     const ok = (await messenger.storage.session.get("aiCloudConfirmed")).aiCloudConfirmed;
@@ -73,20 +78,20 @@ export async function runAction(action, opts = {}) {
 
   const vars = {
     language: LANG[s["ai.language"]], tone: TONE[opts.tone || s["ai.tone"]] || opts.tone || TONE.neutral,
-    length: LENGTH[s["ai.summaryLength"]], count: s["ai.smartReplyCount"], myName: myName || "el usuario",
-    instruction: opts.instruction || "Responde de forma adecuada.",
+    length: LENGTH[s["ai.summaryLength"]], count: s["ai.smartReplyCount"], myName: myName || "the user",
+    instruction: opts.instruction || "Reply appropriately.",
     targetLanguage: LANG[opts.targetLanguage || s["ai.translateTarget"]] || opts.targetLanguage
   };
   const task = fillTemplate(s[`ai.prompt.${action}`], vars);
 
   let content;
   if (action === "threadSummary") {
-    const t = await threadText(opts.messageId, s);
-    content = `${task}\n\nConversación (${t.count} mensajes):\n${t.text}`;
+    const th = await threadText(opts.messageId, s);
+    content = `${task}\n\nConversation (${th.count} messages):\n${th.text}`;
   } else if (MESSAGE_ACTIONS.includes(action)) {
     content = `${task}\n\n<email>\n${(await messageText(opts.messageId)).text}\n</email>`;
   } else {
-    content = `${task}\n\n<texto>\n${opts.text || ""}\n</texto>`;
+    content = `${task}\n\n<text>\n${opts.text || ""}\n</text>`;
   }
   const { text: limited, note } = enforceLimit(content, s);
   const provider = PROVIDERS[s["ai.provider"]];
@@ -97,7 +102,7 @@ export async function runAction(action, opts = {}) {
     try { const arr = JSON.parse(m ? m[0] : out); if (Array.isArray(arr)) return arr.map(String).slice(0, s["ai.smartReplyCount"]); } catch { /* fallthrough */ }
     return out.split("\n").map((l) => l.replace(/^[-*\d.)\s"]+|"$/g, "").trim()).filter(Boolean).slice(0, s["ai.smartReplyCount"]);
   }
-  return out.replace(/^<texto>\s*|\s*<\/texto>$/g, "");
+  return out.replace(/^<text(?:o)?>\s*|\s*<\/text(?:o)?>$/g, "");
 }
 
 /** Read the user-written part of a compose body. */
@@ -130,10 +135,10 @@ export async function testProvider() {
   const s = await getSettings();
   if (s["ai.provider"] === "apple") {
     const st = await apple.status(s);
-    if (!st.ok) throw new Error(st.error || "Helper no disponible");
+    if (!st.ok) throw new Error(st.error || t("Helper not available"));
   }
   const provider = PROVIDERS[s["ai.provider"]];
-  return provider.generate({ system: "Responde solo con la palabra OK.", prompt: "Di OK.", settings: { ...s, "ai.anthropic.maxTokens": 2000, "ai.apple.maxTokens": 50 } });
+  return provider.generate({ system: "Reply with the single word OK.", prompt: "Say OK.", settings: { ...s, "ai.anthropic.maxTokens": 2000, "ai.apple.maxTokens": 50 } });
 }
 
 export { parseAddress };

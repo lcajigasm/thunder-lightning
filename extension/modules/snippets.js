@@ -1,4 +1,5 @@
 import { getSettings } from "./settings.js";
+import { t } from "./i18n.js";
 import { parseAddress, textToHtml, splitComposeHtml, splitComposePlain, escapeHtml } from "./util.js";
 import { expandSnippet, splitSubject, askFields } from "./snippets-core.js";
 import { identityInfo } from "./tb.js";
@@ -58,7 +59,7 @@ export async function insertSnippet(tabId, index, answers = {}) {
   const s = await getSettings();
   const items = await listSnippets();
   const snip = items[index];
-  if (!snip) throw new Error("Snippet no encontrado");
+  if (!snip) throw new Error(t("Snippet not found"));
   const details = await messenger.compose.getComposeDetails(tabId);
   let text = expandSnippet(snip.body, await contextFor(details, answers));
   const split = splitSubject(text);

@@ -4,6 +4,16 @@
 
 Thunder Lightning is a Thunderbird MailExtension (Thunderbird 128 or later, Manifest V3).
 
+The interface is available in **English and Spanish**. It follows Thunderbird's language by default, and you can change it under *Options › General › Interface language*.
+
+<p align="center">
+  <img src="docs/screenshots/command-palette.png" alt="Command palette filtering snooze actions" width="420">
+  <img src="docs/screenshots/message-ai-summary.png" alt="Message panel with an AI summary, snooze, unsubscribe and tracker report" width="420">
+</p>
+<p align="center">
+  <img src="docs/screenshots/options.png" alt="Options page: every feature can be switched off and configured" width="860">
+</p>
+
 ## Features
 
 | Module | What it does |
@@ -51,6 +61,8 @@ npm run build        # rebuilds vendor/anthropic.mjs, runs the tests and creates
 - `extension/`: the add-on (MV3). All settings and the options page are generated from one schema, `extension/modules/settings-schema.js`.
 - `extension/vendor/anthropic.mjs`: the official `@anthropic-ai/sdk`, bundled with esbuild and not minified (see [docs/ATN.md](docs/ATN.md)).
 - `tests/preview/`: previews every UI page in a normal browser, with a mocked Thunderbird. Run `python3 -m http.server 8765` and open `/tests/preview/`.
+- `extension/modules/i18n.js` + `extension/modules/i18n/es-*.js`: English source strings with a Spanish dictionary. `tests/i18n-coverage.test.js` fails if any string lacks a translation.
+- `scripts/screenshots.mjs`: regenerates `docs/screenshots/` from the preview with headless Chrome (`node scripts/screenshots.mjs`).
 - `docs/RESEARCH.md`: the initial research and the definition of each module.
 
 ## Privacy

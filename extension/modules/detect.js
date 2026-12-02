@@ -1,5 +1,6 @@
 // Pure detectors (unit-tested): List-Unsubscribe parsing and tracker detection.
 import { domainOf } from "./util.js";
+import { t } from "./i18n.js";
 
 export function parseListUnsubscribe(value = "", post = "") {
   const urls = (String(value).match(/<([^>]+)>/g) || []).map((x) => x.slice(1, -1).trim());
@@ -54,7 +55,7 @@ export function detectTrackers(html = "", opts = {}) {
       const known = hostMatches(host, o.domains);
       const pathy = /\/(open|track|pixel|beacon|o\.gif|wf\/open|e\/o|trk|t\.gif|imp)\b/i.test(src);
       if (tiny || hidden || (known && (pathy || !w))) {
-        pixels.push({ src, host, reason: tiny ? "tamaño diminuto" : hidden ? "imagen oculta" : `dominio de tracking (${known})` });
+        pixels.push({ src, host, reason: tiny ? t("tiny size") : hidden ? t("hidden image") : t("tracking domain ({domain})", { domain: known }) });
       }
     }
   }
@@ -68,7 +69,7 @@ export function detectTrackers(html = "", opts = {}) {
       const known = hostMatches(host, o.domains);
       let params = [];
       try { params = [...new URL(href).searchParams.keys()].filter((k) => o.params.includes(k)); } catch { /* ignore */ }
-      if (known || params.length) links.push({ href, host, reason: known ? `redirección de ${known}` : `parámetros: ${params.join(", ")}` });
+      if (known || params.length) links.push({ href, host, reason: known ? t("redirect via {domain}", { domain: known }) : t("parameters: {params}", { params: params.join(", ") }) });
     }
   }
   const services = [...new Set([...pixels, ...links].map((x) => (hostMatches(x.host, o.domains) || x.host)).filter(Boolean))];

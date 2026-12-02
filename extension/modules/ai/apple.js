@@ -1,3 +1,5 @@
+import { t } from "../i18n.js";
+
 // Apple Intelligence via a native messaging host (native/apple-intelligence).
 export async function generate({ system, prompt, settings: s }) {
   const host = s["ai.apple.hostName"];
@@ -12,12 +14,12 @@ export async function generate({ system, prompt, settings: s }) {
       maxTokens: s["ai.apple.maxTokens"]
     });
   } catch (e) {
-    throw new Error(
-      `No se pudo contactar con el helper de Apple Intelligence ("${host}"). ` +
-      `Instálalo con native/apple-intelligence/install.sh. Detalle: ${e.message || e}`
-    );
+    throw new Error(t(
+      "Could not reach the Apple Intelligence helper (\"{host}\"). Install it with native/apple-intelligence/install.sh. Details: {details}",
+      { host, details: e.message || e }
+    ));
   }
-  if (!res?.ok) throw new Error(`Apple Intelligence: ${res?.error || "error desconocido"}`);
+  if (!res?.ok) throw new Error(t("Apple Intelligence: {error}", { error: res?.error || t("unknown error") }));
   return String(res.text || "").trim();
 }
 

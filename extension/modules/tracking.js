@@ -1,4 +1,5 @@
 import { getSettings } from "./settings.js";
+import { t } from "./i18n.js";
 import { detectTrackers } from "./detect.js";
 import { getBodies, ensureTag, tagKeyFor, addTag } from "./tb.js";
 import { infoForMessage } from "./unsubscribe.js";
@@ -37,7 +38,7 @@ export async function onMessagesDisplayed(tab, displayed) {
   await messenger.messageDisplayAction.setBadgeText({ tabId, text: text || null }).catch(() => {});
   if (text) await messenger.messageDisplayAction.setBadgeBackgroundColor({ tabId, color: report.trackers.pixels.length ? "#d35400" : "#7f8c8d" }).catch(() => {});
   const title = report.trackers?.count
-    ? `Thunder Lightning — ${report.trackers.pixels.length} píxel(es) espía, ${report.trackers.links.length} enlace(s) con rastreo`
+    ? t("Thunder Lightning — tracking pixels: {pixels}, tracked links: {links}", { pixels: report.trackers.pixels.length, links: report.trackers.links.length })
     : "Thunder Lightning";
   await messenger.messageDisplayAction.setTitle({ tabId, title }).catch(() => {});
 }

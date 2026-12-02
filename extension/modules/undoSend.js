@@ -1,4 +1,5 @@
 import { getSettings } from "./settings.js";
+import { t } from "./i18n.js";
 import { matchesAddressList, uid } from "./util.js";
 import { notify, recipientsOf, log } from "./tb.js";
 
@@ -32,7 +33,7 @@ export async function onBeforeSend(tab, details) {
   const seconds = s["undoSend.seconds"];
   const token = uid();
   const deadline = Date.now() + seconds * 1000;
-  const subject = details.subject || "(sin asunto)";
+  const subject = details.subject || t("(no subject)");
   log("holding send", subject, seconds);
 
   return new Promise(async (resolve) => {
@@ -48,7 +49,7 @@ export async function onBeforeSend(tab, details) {
         entry.windowId = w.id;
       } catch (e) { console.warn("undo window failed", e); }
     }
-    if (s["undoSend.notify"]) await notify("Envío retenido", `"${subject}" se enviará en ${seconds} s. Abre la paleta para deshacer.`);
+    if (s["undoSend.notify"]) await notify(t("Send on hold"), t("\"{subject}\" will be sent in {seconds} s. Open the palette to undo.", { subject, seconds }));
   });
 }
 

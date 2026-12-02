@@ -35,6 +35,9 @@ section h2 { font-size: 26px; margin: 8px 0 4px; }
 .note { background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--yellow); border-radius: 10px; padding: 16px 20px; margin: 0 0 48px; }
 kbd { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--bg); border: 1px solid var(--border); border-radius: 5px; padding: 1px 6px; }
 pre { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; overflow-x: auto; font-size: 14px; }
+.shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; padding: 8px 0 40px; align-items: start; }
+.shots img { width: 100%; height: auto; border: 1px solid var(--border); border-radius: 12px; background: #fff; display: block; }
+.wide { grid-column: 1 / -1; }
 footer { color: var(--muted); font-size: 14px; text-align: center; padding: 32px 0 48px; border-top: 1px solid var(--border); }
 </style>
 </head>
@@ -50,6 +53,12 @@ footer { color: var(--muted); font-size: 14px; text-align: center; padding: 32px
 </header>
 
 <main class="wrap">
+  <section class="shots" aria-label="Screenshots">
+    <img src="screenshots/command-palette.png" alt="Command palette filtering snooze actions" width="560" height="445">
+    <img src="screenshots/message-ai-summary.png" alt="Message panel with an AI summary, snooze, unsubscribe and tracker report" width="600" height="700">
+    <img class="wide" src="screenshots/options.png" alt="Options page: every feature can be switched off and configured" width="1280" height="860">
+  </section>
+
   <section>
     <h2>Features</h2>
     <div class="grid">
@@ -64,7 +73,7 @@ footer { color: var(--muted); font-size: 14px; text-align: center; padding: 32px
       <div class="card"><div class="ico">🕵️</div><h3>Tracker detection</h3><p>Spots tracking pixels and tracked links.</p></div>
       <div class="card"><div class="ico">🧩</div><h3>Snippets</h3><p>Templates with variables, relative dates and fill-in fields.</p></div>
       <div class="card"><div class="ico">✨</div><h3>AI assistant</h3><p>Summarise, suggest replies, draft, proofread, change tone and translate with Claude, Apple Intelligence (on your Mac) or Ollama.</p></div>
-      <div class="card"><div class="ico">⚙️</div><h3>Configurable in detail</h3><p>190+ settings: presets, prompts, rules, shortcuts, import and export.</p></div>
+      <div class="card"><div class="ico">⚙️</div><h3>Configurable in detail</h3><p>190+ settings: presets, prompts, rules, shortcuts, import and export. Interface in English and Spanish.</p></div>
     </div>
   </section>
 

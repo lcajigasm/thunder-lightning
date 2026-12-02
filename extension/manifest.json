@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "__MSG_extName__",
   "description": "__MSG_extDescription__",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "Thunder Lightning contributors",
   "homepage_url": "https://github.com/lcajigasm/thunder-lightning",
   "default_locale": "en",
@@ -24,13 +24,13 @@
     "type": "module"
   },
   "action": {
-    "default_title": "Thunder Lightning (paleta de comandos)",
+    "default_title": "__MSG_actionTitle__",
     "default_icon": "icons/icon.svg",
     "default_popup": "ui/popup/popup.html",
     "default_label": ""
   },
   "compose_action": {
-    "default_title": "Thunder Lightning: programar, seguimiento, snippets e IA",
+    "default_title": "__MSG_composeActionTitle__",
     "default_icon": "icons/icon.svg",
     "default_popup": "ui/compose/compose.html",
     "default_label": "⚡"
@@ -48,27 +48,27 @@
   "commands": {
     "_execute_action": {
       "suggested_key": { "default": "Ctrl+Shift+L" },
-      "description": "Abrir la paleta de comandos"
+      "description": "__MSG_cmdPalette__"
     },
     "_execute_compose_action": {
       "suggested_key": { "default": "Alt+Shift+L" },
-      "description": "Abrir el panel de redacción (programar, snippets, IA)"
+      "description": "__MSG_cmdCompose__"
     },
     "_execute_message_display_action": {
       "suggested_key": { "default": "Alt+Shift+M" },
-      "description": "Abrir el panel del mensaje (resumen, rastreo, baja)"
+      "description": "__MSG_cmdMessage__"
     },
     "tl-snooze": {
       "suggested_key": { "default": "Alt+Shift+Z" },
-      "description": "Posponer los mensajes seleccionados…"
+      "description": "__MSG_cmdSnooze__"
     },
     "tl-summarize": {
       "suggested_key": { "default": "Alt+Shift+S" },
-      "description": "Resumir el mensaje seleccionado con IA"
+      "description": "__MSG_cmdSummarize__"
     },
     "tl-dashboard": {
       "suggested_key": { "default": "Alt+Shift+D" },
-      "description": "Abrir el panel de control"
+      "description": "__MSG_cmdDashboard__"
     }
   },
   "permissions": [

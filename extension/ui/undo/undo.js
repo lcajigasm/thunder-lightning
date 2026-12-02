@@ -1,4 +1,8 @@
 import { send, $ } from "../common.js";
+import { t, initI18n, translateDom } from "../../modules/i18n.js";
+
+await initI18n();
+translateDom();
 
 const p = new URLSearchParams(location.search);
 const token = p.get("token");
@@ -14,7 +18,7 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" || (e.key =
 
 function tick() {
   const left = deadline - Date.now();
-  $("#secs").textContent = Math.max(0, Math.ceil(left / 1000));
+  $("#countdown").textContent = `✉️ ${t("Sending in {s} s", { s: Math.max(0, Math.ceil(left / 1000)) })}`;
   $("#fill").style.width = `${Math.max(0, (left / total) * 100)}%`;
   if (left <= 0) return window.close();
   requestAnimationFrame(tick);

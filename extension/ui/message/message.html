@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Thunder Lightning · Mensaje</title>
+  <title>Thunder Lightning · Message</title>
   <link rel="stylesheet" href="../common.css">
   <style>
     body { width: 440px; padding: 12px; }
@@ -16,24 +16,24 @@
 <body>
   <h2 id="subject" class="hidden"></h2>
   <section id="ai" class="hidden">
-    <h3>✨ Asistente IA</h3>
+    <h3>✨ <span>AI assistant</span></h3>
     <div class="chips" id="aiActions"></div>
     <div id="draftBox" class="stack hidden" style="margin-top:6px">
-      <textarea id="instr" rows="3" placeholder="¿Qué quieres responder? p. ej. «acepta la reunión pero propón el jueves»"></textarea>
-      <button class="primary" id="draftGo">Redactar respuesta</button>
+      <textarea id="instr" rows="3" placeholder="What do you want to reply? e.g. “accept the meeting but suggest Thursday”"></textarea>
+      <button class="primary" id="draftGo">Draft reply</button>
     </div>
     <div id="aiOut" class="stack" style="margin-top:6px"></div>
   </section>
   <section id="snooze" class="hidden">
-    <h3>⏰ Posponer</h3>
+    <h3>⏰ <span>Snooze</span></h3>
     <div class="chips" id="snoozePresets"></div>
   </section>
   <section id="unsub" class="hidden">
-    <h3>🚫 Suscripción</h3>
+    <h3>🚫 <span>Unsubscribe</span></h3>
     <div id="unsubBody"></div>
   </section>
   <section id="tracking" class="hidden">
-    <h3>🕵️ Rastreo</h3>
+    <h3>🕵️ <span>Tracker detection</span></h3>
     <div id="trackBody"></div>
   </section>
   <div id="msg"></div>

@@ -2,6 +2,8 @@
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
 import { createMessenger } from "./mock-messenger.js";
+import { DEFAULTS } from "../extension/modules/settings-schema.js";
+import { askFields } from "../extension/modules/snippets-core.js";
 
 const m = createMessenger();
 globalThis.messenger = m;
@@ -11,8 +13,14 @@ const send = (type, payload = {}) => m.runtime.sendMessage({ type, ...payload })
 const tick = (ms = 20) => new Promise((r) => setTimeout(r, ms));
 const fireAlarm = async (name) => { for (const fn of [m._alarms.get(name)].filter(Boolean)) await m._fire("alarms.onAlarm", fn); };
 
+// Thunderbird's built-in "$label1" tag carries the localized name of our "important" category.
+m._tags[0].tag = DEFAULTS["split.cat.important.name"];
+
+let tagKeyFor; // imported after globalThis.messenger is set (settings.js hooks storage events at load)
+
 before(async () => {
   await import("../extension/background.js");
+  ({ tagKeyFor } = await import("../extension/modules/tb.js"));
   await m._fire("runtime.onInstalled", { reason: "install" });
 });
 
@@ -24,6 +32,8 @@ test("install: menus, tick alarm, category tags, welcome page", async () => {
   assert.ok(m._alarms.has("tl-tick"));
   assert.ok(m._tags.find((t) => t.key === "tl_newsletters"));
   assert.ok(m._openedUrls.some((u) => u.includes("welcome")));
+  assert.equal(m._menus.get("tl-snooze").title, "⏰ Snooze", "English UI gets English menus");
+  assert.equal(m._store.local.settings?.["snooze.folderName"], undefined, "English UI keeps the default data values");
 });
 
 test("settings router: get / set / reset / disabling a feature removes its menu", async () => {
@@ -48,7 +58,7 @@ test("split inbox classifies new mail and switches views", async () => {
   const notif = m._addMessage({ author: "GitHub <noreply@github.com>", subject: "[repo] New issue" });
   await m._fire("messages.onNewMailReceived", m._inbox, { messages: [news, person, notif] });
   assert.deepEqual(m._messageHeader(news.id).tags, ["tl_newsletters"]);
-  assert.deepEqual(m._messageHeader(person.id).tags, ["$label1"], "reuses the built-in Importante tag");
+  assert.deepEqual(m._messageHeader(person.id).tags, ["$label1"], "reuses the built-in tag with the same name");
   assert.deepEqual(m._messageHeader(notif.id).tags, ["tl_notifications"]);
   await send("split:show", { id: "newsletters" });
   assert.deepEqual(m._lastQuickFilter, { tags: { mode: "any", tags: { tl_newsletters: true } } });
@@ -63,7 +73,7 @@ test("snooze moves to folder, wakes on alarm and marks unread", async () => {
   const list = await send("snooze:list");
   const item = list.find((i) => i.subject === "Contrato");
   assert.ok(item);
-  const snoozedFolder = [...m._folders.values()].find((f) => f.name === "Pospuestos");
+  const snoozedFolder = [...m._folders.values()].find((f) => f.name === DEFAULTS["snooze.folderName"]);
   assert.ok(snoozedFolder, "folder created");
   const moved = [...m._messages.values()].find((x) => x.header.subject === "Contrato");
   assert.equal(moved.header.folderId, snoozedFolder.id);
@@ -72,8 +82,8 @@ test("snooze moves to folder, wakes on alarm and marks unread", async () => {
   const back = [...m._messages.values()].find((x) => x.header.subject === "Contrato");
   assert.equal(back.header.folderId, m._inbox.id, "back in inbox");
   assert.equal(back.header.read, false, "marked unread");
-  assert.ok(back.header.tags.includes("tl_ha_vuelto"), "return tag");
-  assert.ok(!back.header.tags.includes("tl_pospuesto"));
+  assert.ok(back.header.tags.includes(tagKeyFor(DEFAULTS["snooze.returnTagName"])), "return tag");
+  assert.ok(!back.header.tags.includes(tagKeyFor(DEFAULTS["snooze.tagName"])));
   assert.ok(m._notifications.some((n) => n.message === "Contrato"));
   assert.equal((await send("snooze:list")).length, 0);
 });
@@ -109,8 +119,8 @@ test("follow-up: no reply → notify + tag; reply → resolved", async () => {
   const fu = fus.find((f) => f.subject === "Propuesta 2027");
   await send("followup:checkNow", { id: fu.id });
   const sentMsg = [...m._messages.values()].find((x) => x.header.folderId === m._sent.id && x.header.subject === "Propuesta 2027");
-  assert.ok(sentMsg.header.tags.includes("tl_sin_respuesta"));
-  assert.ok(m._notifications.some((n) => n.title.includes("Sin respuesta")));
+  assert.ok(sentMsg.header.tags.includes(tagKeyFor(DEFAULTS["followUp.tagName"])));
+  assert.ok(m._notifications.some((n) => n.title.includes("No reply")));
 
   // second follow-up that gets a reply
   const tab = await m.compose.beginNew(undefined, { to: ["Eva <eva@acme.com>"], subject: "Factura", body: "<p>x</p>" });
@@ -155,9 +165,9 @@ test("screener: unknown senders tagged, approve/block, auto-allow recipients", a
   const data = await send("screener:get");
   assert.ok(data.pending["promo@unknown.biz"], "stranger pending");
   assert.ok(!data.pending["bob@acme.com"], "recipient auto-allowed");
-  assert.ok(m._messageHeader(stranger.id).tags.includes("tl_por_aprobar"));
+  assert.ok(m._messageHeader(stranger.id).tags.includes(tagKeyFor(DEFAULTS["screener.tagName"])));
   await send("screener:decide", { email: "promo@unknown.biz", kind: "block" });
-  const blockedFolder = [...m._folders.values()].find((f) => f.name === "Descartados");
+  const blockedFolder = [...m._folders.values()].find((f) => f.name === DEFAULTS["screener.blockedFolderName"]);
   assert.ok(blockedFolder);
   assert.ok([...m._messages.values()].some((x) => x.header.subject === "Hola!" && x.header.folderId === blockedFolder.id));
   const again = m._addMessage({ author: "Spammy <promo@unknown.biz>", subject: "Otra vez" });
@@ -197,10 +207,12 @@ test("snippets: variables + insertion above quote", async () => {
   const list = await send("snippets:list");
   const idx = list.findIndex((s) => s.trigger === "call");
   const asks = await send("snippets:ask", { index: idx });
-  assert.deepEqual(asks, [{ label: "Duración", def: "30 min" }]);
-  await send("snippets:insert", { tabId: tab.id, index: idx, answers: { "Duración": "15 min" } });
+  const expected = askFields(DEFAULTS["snippets.items"].find((s) => s.trigger === "call").body);
+  assert.equal(asks.length, 1);
+  assert.deepEqual(asks, expected);
+  await send("snippets:insert", { tabId: tab.id, index: idx, answers: { [asks[0].label]: "15 min" } });
   const d = await m.compose.getComposeDetails(tab.id);
-  assert.match(d.body, /Hola Ana,/);
+  assert.match(d.body, / Ana,/);
   assert.match(d.body, /15 min/);
   assert.match(d.body, /Luis<\/p>/);
   assert.ok(d.body.indexOf("tl-snippet") < d.body.indexOf("blockquote"), "inserted above the quote");
@@ -210,7 +222,7 @@ test("AI: disabled by default, confirm-cloud flow, Apple provider via native hos
   const msg = [...m._messages.values()].find((x) => x.header.subject === "Reunión del jueves").header;
   let r = await send("ai:run", { action: "summarize", messageId: msg.id });
   assert.equal(r.ok, false);
-  assert.match(r.error, /desactivado/);
+  assert.equal(r.error, "The AI assistant is turned off in the options.");
   await send("settings:set", { values: { "ai.enabled": true, "ai.provider": "anthropic" } });
   r = await send("ai:run", { action: "summarize", messageId: msg.id });
   assert.equal(r.code, "CONFIRM_CLOUD");
@@ -221,12 +233,12 @@ test("AI: disabled by default, confirm-cloud flow, Apple provider via native hos
   assert.deepEqual(r, { ok: true, result: "apple:generate" });
   await send("settings:set", { values: { "ai.feature.summarize": false } });
   r = await send("ai:run", { action: "summarize", messageId: msg.id });
-  assert.match(r.error, /desactivada/);
+  assert.equal(r.error, "This AI feature is turned off in the options.");
   await send("settings:set", { values: { "ai.maxInputChars": 1000, "ai.feature.summarize": true } });
   m._addMessage({ author: "Long <l@x.com>", subject: "Largo", text: "x".repeat(5000) });
   const long = [...m._messages.values()].find((x) => x.header.subject === "Largo").header;
   r = await send("ai:run", { action: "summarize", messageId: long.id });
-  assert.match(r.error, /supera el máximo/);
+  assert.match(r.error, /exceeds the configured maximum \(1000\)/);
   await send("settings:reset", {});
 });
 
@@ -234,4 +246,21 @@ test("context menu: snooze preset from message list", async () => {
   const msg = m._addMessage({ author: "Z <z@z.com>", subject: "Menu snooze" });
   await m._fire("menus.onClicked", { menuItemId: "tl-snooze:tomorrow", selectedMessages: { messages: [msg] } }, { id: 1 });
   assert.ok((await send("snooze:list")).some((i) => i.subject === "Menu snooze"));
+  const n = m._notifications.at(-1);
+  assert.equal(n.title, "⚡ Snoozed");
+  assert.match(n.message, /^Until .+ · messages: 1$/);
+});
+
+test("changing general.language rebuilds menus in that language", async () => {
+  await send("settings:set", { values: { "general.language": "es" } });
+  await tick();
+  assert.equal(m._menus.get("tl-snooze").title, "⏰ Posponer");
+  assert.equal(m._menus.get("tl-snooze:tomorrow").title, "Mañana");
+  const msg = m._addMessage({ author: "Z <z@z.com>", subject: "Menu snooze es" });
+  await m._fire("menus.onClicked", { menuItemId: "tl-snooze:tomorrow", selectedMessages: { messages: [msg] } }, { id: 1 });
+  assert.match(m._notifications.at(-1).message, /^1 mensaje\(s\) hasta /);
+  await send("settings:set", { values: { "general.language": "en" } });
+  await tick();
+  assert.equal(m._menus.get("tl-snooze").title, "⏰ Snooze");
+  await send("settings:reset", { keys: ["general.language"] });
 });

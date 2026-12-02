@@ -1,4 +1,5 @@
 import { getSettings } from "./settings.js";
+import { t } from "./i18n.js";
 import { addBusinessDays, parseHHMM, normalizeSubject, matchesAddressList, parseAddress, domainOf, uid, formatWhen } from "./util.js";
 import {
   log, notify, getState, updateState, collect, getHeaders, header, findByHeaderMessageId, ensureTag, tagKeyFor, addTag, myAddresses
@@ -113,7 +114,7 @@ async function act(item, s) {
     const { insertIntoCompose } = await import("./snippets.js");
     await insertIntoCompose(tab.id, body, "top");
   }
-  await notify("Sin respuesta", `${item.subject || "(sin asunto)"} — ${item.to}`, `tl-followup-${item.id}`);
+  await notify(t("No reply"), `${item.subject || t("(no subject)")} — ${item.to}`, `tl-followup-${item.id}`);
 }
 
 export async function check(id) {

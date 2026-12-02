@@ -1,3 +1,5 @@
+import { t } from "../i18n.js";
+
 // Local models through Ollama's native /api/chat endpoint.
 export async function generate({ system, prompt, settings: s }) {
   const base = String(s["ai.ollama.baseUrl"]).replace(/\/+$/, "");
@@ -14,9 +16,9 @@ export async function generate({ system, prompt, settings: s }) {
       })
     });
   } catch (e) {
-    throw new Error(`No se pudo conectar con Ollama en ${base}. ¿Está en marcha y concedido el permiso de acceso? (${e.message})`);
+    throw new Error(t("Could not connect to Ollama at {url}. Is it running, and has access permission been granted? ({message})", { url: base, message: e.message }));
   }
-  if (!res.ok) throw new Error(`Ollama respondió ${res.status}: ${await res.text().catch(() => "")}`);
+  if (!res.ok) throw new Error(t("Ollama responded {status}: {body}", { status: res.status, body: await res.text().catch(() => "") }));
   const data = await res.json();
   return String(data?.message?.content || "").trim();
 }

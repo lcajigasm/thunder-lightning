@@ -1,4 +1,5 @@
 import { getSettings } from "./settings.js";
+import { t } from "./i18n.js";
 import { parseAddress } from "./util.js";
 import { parseListUnsubscribe, parseMailto } from "./detect.js";
 import { log, notify, collect, getHeaders, header, inboxFolders } from "./tb.js";
@@ -11,7 +12,7 @@ export async function infoForMessage(messageId) {
 
 export async function scan(progress = () => {}) {
   const s = await getSettings();
-  if (!s["unsubscribe.enabled"]) throw new Error("El gestor de suscripciones está desactivado.");
+  if (!s["unsubscribe.enabled"]) throw new Error(t("The subscription manager is turned off."));
   const inboxes = await inboxFolders();
   const since = new Date(Date.now() - s["unsubscribe.scanDays"] * 86_400_000);
   const msgs = await collect(messenger.messages.query({ folderId: inboxes.map((f) => f.id), fromDate: since }), s["unsubscribe.scanMax"]);
@@ -49,7 +50,7 @@ async function afterUnsubscribe(email, messageIds, s) {
 /** Must be called from a page context with a user gesture when host permission is missing. */
 export async function unsubscribe({ email, unsub, messageIds = [] }) {
   const s = await getSettings();
-  if (!s["unsubscribe.enabled"]) throw new Error("Desactivado en opciones");
+  if (!s["unsubscribe.enabled"]) throw new Error(t("Turned off in the options"));
   let method = null;
   if (unsub.oneClick && s["unsubscribe.preferOneClick"]) {
     const origin = new URL(unsub.https).origin + "/*";
@@ -76,9 +77,15 @@ export async function unsubscribe({ email, unsub, messageIds = [] }) {
     await messenger.windows.openDefaultBrowser(unsub.http);
     method = "browser";
   }
-  if (!method) throw new Error("No hay un método de baja permitido por tus opciones para este remitente.");
+  if (!method) throw new Error(t("Your options allow no unsubscribe method for this sender."));
   await afterUnsubscribe(email, messageIds, s);
-  await notify("Baja de suscripción", `${email}: ${{ "one-click": "baja completada (un clic)", "mailto-sent": "correo de baja enviado", "mailto-compose": "revisa y envía el correo de baja", browser: "completa la baja en el navegador" }[method]}`);
+  const done = {
+    "one-click": () => t("{email}: unsubscribed (one click)", { email }),
+    "mailto-sent": () => t("{email}: unsubscribe email sent", { email }),
+    "mailto-compose": () => t("{email}: review and send the unsubscribe email", { email }),
+    browser: () => t("{email}: finish unsubscribing in the browser", { email })
+  }[method];
+  await notify(t("Unsubscribe"), done());
   return method;
 }
 

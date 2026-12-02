@@ -1,6 +1,8 @@
 import { send, $, $$, h, toast } from "../common.js";
+import { initI18n, t, translateDom } from "../../modules/i18n.js";
 
 let schema, defaults, values;
+let loadedLanguage; // general.language value the page was rendered with
 const inputs = new Map(); // key -> { el, field, row, get, set }
 let saveTimer = null;
 const pending = {};
@@ -21,10 +23,27 @@ function queueSave(key, value) {
     const batch = { ...pending };
     for (const k of Object.keys(pending)) delete pending[k];
     values = await send("settings:set", { values: batch });
+    if (reloadIfLanguageChanged()) return;
     flash();
     renderNav();
   }, 350);
 }
+
+/** Re-render the whole page in the new language when general.language changed. */
+function reloadIfLanguageChanged() {
+  if ((values["general.language"] || "auto") === loadedLanguage) return false;
+  location.reload();
+  return true;
+}
+
+/** Translate a schema label, keeping the "  · " sub-item prefix outside the dictionary key. */
+function tLabel(label) {
+  const m = /^(\s*·\s*)(.*)$/s.exec(label);
+  return m ? m[1] + t(m[2]) : t(label);
+}
+
+// Native language names are shown untranslated in the interface language picker.
+const optionLabel = (field, val, label) => (field.key === "general.language" && val !== "auto" ? label : t(label));
 
 function isEnabled(field) {
   let key = field.enabledBy;
@@ -63,7 +82,7 @@ function control(field) {
       return { el, wrap: el, set: (x) => (el.value = x) };
     }
     case "select": {
-      const el = h("select", { onchange: () => onChange(el.value) }, ...field.options.map(([val, label]) => h("option", { value: val, selected: String(v) === val }, label)));
+      const el = h("select", { onchange: () => onChange(el.value) }, ...field.options.map(([val, label]) => h("option", { value: val, selected: String(v) === val }, optionLabel(field, val, label))));
       return { el, wrap: el, set: (x) => (el.value = x) };
     }
     case "time": {
@@ -90,7 +109,7 @@ function control(field) {
       el.value = JSON.stringify(v, null, 2);
       el.onchange = () => {
         try { const parsed = JSON.parse(el.value); err.classList.add("hidden"); onChange(parsed); }
-        catch (e) { err.textContent = "JSON no válido: " + e.message; err.classList.remove("hidden"); }
+        catch (e) { err.textContent = t("Invalid JSON: {error}", { error: e.message }); err.classList.remove("hidden"); }
       };
       return { el, wrap: h("div", {}, el, err), set: (x) => (el.value = JSON.stringify(x, null, 2)), wide: true };
     }
@@ -109,12 +128,14 @@ function control(field) {
 function fieldRow(field, sectionId) {
   const c = control(field);
   const isMaster = field.type === "bool" && field.key === `${sectionId}.enabled`;
-  const resetBtn = h("button", { title: "Restablecer este ajuste", style: { padding: "2px 6px", marginLeft: "6px" }, onclick: async () => {
-    values = await send("settings:reset", { keys: [field.key] }); c.set(values[field.key]); refreshEnabled(); flash(); renderNav();
+  const resetBtn = h("button", { title: t("Reset this setting"), style: { padding: "2px 6px", marginLeft: "6px" }, onclick: async () => {
+    values = await send("settings:reset", { keys: [field.key] }); if (reloadIfLanguageChanged()) return;
+    c.set(values[field.key]); refreshEnabled(); flash(); renderNav();
   } }, "↺");
-  const label = h("label", {}, field.label, JSON.stringify(values[field.key]) !== JSON.stringify(defaults[field.key]) ? resetBtn : null);
-  const row = h("div", { class: `field${c.wide ? " wide" : ""}${isMaster ? " master" : ""}`, "data-key": field.key, "data-text": `${field.label} ${field.help || ""} ${field.key}`.toLowerCase() },
-    label, c.wrap, field.help ? h("div", { class: "help" }, field.help) : null);
+  const labelText = tLabel(field.label), helpText = field.help ? t(field.help) : "";
+  const label = h("label", {}, labelText, JSON.stringify(values[field.key]) !== JSON.stringify(defaults[field.key]) ? resetBtn : null);
+  const row = h("div", { class: `field${c.wide ? " wide" : ""}${isMaster ? " master" : ""}`, "data-key": field.key, "data-text": `${labelText} ${helpText} ${field.key}`.toLowerCase() },
+    label, c.wrap, helpText ? h("div", { class: "help" }, helpText) : null);
   inputs.set(field.key, { el: c.el, field, row, set: c.set });
   return row;
 }
@@ -125,51 +146,58 @@ async function aiTools() {
   return h("div", {},
     h("div", { class: "tools" },
       h("button", { onclick: async () => {
-        out.className = ""; out.replaceChildren(h("span", { class: "spinner" }), " Probando…");
+        out.className = ""; out.replaceChildren(h("span", { class: "spinner" }), " ", t("Testing…"));
         const r = await send("ai:test");
         out.className = r.ok ? "ok" : "error";
-        out.textContent = r.ok ? `Conexión correcta. Respuesta: ${String(r.result).slice(0, 80)}` : r.error;
-      } }, "Probar proveedor"),
+        out.textContent = r.ok ? t("Connection OK. Response: {response}", { response: String(r.result).slice(0, 80) }) : r.error;
+      } }, t("Test provider")),
       h("button", { onclick: async () => {
         const ok = await messenger.permissions.request({ origins: [new URL(values["ai.ollama.baseUrl"]).origin + "/*"] }).catch((e) => { toast(e.message, "error"); return false; });
-        toast(ok ? "Permiso concedido para Ollama" : "Permiso denegado", ok ? "ok" : "error");
-      } }, "Conceder acceso a Ollama"),
+        toast(ok ? t("Permission granted for Ollama") : t("Permission denied"), ok ? "ok" : "error");
+      } }, t("Grant access to Ollama")),
       h("button", { onclick: async () => {
         for (const k of Object.keys(defaults).filter((k) => k.startsWith("ai.prompt."))) inputs.get(k)?.set(defaults[k]);
         values = await send("settings:reset", { keys: Object.keys(defaults).filter((k) => k.startsWith("ai.prompt.")) }); flash();
-      } }, "Restablecer instrucciones")),
+      } }, t("Reset instructions"))),
     out,
-    h("p", { class: "muted" }, "Apple Intelligence necesita el helper nativo: ejecuta ", h("code", {}, "native/apple-intelligence/install.sh"), " (macOS 26+ con Apple Intelligence activado)."));
+    h("p", { class: "muted" }, ...withCode(t("Apple Intelligence needs the native helper: run {command} (macOS 26+ with Apple Intelligence turned on)."), "{command}", "native/apple-intelligence/install.sh")));
+}
+
+/** Split a translated sentence at a placeholder and put a <code> element in its place. */
+function withCode(text, placeholder, code) {
+  const i = text.indexOf(placeholder);
+  if (i < 0) return [text];
+  return [text.slice(0, i), h("code", {}, code), text.slice(i + placeholder.length)];
 }
 
 function unsubTools() {
   return h("div", { class: "tools" },
     h("button", { onclick: async () => {
       const ok = await messenger.permissions.request({ origins: ["<all_urls>"] }).catch(() => false);
-      toast(ok ? "Permiso concedido: la baja de un clic funcionará en todos los remitentes" : "Permiso denegado", ok ? "ok" : "error");
-    } }, "Conceder acceso web para la baja de un clic"),
-    h("button", { onclick: async () => { await messenger.permissions.remove({ origins: ["<all_urls>"] }); toast("Permiso retirado"); } }, "Retirar acceso web"));
+      toast(ok ? t("Permission granted: one-click unsubscribe will work for every sender") : t("Permission denied"), ok ? "ok" : "error");
+    } }, t("Grant web access for one-click unsubscribe")),
+    h("button", { onclick: async () => { await messenger.permissions.remove({ origins: ["<all_urls>"] }); toast(t("Permission removed")); } }, t("Remove web access")));
 }
 
 function splitTools() {
   return h("div", { class: "tools" },
     h("button", { onclick: async (e) => {
-      e.target.disabled = true; e.target.textContent = "Reclasificando…";
-      try { const r = await send("split:reclassify"); toast(`Reclasificados ${r.total} mensajes`); } catch (err) { toast(err.message, "error"); }
-      e.target.disabled = false; e.target.textContent = "Reclasificar bandeja ahora";
-    } }, "Reclasificar bandeja ahora"));
+      e.target.disabled = true; e.target.textContent = t("Reclassifying…");
+      try { const r = await send("split:reclassify"); toast(t("Messages reclassified: {n}", { n: r.total })); } catch (err) { toast(err.message, "error"); }
+      e.target.disabled = false; e.target.textContent = t("Reclassify inbox now");
+    } }, t("Reclassify inbox now")));
 }
 
 function screenerTools() {
   return h("div", { class: "tools" },
-    h("button", { onclick: async () => { const n = await send("screener:seed"); toast(`${n} direcciones aprobadas desde Enviados`); } }, "Precargar aprobados desde Enviados"),
-    h("button", { onclick: () => send("ctx:open", { path: "ui/dashboard/dashboard.html#screener" }) }, "Abrir screener"));
+    h("button", { onclick: async () => { const n = await send("screener:seed"); toast(t("Addresses approved from Sent: {n}", { n })); } }, t("Preload approved senders from Sent")),
+    h("button", { onclick: () => send("ctx:open", { path: "ui/dashboard/dashboard.html#screener" }) }, t("Open screener")));
 }
 
 async function shortcutsSection() {
   const cmds = await send("commands:list");
   const rows = cmds.map((c) => {
-    const input = h("input", { type: "text", value: c.shortcut || "", placeholder: "p. ej. Ctrl+Shift+L" });
+    const input = h("input", { type: "text", value: c.shortcut || "", placeholder: t("e.g. Ctrl+Shift+L") });
     const status = h("span", { class: "muted" });
     return h("div", { class: "kbd" },
       h("div", {}, c.description || c.name),
@@ -177,13 +205,13 @@ async function shortcutsSection() {
       h("div", { class: "row" },
         h("button", { onclick: async () => {
           try { await send("commands:update", { name: c.name, shortcut: input.value.trim() }); status.textContent = "✓"; }
-          catch (e) { status.textContent = "Atajo no válido"; }
-        } }, "Guardar"),
+          catch (e) { status.textContent = t("Invalid shortcut"); }
+        } }, t("Save")),
         h("button", { onclick: async () => { await send("commands:reset", { name: c.name }); const all = await send("commands:list"); input.value = all.find((x) => x.name === c.name)?.shortcut || ""; } }, "↺"),
         status));
   });
   return h("section", { class: "sec", id: "sec-shortcuts" },
-    h("header", {}, h("div", {}, h("h2", {}, "Atajos de teclado"), h("p", {}, "Formato: Ctrl/Alt/Shift/MacCtrl + tecla. En macOS, Ctrl equivale a ⌘."))),
+    h("header", {}, h("div", {}, h("h2", {}, t("Keyboard shortcuts")), h("p", {}, t("Format: Ctrl/Alt/Shift/MacCtrl + key. On macOS, Ctrl means ⌘.")))),
     ...rows);
 }
 
@@ -193,10 +221,10 @@ function renderNav() {
   const nav = $("#nav");
   const links = schema.map((sec) => {
     const master = values[`${sec.id}.enabled`];
-    return h("a", { href: `#sec-${sec.id}` }, sec.title,
-      master === undefined ? null : h("span", { class: `state ${master ? "on" : "off"}` }, master ? "ON" : "OFF"));
+    return h("a", { href: `#sec-${sec.id}` }, t(sec.title),
+      master === undefined ? null : h("span", { class: `state ${master ? "on" : "off"}` }, master ? t("ON") : t("OFF")));
   });
-  links.push(h("a", { href: "#sec-shortcuts" }, "Atajos de teclado"));
+  links.push(h("a", { href: "#sec-shortcuts" }, t("Keyboard shortcuts")));
   nav.replaceChildren(...links);
 }
 
@@ -207,12 +235,13 @@ async function render() {
     const resetSec = h("button", { onclick: async () => {
       const keys = sec.fields.map((f) => f.key);
       values = await send("settings:reset", { keys });
+      if (reloadIfLanguageChanged()) return;
       for (const k of keys) inputs.get(k)?.set(values[k]);
       refreshEnabled(); flash(); renderNav();
-    } }, "Restablecer sección");
+    } }, t("Reset section"));
     const tools = TOOLS[sec.id] ? await TOOLS[sec.id]() : null;
     sections.push(h("section", { class: "sec", id: `sec-${sec.id}` },
-      h("header", {}, h("div", {}, h("h2", {}, sec.title), h("p", {}, sec.description)), resetSec),
+      h("header", {}, h("div", {}, h("h2", {}, t(sec.title)), h("p", {}, t(sec.description))), resetSec),
       tools,
       ...sec.fields.map((f) => fieldRow(f, sec.id))));
   }
@@ -238,7 +267,7 @@ function initImportExport() {
     const safe = { ...values };
     if (safe["ai.anthropic.apiKey"]) safe["ai.anthropic.apiKey"] = "";
     const blob = new Blob([JSON.stringify({ app: "thunder-lightning", version: 1, settings: safe }, null, 2)], { type: "application/json" });
-    const a = h("a", { href: URL.createObjectURL(blob), download: "thunder-lightning-ajustes.json" });
+    const a = h("a", { href: URL.createObjectURL(blob), download: "thunder-lightning-settings.json" });
     document.body.append(a); a.click(); a.remove();
   };
   $("#import").onclick = () => $("#importFile").click();
@@ -250,19 +279,24 @@ function initImportExport() {
       const incoming = data.settings || data;
       if (!incoming["ai.anthropic.apiKey"]) delete incoming["ai.anthropic.apiKey"];
       values = await send("settings:set", { values: incoming });
-      await render(); toast("Ajustes importados");
-    } catch (err) { toast("Archivo no válido: " + err.message, "error"); }
+      if (reloadIfLanguageChanged()) return;
+      await render(); toast(t("Settings imported"));
+    } catch (err) { toast(t("Invalid file: {error}", { error: err.message }), "error"); }
   };
   $("#resetAll").onclick = async () => {
-    if (!confirm("¿Restablecer TODOS los ajustes a sus valores por defecto? (la API key también se borrará)")) return;
+    if (!confirm(t("Reset ALL settings to their defaults? (The API key will be cleared too.)"))) return;
     values = await send("settings:reset", {});
-    await render(); toast("Ajustes restablecidos");
+    if (reloadIfLanguageChanged()) return;
+    await render(); toast(t("Settings reset"));
   };
 }
 
 async function main() {
+  await initI18n();
+  translateDom();
   ({ schema, defaults } = await send("settings:schema"));
   values = await send("settings:get");
+  loadedLanguage = values["general.language"] || "auto";
   await render();
   initSearch();
   initImportExport();

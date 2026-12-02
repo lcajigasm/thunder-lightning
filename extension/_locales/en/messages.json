@@ -1,4 +1,32 @@
 {
-  "extName": { "message": "Thunder Lightning" },
-  "extDescription": { "message": "Snooze, send later, undo send, follow-up reminders, split inbox, sender screener, one-click unsubscribe, tracker detection, snippets, command palette and an AI assistant (Claude, Apple Intelligence or Ollama). Fully configurable." }
+  "extName": {
+    "message": "Thunder Lightning"
+  },
+  "extDescription": {
+    "message": "Snooze, send later, undo send, follow-up reminders, split inbox, sender screener, one-click unsubscribe, tracker detection, snippets, command palette and an AI assistant (Claude, Apple Intelligence or Ollama). Fully configurable."
+  },
+  "actionTitle": {
+    "message": "Thunder Lightning (command palette)"
+  },
+  "composeActionTitle": {
+    "message": "Thunder Lightning: send later, follow-up, snippets and AI"
+  },
+  "cmdPalette": {
+    "message": "Open the command palette"
+  },
+  "cmdCompose": {
+    "message": "Open the compose panel (send later, snippets, AI)"
+  },
+  "cmdMessage": {
+    "message": "Open the message panel (summary, trackers, unsubscribe)"
+  },
+  "cmdSnooze": {
+    "message": "Snooze the selected messages…"
+  },
+  "cmdSummarize": {
+    "message": "Summarize the selected message with AI"
+  },
+  "cmdDashboard": {
+    "message": "Open the dashboard"
+  }
 }

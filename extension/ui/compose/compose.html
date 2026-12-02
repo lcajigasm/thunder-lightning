@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <title>Thunder Lightning</title>
@@ -15,35 +15,36 @@
 </head>
 <body>
   <section id="sched" class="hidden">
-    <h3>⏰ Programar envío</h3>
+    <h3>⏰ <span>Send later</span></h3>
     <div class="chips" id="schedPresets"></div>
     <div class="row" style="margin-top:6px">
-      <input type="text" id="schedText" placeholder="p. ej. «mañana 9:30», «lunes», «en 2 horas»" style="flex:1">
+      <input type="text" id="schedText" placeholder="e.g. “tomorrow 9:30”, “monday”, “in 2 hours”" style="flex:1">
       <input type="datetime-local" id="schedDate" style="width:auto">
     </div>
-    <div class="row" style="margin-top:6px"><span id="schedPreview" class="muted"></span><span style="flex:1"></span><button class="primary" id="schedGo">Programar</button></div>
+    <div class="row" style="margin-top:6px"><span id="schedPreview" class="muted"></span><span style="flex:1"></span><button class="primary" id="schedGo">Schedule</button></div>
   </section>
 
   <section id="fu" class="hidden">
-    <h3>🔔 Seguimiento</h3>
-    <label class="row"><input type="checkbox" id="fuOn"> Avisarme si no responden en <input type="number" id="fuDays" min="1" max="60" style="width:60px"> días</label>
+    <h3>🔔 <span>Follow-up reminders</span></h3>
+    <!-- Text is filled from JS with one translated sentence around the number input. -->
+    <label class="row" id="fuLabel" data-no-i18n><input type="checkbox" id="fuOn"><span id="fuBefore"></span><input type="number" id="fuDays" min="1" max="60" style="width:60px"><span id="fuAfter"></span></label>
   </section>
 
   <section id="snip" class="hidden">
-    <h3>🧩 Snippets</h3>
-    <input type="text" id="snipQ" placeholder="Buscar snippet…">
+    <h3>🧩 <span>Snippets</span></h3>
+    <input type="text" id="snipQ" placeholder="Search snippets…">
     <div id="snipList"></div>
     <div id="snipAsk" class="stack hidden" style="margin-top:6px"></div>
   </section>
 
   <section id="ai" class="hidden">
-    <h3>✨ Asistente IA</h3>
+    <h3>✨ <span>AI assistant</span></h3>
     <div class="chips" id="aiActions"></div>
     <div id="aiOpts" class="row hidden" style="margin-top:6px"></div>
     <div id="aiOut" class="stack" style="margin-top:6px"></div>
   </section>
 
-  <div id="none" class="muted hidden">Todas las funciones de redacción están desactivadas. <a href="#" id="opts">Opciones</a></div>
+  <div id="none" class="muted hidden"><span>All compose features are turned off.</span> <a href="#" id="opts">Options</a></div>
   <div id="msg"></div>
   <script type="module" src="compose.js"></script>
 </body>

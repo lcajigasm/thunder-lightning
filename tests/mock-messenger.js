@@ -1,7 +1,7 @@
 // In-memory fake of the Thunderbird MailExtension APIs used by Thunder Lightning.
 // Enough fidelity to run the real background.js end-to-end in Node.
 
-export function createMessenger() {
+export function createMessenger({ uiLanguage = "en" } = {}) {
   const listeners = {};
   const ev = (name) => {
     listeners[name] = [];
@@ -89,6 +89,11 @@ export function createMessenger() {
     _alarms: alarms, _notifications: notifications, _windows: windows, _tabs: tabs, _sentMail: sentMail, _menus: menus, _tags: tags, _openedUrls: openedUrls,
     _messageHeader: (id) => publicHeader(messages.get(id)),
 
+    i18n: {
+      _uiLanguage: uiLanguage, // override in tests: messenger.i18n._uiLanguage = "es"
+      getUILanguage() { return messenger.i18n._uiLanguage; },
+      getMessage: () => ""
+    },
     runtime: {
       onInstalled: ev("runtime.onInstalled"), onStartup: ev("runtime.onStartup"), onMessage: ev("runtime.onMessage"),
       getURL: (p) => `moz-extension://test/${p}`,

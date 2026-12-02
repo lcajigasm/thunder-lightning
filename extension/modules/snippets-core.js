@@ -1,5 +1,6 @@
 // Pure snippet expansion (unit-tested).
 import { firstName } from "./util.js";
+import { locale as uiLocale } from "./i18n.js";
 
 function formatDate(d, fmt, locale) {
   switch (fmt) {
@@ -24,7 +25,7 @@ export function askFields(tpl) {
  */
 export function expandSnippet(tpl, ctx) {
   const now = ctx.now ? new Date(ctx.now) : new Date();
-  const locale = ctx.locale || "es-ES";
+  const locale = ctx.locale || uiLocale();
   const fmt = ctx.dateFormat || "long";
   const to = ctx.to || { name: "", email: "" };
   const me = ctx.me || { name: "", email: "" };

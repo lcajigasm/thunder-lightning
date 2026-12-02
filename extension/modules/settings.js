@@ -1,4 +1,9 @@
 import { DEFAULTS, flattenSchema } from "./settings-schema.js";
+import { getLanguage } from "./i18n.js";
+import ES_DEFAULTS from "./i18n/es-defaults.js";
+
+// Localized values for user-visible data defaults (folder/tag names, sample snippets…).
+const LOCALE_DEFAULTS = { es: ES_DEFAULTS };
 
 const STORAGE_KEY = "settings";
 let cache = null;
@@ -66,6 +71,19 @@ export async function resetSettings(keys = null) {
   const next = { ...current };
   for (const k of keys || Object.keys(DEFAULTS)) next[k] = DEFAULTS[k];
   return setSettings(next);
+}
+
+/**
+ * On first install, store the localized data defaults for the current language, only for keys the
+ * user has not stored yet. Returns the values applied.
+ */
+export async function applyLocaleDefaults(lang = getLanguage(), values = LOCALE_DEFAULTS[lang]) {
+  if (!values) return {};
+  const stored = (await messenger.storage.local.get(STORAGE_KEY))[STORAGE_KEY] || {};
+  const patch = {};
+  for (const [k, v] of Object.entries(values)) if (k in FIELDS && !(k in stored)) patch[k] = v;
+  if (Object.keys(patch).length) await setSettings(patch);
+  return patch;
 }
 
 export function invalidateSettingsCache() { cache = null; }

@@ -1,4 +1,5 @@
 import { getSettings } from "./settings.js";
+import { t } from "./i18n.js";
 import { parseAddress } from "./util.js";
 import { allCategories, classify, signals } from "./classifier.js";
 import { log, getHeaders, ensureTag, collect, inboxFolders, myAddresses, activeMailTab } from "./tb.js";
@@ -55,7 +56,7 @@ export async function onNewMail(folder, messages) {
 
 export async function reclassifyInbox(progress = () => {}) {
   const s = await getSettings();
-  if (!s["split.enabled"]) throw new Error("La bandeja dividida está desactivada.");
+  if (!s["split.enabled"]) throw new Error(t("Split inbox is turned off."));
   const cats = await ensureCategoryTags();
   const mine = await myAddresses();
   const inboxes = await inboxFolders();
@@ -81,7 +82,7 @@ export async function moveToCategory(messages, catId) {
     const kept = (m.tags || []).filter((t) => !allKeys.includes(t));
     await messenger.messages.update(m.id, { tags: cat ? [...kept, cat.key] : kept });
   }
-  return { count: messages.length, category: cat?.name || "ninguna" };
+  return { count: messages.length, category: cat?.name || t("none") };
 }
 
 export async function unreadCounts() {
@@ -101,14 +102,14 @@ export async function unreadCounts() {
 export async function showCategory(catId) {
   const s = await getSettings();
   const tab = await activeMailTab();
-  if (!tab) throw new Error("No hay una pestaña de correo abierta");
+  if (!tab) throw new Error(t("No mail tab is open"));
   const tabId = tab.tabId ?? tab.id;
   if (!catId || catId === "all") {
     await messenger.mailTabs.setQuickFilter(tabId, { tags: false });
     return;
   }
   const cat = (await ensureCategoryTags()).find((c) => c.id === catId);
-  if (!cat) throw new Error("Categoría desconocida");
+  if (!cat) throw new Error(t("Unknown category"));
   const inboxes = await inboxFolders();
   if (inboxes.length) {
     try {

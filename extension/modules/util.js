@@ -1,4 +1,5 @@
 // Pure helpers (no Thunderbird APIs) so they can be unit-tested in Node.
+import { t, locale } from "./i18n.js";
 
 export function parseHHMM(str, fallback = "09:00") {
   const m = /^(\d{1,2}):(\d{2})$/.exec(String(str || fallback).trim()) || /^(\d{1,2}):(\d{2})$/.exec(fallback);
@@ -122,29 +123,32 @@ export function resolveWhen(expr, cfg = {}, now = new Date()) {
   return null;
 }
 
+// English source labels; translated with t() when shown.
 export const PRESET_LABELS = {
-  later: "Más tarde", tonight: "Esta tarde", evening: "Esta tarde", tomorrow: "Mañana", workday: "Próxima jornada",
-  weekend: "Fin de semana", nextweek: "La semana que viene"
+  later: "Later", tonight: "This evening", evening: "This evening", tomorrow: "Tomorrow", workday: "Next workday",
+  weekend: "This weekend", nextweek: "Next week"
 };
 
+const REL_LABELS = {
+  m: "In {n} min", min: "In {n} min", h: "In {n} h", d: "In {n} days", w: "In {n} weeks", mo: "In {n} months", M: "In {n} months"
+};
+const REL_LABELS_ONE = { d: "In 1 day", w: "In 1 week", mo: "In 1 month", M: "In 1 month" };
+
 export function presetLabel(p) {
-  if (PRESET_LABELS[p]) return PRESET_LABELS[p];
+  if (PRESET_LABELS[p]) return t(PRESET_LABELS[p]);
   const rel = /^\+(\d+)\s*(m|min|h|d|w|mo|M)$/.exec(p);
   if (rel) {
-    const units = { m: "min", min: "min", h: "h", d: "días", w: "semanas", mo: "meses", M: "meses" };
     const n = Number(rel[1]);
-    const u = units[rel[2]];
-    if (n === 1 && u === "semanas") return "En 1 semana";
-    if (n === 1 && u === "meses") return "En 1 mes";
-    if (n === 1 && u === "días") return "En 1 día";
-    return `En ${n} ${u}`;
+    const unit = rel[2];
+    if (n === 1 && REL_LABELS_ONE[unit]) return t(REL_LABELS_ONE[unit]);
+    return t(REL_LABELS[unit], { n });
   }
   return p;
 }
 
-export function formatWhen(date, locale = "es-ES") {
+export function formatWhen(date, loc = locale()) {
   const d = new Date(date);
-  return d.toLocaleString(locale, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  return d.toLocaleString(loc, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 }
 
 /** Parse "Name <a@b.c>" or "a@b.c" */

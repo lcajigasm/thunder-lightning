@@ -1,4 +1,32 @@
 {
-  "extName": { "message": "Thunder Lightning" },
-  "extDescription": { "message": "Snooze, programar envío, deshacer envío, seguimiento, bandeja dividida, screener, bajas de suscripción, anti-tracking, snippets, paleta de comandos y asistente IA (Claude, Apple Intelligence u Ollama). Todo configurable." }
+  "extName": {
+    "message": "Thunder Lightning"
+  },
+  "extDescription": {
+    "message": "Snooze, programar envío, deshacer envío, seguimiento, bandeja dividida, screener, bajas de suscripción, anti-tracking, snippets, paleta de comandos y asistente IA (Claude, Apple Intelligence u Ollama). Todo configurable."
+  },
+  "actionTitle": {
+    "message": "Thunder Lightning (paleta de comandos)"
+  },
+  "composeActionTitle": {
+    "message": "Thunder Lightning: programar, seguimiento, snippets e IA"
+  },
+  "cmdPalette": {
+    "message": "Abrir la paleta de comandos"
+  },
+  "cmdCompose": {
+    "message": "Abrir el panel de redacción (programar, snippets, IA)"
+  },
+  "cmdMessage": {
+    "message": "Abrir el panel del mensaje (resumen, rastreo, baja)"
+  },
+  "cmdSnooze": {
+    "message": "Posponer los mensajes seleccionados…"
+  },
+  "cmdSummarize": {
+    "message": "Resumir el mensaje seleccionado con IA"
+  },
+  "cmdDashboard": {
+    "message": "Abrir el panel de control"
+  }
 }
