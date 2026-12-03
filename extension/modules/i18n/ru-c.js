@@ -337,4 +337,11 @@ export default {
   "{n} of {total} message(s) labeled": "Помечено писем: {n} из {total}",
   "{{labels}} is replaced by the list of labels.": "{{labels}} заменяется списком меток.",
   "🏷 AI: label": "🏷 ИИ: метка",
+  "A person is asking the user a direct question or for a reply, a decision or an action.": "Человек задаёт вам прямой вопрос или ждёт ответа, решения или действия.",
+  "Information from a person or team that the user should know about but does not need to answer.": "Информация от человека или команды, которую стоит знать, но отвечать на неё не нужно.",
+  "Scheduling: meeting invitations, time proposals, reschedules, calendar updates.": "Планирование: приглашения на встречи, предложения времени, переносы, обновления календаря.",
+  "Promotions, sales, newsletters and other bulk marketing.": "Акции, распродажи, рассылки и другой массовый маркетинг.",
+  "Unsolicited sales or recruiting outreach from someone the user does not know.": "Непрошеные продажи или рекрутинг от незнакомого вам человека.",
+  "Marks as read": "Помечает прочитанным",
+  "Archives": "Архивирует"
 };

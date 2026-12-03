@@ -26,6 +26,10 @@ Strona internetowa: <https://lcajigasm.github.io/thunder-lightning/>
   <img src="docs/screenshots/pl/insights.png" alt="Statystyki: liczba wiadomości, najbardziej obciążone godziny, kategorie, najczęstsi nadawcy i czasy odpowiedzi" width="860">
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/pl/ai-labels.png" alt="Etykiety AI: Do odpowiedzi, Informacyjne, Spotkanie, Marketing i Oferta handlowa, każda z opisem znaczenia i działania" width="860">
+</p>
+
 Więcej zrzutów ekranu znajduje się w [docs/screenshots](docs/screenshots), a każdy przetłumaczony interfejs ma własny folder (na przykład [docs/screenshots/es](docs/screenshots/es) lub [docs/screenshots/de](docs/screenshots/de)).
 
 ## Funkcje
@@ -63,9 +67,12 @@ Kilka funkcji w ciągu milisekund analizuje tę samą nową wiadomość. Nagłó
 
 ## Instalacja
 
-- **Z addons.thunderbird.net** (gdy dodatek się tam pojawi): wyszukaj „Thunder Lightning”.
-- **Ręcznie:** pobierz plik `.xpi` z [Releases](../../releases). W Thunderbirdzie otwórz *Dodatki i motywy* → ⚙️ → *Zainstaluj dodatek z pliku…*
-  Plik `.xpi` z Releases (nie ten z końcówką `-atn`) sam się aktualizuje: Thunderbird sprawdza najnowsze wydanie na GitHubie mniej więcej raz dziennie i samodzielnie instaluje nowe wersje. Aby sprawdzić od razu, otwórz *Dodatki i motywy* → ⚙️ → *Sprawdź dostępność aktualizacji*. Wersje do 1.3.1 tego nie mają, więc pierwszą wersję, która to ma, zainstaluj ręcznie jeden raz.
+- **Z GitHuba, z automatycznymi aktualizacjami przez GitHub:** pobierz plik `thunder-lightning-<version>.xpi` z [najnowszego wydania](../../releases/latest). W Thunderbirdzie otwórz *Dodatki i motywy* → ⚙️ → *Zainstaluj dodatek z pliku…*
+
+  > **Wersja pobrana z GitHuba aktualizuje się sama przez GitHub.** Thunderbird sprawdza najnowsze wydanie na GitHubie mniej więcej raz dziennie i samodzielnie instaluje nowe wersje. Aby sprawdzić od razu, otwórz *Dodatki i motywy* → ⚙️ → *Sprawdź dostępność aktualizacji*.
+
+  Kopie, które nie aktualizują się same: plik `-atn.xpi` z wydania do 1.5.0 (ta wersja jest przeznaczona tylko dla addons.thunderbird.net) oraz wersje do 1.3.1. Jeśli masz jedną z nich, zainstaluj ręcznie plik `.xpi` z GitHuba jeden raz, a od tej pory będzie aktualizował się sam.
+- **Z addons.thunderbird.net** (gdy dodatek się tam pojawi): wyszukaj „Thunder Lightning”. Ta kopia dostaje aktualizacje z addons.thunderbird.net.
 
 ### Dostawcy SI (opcjonalnie; SI jest domyślnie wyłączona)
 
@@ -109,10 +116,9 @@ npm run build        # odbudowuje vendor/anthropic.mjs, uruchamia testy i tworzy
 1. Podnieś wersję w `extension/manifest.json`, `package.json` i `package-lock.json` i scal zmianę z `main`.
 2. Opublikuj wydanie na GitHubie, którego tag jest tą wersją (`v1.3.0` lub `1.3.0`).
 3. [Workflow Release](.github/workflows/release.yml) sprawdza, czy tag odpowiada wersji, uruchamia lint i testy, buduje poniższe pliki i dołącza je do wydania:
-   - `thunder-lightning-<version>.xpi`: wersja dla GitHuba. Jej manifest otrzymuje `update_url` wskazujący na `releases/latest/download/updates.json`, więc instalacje aktualizują się same.
+   - `thunder-lightning-<version>.xpi`: wersja dla GitHuba, jedyny plik `.xpi` w wydaniu. Jej manifest otrzymuje `update_url` wskazujący na `releases/latest/download/updates.json`, więc instalacje aktualizują się same przez GitHub.
    - `updates.json`: manifest aktualizacji odczytywany przez te instalacje (wersja, odnośnik do pobrania i skrót SHA-256 pliku `.xpi`). Ponieważ jest odczytywany z *najnowszego* wydania, nie oznaczaj wydania jako wersji wstępnej ani wersji roboczej, jeśli ma do nich docierać.
-   - `thunder-lightning-<version>-atn.xpi`: ten sam dodatek bez `update_url`, dla addons.thunderbird.net.
-   - `thunder-lightning-<version>-source.zip`: archiwum źródłowe dla recenzentów addons.thunderbird.net.
+   - `thunder-lightning-<version>-atn-submission.zip`: to, co należy przesłać do addons.thunderbird.net, czyli plik `-atn.xpi` (ten sam dodatek bez `update_url`) oraz archiwum źródłowe dla recenzentów. Są spakowane do ZIP-a, aby nikt nie zainstalował `-atn.xpi` przez pomyłkę, ponieważ ta wersja nigdy nie aktualizuje się sama.
 
    Aby odbudować pliki istniejącego wydania, uruchom workflow ręcznie z karty *Actions* z jego tagiem.
 

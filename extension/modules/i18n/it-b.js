@@ -512,4 +512,11 @@ export default {
   "{n} of {total} message(s) labeled": "{n} messaggi su {total} etichettati",
   "{{labels}} is replaced by the list of labels.": "{{labels}} viene sostituito dall'elenco delle etichette.",
   "🏷 AI: label": "🏷 IA: etichetta",
+  "A person is asking the user a direct question or for a reply, a decision or an action.": "Una persona ti fa una domanda diretta o ti chiede una risposta, una decisione o un'azione.",
+  "Information from a person or team that the user should know about but does not need to answer.": "Informazioni da una persona o da un team che dovresti conoscere ma a cui non serve rispondere.",
+  "Scheduling: meeting invitations, time proposals, reschedules, calendar updates.": "Agenda: inviti a riunioni, proposte di orario, spostamenti, aggiornamenti del calendario.",
+  "Promotions, sales, newsletters and other bulk marketing.": "Promozioni, offerte, newsletter e altro marketing di massa.",
+  "Unsolicited sales or recruiting outreach from someone the user does not know.": "Vendite o reclutamento non richiesti da qualcuno che non conosci.",
+  "Marks as read": "Segna come letto",
+  "Archives": "Archivia"
 };

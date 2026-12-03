@@ -26,6 +26,10 @@ Thunder Lightning 是一个 Thunderbird MailExtension（需要 Thunderbird 128 �
   <img src="docs/screenshots/zh/insights.png" alt="数据洞察：邮件数量、最忙时段、分类、主要发件人和回复时间" width="860">
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/zh/ai-labels.png" alt="AI 标签：待回复、知悉、会议、营销和陌生推销，每个标签都说明含义和作用" width="860">
+</p>
+
 更多截图位于 [docs/screenshots](docs/screenshots)，每种翻译后的界面都有各自的文件夹（例如 [docs/screenshots/es](docs/screenshots/es) 或 [docs/screenshots/de](docs/screenshots/de)）。
 
 ## 功能
@@ -63,9 +67,12 @@ Thunder Lightning 是一个 Thunderbird MailExtension（需要 Thunderbird 128 �
 
 ## 安装
 
-- **从 addons.thunderbird.net**（上架后）：搜索“Thunder Lightning”。
-- **手动安装：** 从 [Releases](../../releases) 下载 `.xpi`。在 Thunderbird 中打开 *附加组件和主题* → ⚙️ → *从文件安装附加组件…*
-  Releases 中的 `.xpi`（不是以 `-atn` 结尾的那个）会自行保持更新：Thunderbird 大约每天检查一次最新的 GitHub 发布版本，并自动安装新版本。要立即检查，请打开 *附加组件和主题* → ⚙️ → *检查更新*。1.3.1 及更早的版本没有此功能，因此请手动安装第一个包含此功能的版本一次。
+- **从 GitHub 安装，并通过 GitHub 自动更新：** 从[最新发布版本](../../releases/latest)下载 `thunder-lightning-<version>.xpi`。在 Thunderbird 中打开 *附加组件和主题* → ⚙️ → *从文件安装附加组件…*
+
+  > **从 GitHub 下载的版本会通过 GitHub 自行更新。** Thunderbird 大约每天检查一次最新的 GitHub 发布版本，并自动安装新版本。要立即检查，请打开 *附加组件和主题* → ⚙️ → *检查更新*。
+
+  不会自行更新的副本：取自 1.5.0 及更早发布版本的 `-atn.xpi`（该构建仅用于 addons.thunderbird.net），以及 1.3.1 及更早的版本。如果你使用的是其中之一，请手动安装一次 GitHub 上的 `.xpi`，此后它就会自行保持更新。
+- **从 addons.thunderbird.net**（上架后）：搜索“Thunder Lightning”。该副本通过 addons.thunderbird.net 获取更新。
 
 ### AI 提供商（可选；AI 默认关闭）
 
@@ -109,10 +116,9 @@ npm run build        # rebuilds vendor/anthropic.mjs, runs the tests and creates
 1. 在 `extension/manifest.json`、`package.json` 和 `package-lock.json` 中提升版本号，并合并到 `main`。
 2. 发布一个 GitHub release，其标签为该版本号（`v1.3.0` 或 `1.3.0`）。
 3. [Release 工作流](.github/workflows/release.yml) 会检查标签与版本号是否一致，运行 lint 和测试，构建以下文件并附加到该 release：
-   - `thunder-lightning-<version>.xpi`：GitHub 版本。其清单会获得一个指向 `releases/latest/download/updates.json` 的 `update_url`，因此安装后会自行更新。
+   - `thunder-lightning-<version>.xpi`：GitHub 版本，也是发布版本中唯一的 `.xpi`。其清单会获得一个指向 `releases/latest/download/updates.json` 的 `update_url`，因此安装后会通过 GitHub 自行更新。
    - `updates.json`：这些安装所读取的更新清单（版本、下载链接和 `.xpi` 的 SHA-256 哈希）。由于它是从*最新* release 读取的，如果希望某个发布版本送达这些安装，请不要将其标记为预发布版本或草稿。
-   - `thunder-lightning-<version>-atn.xpi`：不含 `update_url` 的同一附加组件，用于 addons.thunderbird.net。
-   - `thunder-lightning-<version>-source.zip`：供 addons.thunderbird.net 审核人员使用的源代码归档。
+   - `thunder-lightning-<version>-atn-submission.zip`：要上传到 addons.thunderbird.net 的内容，即 `-atn.xpi`（不含 `update_url` 的同一附加组件）和供审核人员使用的源代码归档。它们被打包成 zip，以免有人误装 `-atn.xpi`，因为该构建永远不会自行更新。
 
    要重建现有 release 的文件，请在 *Actions* 标签页中使用其标签手动运行该工作流。
 

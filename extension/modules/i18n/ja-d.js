@@ -268,4 +268,11 @@ export default {
   "{n} of {total} message(s) labeled": "{total} 件中 {n} 件のメッセージにラベルを付けました",
   "{{labels}} is replaced by the list of labels.": "{{labels}} はラベルの一覧に置き換えられます。",
   "🏷 AI: label": "🏷 AI: ラベル付け",
+  "A person is asking the user a direct question or for a reply, a decision or an action.": "相手があなたに直接質問している、または返信・判断・対応を求めています。",
+  "Information from a person or team that the user should know about but does not need to answer.": "知っておくべきだが返信は不要な、個人やチームからの情報です。",
+  "Scheduling: meeting invitations, time proposals, reschedules, calendar updates.": "日程調整：会議の招待、日時の提案、日程変更、カレンダーの更新。",
+  "Promotions, sales, newsletters and other bulk marketing.": "プロモーション、セール、ニュースレターなどの一斉配信マーケティング。",
+  "Unsolicited sales or recruiting outreach from someone the user does not know.": "面識のない相手からの一方的な営業や採用の連絡。",
+  "Marks as read": "既読にする",
+  "Archives": "アーカイブする"
 };

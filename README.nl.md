@@ -26,6 +26,10 @@ Website: <https://lcajigasm.github.io/thunder-lightning/>
   <img src="docs/screenshots/nl/insights.png" alt="Inzichten: mailvolume, drukste uren, categorieën, belangrijkste afzenders en antwoordtijden" width="860">
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/nl/ai-labels.png" alt="AI-labels: Beantwoorden, Ter info, Afspraak, Marketing en Koude acquisitie, elk met wat het betekent en wat het doet" width="860">
+</p>
+
 Meer schermafbeeldingen staan in [docs/screenshots](docs/screenshots), met elke vertaalde interface in een eigen map (bijvoorbeeld [docs/screenshots/es](docs/screenshots/es) of [docs/screenshots/de](docs/screenshots/de)).
 
 ## Functies
@@ -63,9 +67,12 @@ Meerdere functies bekijken binnen milliseconden hetzelfde nieuwe bericht. Berich
 
 ## Installatie
 
-- **Via addons.thunderbird.net** (zodra de add-on daar staat): zoek naar "Thunder Lightning".
-- **Handmatig:** download de `.xpi` van [Releases](../../releases). Open in Thunderbird *Add-ons en thema's* → ⚙️ → *Add-on installeren vanaf bestand…*
-  De `.xpi` van Releases (niet die op `-atn` eindigt) houdt zichzelf up-to-date: Thunderbird controleert ongeveer eenmaal per dag de nieuwste GitHub-release en installeert nieuwe versies zelf. Om meteen te controleren, open je *Add-ons en thema's* → ⚙️ → *Op updates controleren*. Versies tot en met 1.3.1 hebben dit niet; installeer dus eenmalig handmatig de eerste versie die het wel heeft.
+- **Van GitHub, met automatische updates via GitHub:** download `thunder-lightning-<version>.xpi` van de [nieuwste release](../../releases/latest). Open in Thunderbird *Add-ons en thema's* → ⚙️ → *Add-on installeren vanaf bestand…*
+
+  > **De versie die je van GitHub downloadt, werkt zichzelf bij via GitHub.** Thunderbird controleert ongeveer eenmaal per dag de nieuwste GitHub-release en installeert nieuwe versies zelf. Om meteen te controleren, open je *Add-ons en thema's* → ⚙️ → *Op updates controleren*.
+
+  Kopieën die zichzelf niet bijwerken: een `-atn.xpi` uit een release tot en met 1.5.0 (die build is alleen voor addons.thunderbird.net) en versies tot en met 1.3.1. Heb je er een, installeer dan eenmalig handmatig de `.xpi` van GitHub; daarna houdt die zichzelf up-to-date.
+- **Via addons.thunderbird.net** (zodra de add-on daar staat): zoek naar "Thunder Lightning". Die versie krijgt haar updates van addons.thunderbird.net.
 
 ### AI-providers (optioneel; AI staat standaard uit)
 
@@ -109,10 +116,9 @@ npm run build        # bouwt vendor/anthropic.mjs opnieuw, voert de tests uit en
 1. Verhoog de versie in `extension/manifest.json`, `package.json` en `package-lock.json` en voeg die samen in `main`.
 2. Publiceer een GitHub-release waarvan de tag die versie is (`v1.3.0` of `1.3.0`).
 3. De [Release-workflow](.github/workflows/release.yml) controleert of de tag overeenkomt met de versie, voert de lint en de tests uit, bouwt de onderstaande bestanden en voegt ze toe aan de release:
-   - `thunder-lightning-<version>.xpi`: de GitHub-build. Het manifest krijgt een `update_url` die naar `releases/latest/download/updates.json` wijst, zodat installaties zichzelf bijwerken.
+   - `thunder-lightning-<version>.xpi`: de GitHub-build, de enige `.xpi` in de release. Het manifest krijgt een `update_url` die naar `releases/latest/download/updates.json` wijst, zodat installaties zichzelf via GitHub bijwerken.
    - `updates.json`: het updatemanifest dat die installaties lezen (versie, downloadlink en SHA-256-hash van de `.xpi`). Omdat het uit de *nieuwste* release wordt gelezen, mag je een release niet als pre-release of concept markeren als die hen moet bereiken.
-   - `thunder-lightning-<version>-atn.xpi`: dezelfde add-on zonder `update_url`, voor addons.thunderbird.net.
-   - `thunder-lightning-<version>-source.zip`: het bronarchief voor de reviewers van addons.thunderbird.net.
+   - `thunder-lightning-<version>-atn-submission.zip`: wat je uploadt naar addons.thunderbird.net, namelijk de `-atn.xpi` (dezelfde add-on zonder `update_url`) en het bronarchief voor de reviewers. Ze zijn gezipt, zodat niemand per ongeluk de `-atn.xpi` installeert, omdat die build zichzelf nooit bijwerkt.
 
    Om de bestanden van een bestaande release opnieuw te bouwen, voer je de workflow handmatig uit via het tabblad *Actions* met de bijbehorende tag.
 

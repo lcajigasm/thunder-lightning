@@ -26,6 +26,10 @@ Web サイト: <https://lcajigasm.github.io/thunder-lightning/>
   <img src="docs/screenshots/ja/insights.png" alt="インサイト: メール件数、最も忙しい時間帯、カテゴリ、上位の送信者、返信時間" width="860">
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/ja/ai-labels.png" alt="AI ラベル: 要返信、共有、会議、広告、営業メール。それぞれの意味と動作を表示" width="860">
+</p>
+
 その他のスクリーンショットは [docs/screenshots](docs/screenshots) にあり、翻訳されたインターフェースごとに専用のフォルダーがあります (例: [docs/screenshots/es](docs/screenshots/es)、[docs/screenshots/de](docs/screenshots/de))。
 
 ## 機能
@@ -63,9 +67,12 @@ Web サイト: <https://lcajigasm.github.io/thunder-lightning/>
 
 ## インストール
 
-- **addons.thunderbird.net から** (公開後): 「Thunder Lightning」を検索してください。
-- **手動で:** [Releases](../../releases) から `.xpi` をダウンロードします。Thunderbird で*アドオンとテーマ* → ⚙️ → *ファイルからアドオンをインストール…* を開きます。
-  Releases の `.xpi` (末尾が `-atn` のものではない方) は自動で最新の状態に保たれます。Thunderbird は 1 日に 1 回ほど GitHub の最新リリースを確認し、新しいバージョンを自動的にインストールします。すぐに確認するには、*アドオンとテーマ* → ⚙️ → *アップデートを確認* を開いてください。1.3.1 までのバージョンにはこの機能がないため、この機能を備えた最初のバージョンを手動で一度インストールしてください。
+- **GitHub から (GitHub 経由で自動更新):** [最新リリース](../../releases/latest)から `thunder-lightning-<version>.xpi` をダウンロードします。Thunderbird で*アドオンとテーマ* → ⚙️ → *ファイルからアドオンをインストール…* を開きます。
+
+  > **GitHub からダウンロードしたバージョンは、GitHub 経由で自動的に更新されます。** Thunderbird は 1 日に 1 回ほど GitHub の最新リリースを確認し、新しいバージョンを自動的にインストールします。すぐに確認するには、*アドオンとテーマ* → ⚙️ → *アップデートを確認* を開いてください。
+
+  自動更新されないコピー: 1.5.0 までのリリースから取得した `-atn.xpi` (そのビルドは addons.thunderbird.net 専用です) と、1.3.1 までのバージョン。これらのいずれかをお使いの場合は、GitHub の `.xpi` を手動で一度インストールすれば、以降は自動で最新の状態に保たれます。
+- **addons.thunderbird.net から** (公開後): 「Thunder Lightning」を検索してください。このコピーは addons.thunderbird.net から更新を受け取ります。
 
 ### AI プロバイダー (任意。AI は既定でオフ)
 
@@ -109,10 +116,9 @@ npm run build        # rebuilds vendor/anthropic.mjs, runs the tests and creates
 1. `extension/manifest.json`、`package.json`、`package-lock.json` のバージョンを上げ、`main` にマージします。
 2. そのバージョンをタグにした GitHub リリースを公開します (`v1.3.0` または `1.3.0`)。
 3. [Release ワークフロー](.github/workflows/release.yml)は、タグがバージョンと一致することを確認し、lint とテストを実行して、以下のファイルをビルドしリリースに添付します。
-   - `thunder-lightning-<version>.xpi`: GitHub 向けビルド。マニフェストに `releases/latest/download/updates.json` を指す `update_url` が追加されるため、インストール済みのものは自動で更新されます。
+   - `thunder-lightning-<version>.xpi`: GitHub 向けビルドで、リリースにある唯一の `.xpi` です。マニフェストに `releases/latest/download/updates.json` を指す `update_url` が追加されるため、インストール済みのものは GitHub 経由で自動更新されます。
    - `updates.json`: それらのインストールが読み取る更新マニフェスト (バージョン、ダウンロードリンク、`.xpi` の SHA-256 ハッシュ)。*最新*のリリースから読み取られるため、更新を届けたいリリースはプレリリースやドラフトにしないでください。
-   - `thunder-lightning-<version>-atn.xpi`: `update_url` のない同じアドオンで、addons.thunderbird.net 向けです。
-   - `thunder-lightning-<version>-source.zip`: addons.thunderbird.net の審査担当者向けのソースアーカイブ。
+   - `thunder-lightning-<version>-atn-submission.zip`: addons.thunderbird.net にアップロードするもので、`-atn.xpi` (`update_url` のない同じアドオン) と審査担当者向けのソースアーカイブが入っています。このビルドは自動更新されないため、誰かが `-atn.xpi` を誤ってインストールしないよう、ZIP にまとめています。
 
    既存のリリースのファイルを再ビルドするには、*Actions* タブからそのタグを指定してワークフローを手動で実行します。
 
