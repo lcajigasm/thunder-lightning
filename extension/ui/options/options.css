@@ -33,3 +33,21 @@ input[type=color] { width: 60px; height: 28px; border: 1px solid var(--border); 
 .kbd { display: grid; grid-template-columns: 1fr 200px auto; gap: 6px; align-items: center; padding: 6px 0; border-bottom: 1px dashed var(--border); }
 mark { background: color-mix(in srgb, var(--warn) 35%, transparent); color: inherit; }
 @media (max-width: 760px) { body { grid-template-columns: 1fr; } aside { position: static; height: auto; } .field { grid-template-columns: 1fr; } }
+/* packs and Thunderbird settings */
+.small { font-size: 12px; }
+.warn-box { background: color-mix(in srgb, var(--warn) 15%, var(--bg)); border: 1px solid var(--warn); border-radius: 6px; padding: 8px 10px; }
+.packs { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.pack { display: flex; flex-direction: column; gap: 8px; }
+.pack p { margin: 0; flex: 1; }
+.pack.current { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.pack-head { display: flex; gap: 10px; align-items: center; }
+.pack-icon { font-size: 26px; line-height: 1; }
+.pack-preview { max-height: 320px; overflow: auto; border-top: 1px dashed var(--border); padding-top: 6px; }
+.pack-preview table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.pack-preview th { text-align: left; color: var(--muted); font-weight: 500; }
+.pack-preview td, .pack-preview th { padding: 3px 4px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.pack-preview tr.locked { opacity: .5; }
+.pack-kind { font-size: 10px; padding: 0 5px; border-radius: 6px; background: var(--bg2); color: var(--muted); white-space: nowrap; }
+.pack-kind.addon { color: var(--accent); }
+.pack-undo { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; padding: 8px 10px; border-radius: 6px; background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.tb-group h3 { margin: 18px 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }

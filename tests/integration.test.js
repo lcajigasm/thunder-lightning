@@ -264,3 +264,67 @@ test("changing general.language rebuilds menus in that language", async () => {
   assert.equal(m._menus.get("tl-snooze").title, "⏰ Snooze");
   await send("settings:reset", { keys: ["general.language"] });
 });
+
+test("Thunderbird settings: get, set, validate, reset", async () => {
+  const cat = await send("tbprefs:catalog");
+  assert.equal(cat.available, true);
+  let p = await send("tbprefs:get", { names: ["mail.uidensity", "mail.biff.play_sound"] });
+  assert.equal(p["mail.uidensity"].value, 1);
+  assert.equal(p["mail.uidensity"].hasUserValue, false);
+  p = await send("tbprefs:set", { values: { "mail.uidensity": 0, "mail.biff.play_sound": "false", "mail.pane_config.dynamic": 9, "browser.startup.homepage": "x" } });
+  assert.deepEqual(Object.keys(p).sort(), ["mail.biff.play_sound", "mail.uidensity"], "invalid and unknown values are dropped");
+  assert.equal(m._prefs.user.get("mail.biff.play_sound"), false);
+  p = await send("tbprefs:reset", { names: ["mail.uidensity", "mail.biff.play_sound"] });
+  assert.equal(p["mail.uidensity"].value, 1);
+  assert.equal(m._prefs.user.size, 0);
+});
+
+test("packs: preview, apply and undo restore both Thunderbird and add-on settings", async () => {
+  await send("settings:reset", {});
+  m._prefs.user.set("mail.pane_config.dynamic", 1); // a value the user chose before
+  const list = await send("packs:list");
+  assert.ok(list.packs.length >= 6);
+  assert.equal(list.undo, null);
+
+  const prev = await send("packs:preview", { id: "hey" });
+  const keys = prev.changes.map((c) => c.key);
+  assert.ok(keys.includes("screener.enabled"), "add-on change listed");
+  assert.ok(keys.includes("mail.biff.show_alert"), "Thunderbird change listed");
+  assert.ok(!keys.includes("mailnews.message_display.disable_remote_image"), "already-matching values are not listed");
+
+  const r = await send("packs:apply", { id: "hey" });
+  assert.ok(r.tbChanged > 0 && r.addonChanged > 0);
+  assert.equal((await send("settings:get"))["screener.enabled"], true);
+  assert.equal(m._prefs.user.get("mail.biff.show_alert"), false);
+  assert.equal(m._prefs.user.get("mail.pane_config.dynamic"), 0);
+  assert.equal((await send("packs:list")).last.packId, "hey");
+  assert.equal((await send("packs:preview", { id: "hey" })).changes.length, 0, "nothing left to change");
+
+  const u = await send("packs:undo");
+  assert.equal(u.packId, "hey");
+  assert.equal((await send("settings:get"))["screener.enabled"], false);
+  assert.equal(m._prefs.user.get("mail.pane_config.dynamic"), 1, "user value restored");
+  assert.equal(m._prefs.user.has("mail.biff.show_alert"), false, "default restored by clearing the user value");
+  assert.equal((await send("packs:list")).undo, null);
+  m._prefs.user.clear();
+});
+
+test("packs: locked Thunderbird prefs are skipped, and without the experiment only add-on settings change", async () => {
+  m._prefs.locked.add("mail.biff.show_alert");
+  await send("packs:apply", { id: "focus" });
+  assert.equal(m._prefs.user.has("mail.biff.show_alert"), false, "locked pref untouched");
+  assert.equal(m._prefs.user.get("mail.biff.play_sound"), false);
+  await send("packs:undo");
+  m._prefs.locked.clear();
+
+  const api = m.tlPrefs;
+  delete m.tlPrefs;
+  try {
+    const r = await send("packs:apply", { id: "privacy" });
+    assert.equal(r.tbSkipped, true);
+    assert.equal(r.tbChanged, 0);
+    assert.equal((await send("packs:preview", { id: "privacy" })).tbAvailable, false);
+    await send("packs:undo");
+  } finally { m.tlPrefs = api; }
+  m._prefs.user.clear();
+});

@@ -14,6 +14,10 @@ The interface is available in **English and Spanish**. It follows Thunderbird's 
   <img src="docs/screenshots/options.png" alt="Options page: every feature can be switched off and configured" width="860">
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/packs.png" alt="Packs: make Thunderbird work like Gmail, Outlook, Apple Mail, HEY, Spark and more" width="860">
+</p>
+
 More screenshots are in [docs/screenshots](docs/screenshots), with the Spanish interface in [docs/screenshots/es](docs/screenshots/es).
 
 ## Features
@@ -30,6 +34,8 @@ More screenshots are in [docs/screenshots](docs/screenshots), with the Spanish i
 | **Unsubscribe** | One-click unsubscribe (RFC 8058), by mailto or by opening the web page, with a subscriptions dashboard and actions to take afterwards. |
 | **Tracker detection** | Flags tracking pixels and tracked links in the messages you open. |
 | **Snippets** | Templates with variables (`{{to.firstName}}`, `{{date+2d}}`, `{{ask:Time\|10:00}}`…) and shortcuts. |
+| **Packs** | Ready-made configurations that make Thunderbird work like another client in one click: *Speed and keyboard* (Superhuman), *Gmail*, *Outlook*, *Apple Mail*, *HEY*, *Spark*, *Privacy first* (Proton Mail, Tuta) and *Quiet focus*. Each pack changes Thunderbird's own settings and Thunder Lightning's; you can preview every change first and undo the last pack. |
+| **Thunderbird settings** | About 60 of Thunderbird's own options (layout, list style, density, threads, mark as read, reply position, send format, new-mail alerts, remote content, read receipts, junk, archive…) gathered in one page of the add-on's options. |
 | **AI assistant** | Summarises messages and threads, suggests quick replies, drafts replies, and improves, proofreads, shortens, changes the tone of or translates your text. It can also extract tasks. Every prompt can be edited. |
 
 There is also a **dashboard** with snoozed, scheduled, follow-up, subscription and screener lists, a **keyboard shortcut editor**, and settings **import/export**.
@@ -51,16 +57,23 @@ There is also a **dashboard** with snoozed, scheduled, follow-up, subscription a
 
   To remove it, run `sh native/apple-intelligence/uninstall.sh`. Apple only allows Private Cloud Compute from signed apps with an Apple entitlement, so the helper uses the on-device model.
 
+### Packs and Thunderbird settings
+
+WebExtensions can't change Thunderbird's own preferences, so Thunder Lightning includes a small **experiment API** (`extension/experiments/tlPrefs/`) that reads and writes a fixed allowlist of preferences, and nothing else. The allowlist matches the catalog in `extension/modules/tbprefs-catalog.js` (a test checks it). Because the add-on contains an experiment, Thunderbird asks for full access when you install it.
+
+Applying a pack stores a snapshot of every value it changes; *Options › Packs › Undo* puts them back. *Options › Thunderbird settings › Restore Thunderbird's defaults* resets every pref in the catalog. Prefs locked by an administrator are never changed. Some changes (for example threading for new folders) only apply to folders opened afterwards or after a restart.
+
 ## Development
 
 ```bash
 npm ci
 npm test             # unit + integration tests (mocked Thunderbird APIs)
-npm run lint         # web-ext lint
+npm run lint         # web-ext lint (on a copy without experiment_apis) + experiment checks
 npm run build        # rebuilds vendor/anthropic.mjs, runs the tests and creates dist/*.xpi
 ```
 
 - `extension/`: the add-on (MV3). All settings and the options page are generated from one schema, `extension/modules/settings-schema.js`.
+- `extension/modules/packs.js`: the packs. `extension/modules/tbprefs-catalog.js`: the Thunderbird preferences shown in the options, which must match the `ALLOWED` list in `extension/experiments/tlPrefs/implementation.js`.
 - `extension/vendor/anthropic.mjs`: the official `@anthropic-ai/sdk`, bundled with esbuild and not minified (see [docs/ATN.md](docs/ATN.md)).
 - `tests/preview/`: previews every UI page in a normal browser, with a mocked Thunderbird. Run `python3 -m http.server 8765` and open `/tests/preview/`.
 - `extension/modules/i18n.js` + `extension/modules/i18n/es-*.js`: English source strings with a Spanish dictionary. `tests/i18n-coverage.test.js` fails if any string lacks a translation.
