@@ -328,3 +328,45 @@ test("packs: locked Thunderbird prefs are skipped, and without the experiment on
   } finally { m.tlPrefs = api; }
   m._prefs.user.clear();
 });
+
+test("smart notifications: off by default, then kind + excerpt, filtered kinds, grouping, click opens", async () => {
+  await send("settings:reset", {});
+  const ours = () => m._notifications.filter((n) => String(n.id).startsWith("tlmail:"));
+  const arrive = async (...list) => { const msgs = list.map((x) => m._addMessage(x)); await m._fire("messages.onNewMailReceived", m._inbox, { messages: msgs }); return msgs; };
+
+  await arrive({ author: "Ana Pérez <ana@client.com>", subject: "Off", text: "Hi" });
+  assert.equal(ours().length, 0, "off by default");
+
+  await send("settings:set", { values: { "notify.enabled": true } });
+  await tick();
+  assert.equal(m._prefs.user.get("mail.biff.show_alert"), false, "Thunderbird's own alert turned off");
+
+  const [q] = await arrive({ author: "Ana Pérez <ana@client.com>", subject: "Thursday", text: "Hi Luis,\n\nCan we meet on Thursday at 10?\n\n-- \nAna" });
+  let n = ours().at(-1);
+  assert.equal(n.id, `tlmail:${q.id}`);
+  assert.equal(n.title, "🔴 Ana Pérez");
+  assert.equal(n.message, "Needs your attention · asks a question\nThursday\nCan we meet on Thursday at 10?");
+
+  const before = ours().length;
+  await arrive({ author: "Shop <news@shop.com>", subject: "Deals", headers: { "List-Unsubscribe": "<https://shop.com/u>" }, text: "50% off" });
+  assert.equal(ours().length, before, "newsletters are silent by default");
+
+  await arrive(...[1, 2, 3, 4].map((i) => ({ author: `P${i} <p${i}@x.com>`, subject: `S${i}`, text: "Hello there." })));
+  n = ours().at(-1);
+  assert.match(n.id, /^tlmail:group:/);
+  assert.equal(n.title, "4 new messages");
+
+  await m._fire("notifications.onClicked", `tlmail:${q.id}`);
+  assert.deepEqual(m._openedMessages.at(-1), { messageId: q.id, location: "tab", active: true });
+
+  await send("settings:set", { values: { "notify.enabled": false } });
+  await tick();
+  assert.equal(m._prefs.user.has("mail.biff.show_alert"), false, "Thunderbird's alert restored to its default");
+});
+
+test("smart notifications: try it with the selected email, or a sample", async () => {
+  await send("settings:reset", {});
+  const r = await send("notify:test");
+  assert.ok(r.subject !== undefined || r.sample);
+  assert.ok(String(m._notifications.at(-1).id).startsWith("tlmail:"));
+});

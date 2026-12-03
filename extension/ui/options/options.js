@@ -210,7 +210,21 @@ async function shortcutsSection() {
     ...rows);
 }
 
-const TOOLS = { ai: aiTools, unsubscribe: unsubTools, split: splitTools, screener: screenerTools };
+function notifyTools() {
+  return h("div", { class: "tools" },
+    h("button", { onclick: async () => {
+      try {
+        const r = await send("notify:test");
+        toast(r.sample ? t("Sample notification shown. Select an email first to try it with a real one.") : t("Notification shown for \"{subject}\".", { subject: r.subject }));
+      } catch (e) { toast(e.message || String(e), "error"); }
+    } }, t("Try it with the selected email")),
+    h("button", { onclick: async () => {
+      const ok = await messenger.permissions.request({ permissions: ["addressBooksRead"] }).catch(() => false);
+      toast(ok ? t("Permission granted: notifications will show contact photos") : t("Permission denied"), ok ? "ok" : "error");
+    } }, t("Use contact photos")));
+}
+
+const TOOLS = { notify: notifyTools, ai: aiTools, unsubscribe: unsubTools, split: splitTools, screener: screenerTools };
 
 function renderNav() {
   const nav = $("#nav");

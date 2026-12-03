@@ -47,17 +47,17 @@ export default {
   "Conversations, a one-line list with no reading pane, replies above the quote, a single archive folder, inbox tabs, 5-second undo send, snooze and nudges.":
     "Conversaciones, lista de una línea sin panel de lectura, respuestas encima de la cita, una sola carpeta de archivo, pestañas en la bandeja, deshacer envío de 5 segundos, posponer y recordatorios.",
   "Outlook style": "Estilo Outlook",
-  "Reading pane on the right, mark as read after 5 seconds, double-click opens a window, replies above the quote, a focused inbox, scheduled send and undo send.":
-    "Panel de lectura a la derecha, marcar como leído a los 5 segundos, doble clic abre una ventana, respuestas encima de la cita, bandeja prioritaria, envío programado y deshacer envío.",
+  "Reading pane on the right, mark as read after 5 seconds, double-click opens a window, replies above the quote, a focused inbox, rich new-mail alerts, scheduled send and undo send.":
+    "Panel de lectura a la derecha, marcar como leído a los 5 segundos, doble clic abre una ventana, respuestas encima de la cita, bandeja prioritaria, avisos de correo nuevo enriquecidos, envío programado y deshacer envío.",
   "Apple Mail style": "Estilo Apple Mail",
-  "Three columns with a card list, blocked remote content and tracker detection, system notifications with a badge, categories, Remind Me (snooze), Follow Up and 10-second undo send.":
-    "Tres columnas con lista en tarjetas, contenido remoto bloqueado y detección de rastreadores, notificaciones del sistema con globo, categorías, Recordar (posponer), Seguimiento y deshacer envío de 10 segundos.",
+  "Three columns with a card list, blocked remote content and tracker detection, rich notifications with the sender's photo and a badge, categories, Remind Me (snooze), Follow Up and 10-second undo send.":
+    "Tres columnas con lista en tarjetas, contenido remoto bloqueado y detección de rastreadores, notificaciones enriquecidas con la foto del remitente y globo, categorías, Recordar (posponer), Seguimiento y deshacer envío de 10 segundos.",
   "HEY style": "Estilo HEY",
   "The Screener decides who reaches you, mail is split into Imbox, The Feed and Paper Trail, spy trackers are blocked and tagged, read receipts are off and there are no new-mail alerts.":
     "El filtro de remitentes decide quién te llega, el correo se divide en Imbox, The Feed y Paper Trail, los rastreadores se bloquean y etiquetan, no se envían acuses de lectura y no hay avisos de correo nuevo.",
   "Spark style": "Estilo Spark",
-  "Smart inbox (people, notifications, newsletters), a gatekeeper for new senders, card list with a reading pane, snooze, send later, follow-up reminders, templates and undo send.":
-    "Bandeja inteligente (personas, notificaciones, boletines), control de remitentes nuevos, lista en tarjetas con panel de lectura, posponer, enviar más tarde, recordatorios de seguimiento, plantillas y deshacer envío.",
+  "Smart inbox (people, notifications, newsletters), smart notifications only for people, a gatekeeper for new senders, card list with a reading pane, snooze, send later, follow-up reminders, templates and undo send.":
+    "Bandeja inteligente (personas, notificaciones, boletines), notificaciones inteligentes solo para personas, control de remitentes nuevos, lista en tarjetas con panel de lectura, posponer, enviar más tarde, recordatorios de seguimiento, plantillas y deshacer envío.",
   "Privacy first": "Privacidad ante todo",
   "Blocks remote content, never sends read receipts or the Thunderbird version, turns on scam warnings and automatic encryption, detects and tags trackers, and keeps the AI assistant off.":
     "Bloquea el contenido remoto, nunca envía acuses de lectura ni la versión de Thunderbird, activa los avisos de fraude y el cifrado automático, detecta y etiqueta rastreadores y mantiene desactivado el asistente de IA.",

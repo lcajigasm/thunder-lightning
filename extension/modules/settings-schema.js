@@ -126,6 +126,31 @@ export const SCHEMA = [
     ]
   },
   {
+    id: "notify",
+    title: "Smart notifications",
+    description: "New-mail alerts with the sender's picture, what kind of email it is and an excerpt or summary of the text.",
+    fields: [
+      { key: "notify.enabled", type: "bool", default: false, label: "Enable smart notifications" },
+      { key: "notify.replaceNative", type: "bool", default: true, label: "Turn off Thunderbird's own new-mail alert while they're on", help: "Avoids two alerts for the same email. Thunderbird's alert comes back when you turn smart notifications off.", enabledBy: "notify.enabled" },
+      { key: "notify.inboxOnly", type: "bool", default: true, label: "Only mail that arrives in the inbox", enabledBy: "notify.enabled" },
+      { key: "notify.showKind", type: "bool", default: true, label: "Show what kind of email it is (needs your attention, personal, newsletter…)", enabledBy: "notify.enabled" },
+      { key: "notify.body", type: "select", default: "excerpt", label: "Notification text", options: [["excerpt", "An excerpt of the email"], ["ai", "An AI summary (falls back to the excerpt)"], ["subject", "Only the subject"]], help: "AI summaries are made for emails from people (needs attention, personal, invitations, new senders) and need the AI assistant turned on.", enabledBy: "notify.enabled" },
+      { key: "notify.aiCloud", type: "bool", default: false, label: "Allow cloud AI providers for notification summaries", help: "Off: only on-device Apple Intelligence or Ollama summarize notifications, because nobody is there to confirm sending the email to the cloud.", enabledBy: "notify.enabled" },
+      { key: "notify.excerptLength", type: "number", default: 160, min: 60, max: 400, label: "Excerpt length (characters)", enabledBy: "notify.enabled" },
+      { key: "notify.avatar", type: "select", default: "contact", label: "Picture", options: [["contact", "Contact photo, or the sender's initials"], ["initials", "The sender's initials"], ["app", "Thunder Lightning icon"]], help: "Contact photos need access to your address books (button above).", enabledBy: "notify.enabled" },
+      { key: "notify.groupAbove", type: "number", default: 3, min: 1, max: 50, label: "Group into one notification when more than N emails arrive at once", enabledBy: "notify.enabled" },
+      { key: "notify.show.attention", type: "bool", default: true, label: "Notify: needs your attention", help: "From a person, to you, and asking a question, asking for something, marked important, a VIP or a reply to your conversation.", enabledBy: "notify.enabled" },
+      { key: "notify.show.personal", type: "bool", default: true, label: "Notify: personal", enabledBy: "notify.enabled" },
+      { key: "notify.show.calendar", type: "bool", default: true, label: "Notify: invitations", enabledBy: "notify.enabled" },
+      { key: "notify.show.screener", type: "bool", default: true, label: "Notify: new senders waiting in the screener", enabledBy: "notify.enabled" },
+      { key: "notify.show.receipt", type: "bool", default: true, label: "Notify: receipts and orders", enabledBy: "notify.enabled" },
+      { key: "notify.show.automated", type: "bool", default: false, label: "Notify: automatic notices", enabledBy: "notify.enabled" },
+      { key: "notify.show.newsletter", type: "bool", default: false, label: "Notify: newsletters and promotions", enabledBy: "notify.enabled" },
+      { key: "notify.show.junk", type: "bool", default: false, label: "Notify: possible junk", enabledBy: "notify.enabled" },
+      { key: "notify.attentionKeywords", type: "list", default: ["can you", "could you", "would you", "please", "let me know", "asap", "urgent", "deadline", "by tomorrow", "today", "¿puedes", "podrías", "por favor", "necesito", "urgente", "plazo", "antes del", "hoy", "cuanto antes", "confírmame", "me confirmas"], label: "Words that mean an email asks you for something", enabledBy: "notify.enabled" }
+    ]
+  },
+  {
     id: "palette",
     title: "Command palette",
     description: "Keyboard access to every action, Cmd+K style.",

@@ -29,6 +29,7 @@ Thunder Lightning brings the features of modern mail clients to Thunderbird:
 - 🚫 One-click unsubscribe (RFC 8058) and a subscriptions dashboard
 - 🕵️ Tracking pixel and tracked-link detection
 - 🧩 Snippets with variables
+- 🔔 Smart notifications: sender photo or initials, the kind of email (needs your attention, personal, newsletter, automatic notice…) and an excerpt or AI summary
 - 🎛️ Packs: make Thunderbird work like Gmail, Outlook, Apple Mail, HEY, Spark or Superhuman in one click, with a preview and undo
 - 🐦 Thunderbird's own layout, reading, composing, alert, privacy, junk and archive settings, gathered in one page
 - ✨ Optional AI assistant (off by default): summarise, reply suggestions, draft, improve, proofread, shorten, change tone, translate, extract tasks. It can use Claude (your own API key), on-device Apple Intelligence or a local Ollama.
@@ -42,6 +43,8 @@ Everything is configurable, down to prompts, presets and keyboard shortcuts. The
 - **Data collection consent:** Thunderbird does not use Firefox's install-time data-collection consent flow, so `data_collection_permissions` is not declared. Consent is obtained inside the add-on: AI is disabled by default, the provider and API key have to be configured by the user, and the per-session confirmation applies. No telemetry.
 - **Experiment API `tlPrefs`** (`extension/experiments/tlPrefs/`): needed because MailExtensions can't change Thunderbird's own preferences. It exposes only `get`, `set` and `reset`, and each of them refuses any preference outside the hard-coded `ALLOWED` list (about 60 mail UI, compose, alert, privacy, junk and archive prefs, each with its type). It validates the type of every value, refuses the whole call before writing if one name isn't allowed, and never changes locked prefs. It is used by *Options › Thunderbird settings* and by the configuration packs, only when the user clicks. The list is the same as `extension/modules/tbprefs-catalog.js` (checked by `tests/unit.test.js`).
 - **nativeMessaging:** used only for the optional Apple Intelligence helper (`native/apple-intelligence`, Swift source included). The helper is installed manually by the user with `install.sh`. Without it, the add-on works normally.
+- **optional_permissions: addressBooksRead:** requested only from the options page (*Smart notifications › Use contact photos*), to show the sender's contact photo in new-mail notifications. Without it, notifications show the sender's initials.
+- **Smart notifications** (off by default) may turn off Thunderbird's own new-mail alert (`mail.biff.show_alert`, through the `tlPrefs` experiment) to avoid duplicate alerts, and put back the previous value when they're turned off. AI summaries in notifications never use a cloud provider unless the user turns on `notify.aiCloud`.
 - **Permissions:**
   - `messagesRead`, `messagesUpdate`, `messagesMove`, `messagesDelete`, `messagesTags`, `messagesTagsList`, `accountsRead`, `accountsFolders`: classification, snooze, screener, unsubscribe follow-up actions, and reply detection for snooze and follow-ups.
   - `compose`, `compose.send`, `compose.save`: send later (saving a draft and sending it at the scheduled time), undo send, snippets and AI writing tools.

@@ -111,7 +111,11 @@ export function createMessenger({ uiLanguage = "en" } = {}) {
       async clear(name) { return alarms.delete(name); },
       async getAll() { return [...alarms.values()]; }
     },
-    notifications: { async create(id, opts) { notifications.push({ id, ...opts }); return id || "n"; } },
+    notifications: {
+      onClicked: ev("notifications.onClicked"),
+      async create(id, opts) { notifications.push({ id, ...opts }); return id || "n"; },
+      async clear(id) { messenger._clearedNotifications.push(id); return true; }
+    },
     menus: {
       onClicked: ev("menus.onClicked"),
       async removeAll() { menus.clear(); },
@@ -213,6 +217,7 @@ export function createMessenger({ uiLanguage = "en" } = {}) {
       onRemoved: ev("windows.onRemoved"),
       async create(opts) { const w = { id: windows.length + 1, ...opts }; windows.push(w); return w; },
       async remove() {},
+      async update(id, props) { return { id, ...props }; },
       async openDefaultBrowser(url) { openedUrls.push(url); }
     },
     mailTabs: {
@@ -222,7 +227,11 @@ export function createMessenger({ uiLanguage = "en" } = {}) {
       async getSelectedMessages() { return asList([...messages.values()].filter((m) => m.header.folderId === inbox.id).slice(0, 1)); },
       async setQuickFilter(tabId, props) { messenger._lastQuickFilter = props; }
     },
-    messageDisplay: { onMessagesDisplayed: ev("messageDisplay.onMessagesDisplayed"), async getDisplayedMessages() { return asList([]); } },
+    messageDisplay: {
+      onMessagesDisplayed: ev("messageDisplay.onMessagesDisplayed"),
+      async getDisplayedMessages() { return asList([]); },
+      async open(props) { messenger._openedMessages.push(props); return { id: 900 }; }
+    },
     messageDisplayAction: {
       _badges: {},
       async setBadgeText({ tabId, text }) { messenger.messageDisplayAction._badges[tabId] = text; },
@@ -245,6 +254,8 @@ export function createMessenger({ uiLanguage = "en" } = {}) {
     }
   };
   messenger._prefs = prefs;
+  messenger._openedMessages = [];
+  messenger._clearedNotifications = [];
   return messenger;
 }
 
