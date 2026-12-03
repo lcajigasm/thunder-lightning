@@ -14,6 +14,8 @@ export function createMessenger({ uiLanguage = "en" } = {}) {
   const fire = async (name, ...args) => Promise.all(listeners[name].map((fn) => fn(...args)));
 
   const store = { local: {}, session: {} };
+  const grantedPermissions = new Set();
+  const contacts = []; // { id, properties: { PrimaryEmail }, photo }
   const storageArea = (area) => ({
     async get(key) {
       if (key == null) return structuredClone(store[area]);
@@ -237,7 +239,20 @@ export function createMessenger({ uiLanguage = "en" } = {}) {
       async setBadgeText({ tabId, text }) { messenger.messageDisplayAction._badges[tabId] = text; },
       async setBadgeBackgroundColor() {}, async setTitle() {}
     },
-    permissions: { async contains() { return true; }, async request() { return true; }, async remove() { return true; } },
+    // Host permissions are always granted; API permissions (addressBooksRead…) start off.
+    permissions: {
+      onAdded: ev("permissions.onAdded"),
+      onRemoved: ev("permissions.onRemoved"),
+      async contains({ permissions = [] } = {}) { return permissions.every((p) => grantedPermissions.has(p)); },
+      async request({ permissions = [] } = {}) { permissions.forEach((p) => grantedPermissions.add(p)); await fire("permissions.onAdded", { permissions }); return true; },
+      async remove({ permissions = [] } = {}) { permissions.forEach((p) => grantedPermissions.delete(p)); await fire("permissions.onRemoved", { permissions }); return true; }
+    },
+    addressBooks: {
+      contacts: {
+        async query({ searchString }) { messenger._contactQueries++; return contacts.filter((c) => c.properties.PrimaryEmail === searchString); },
+        async getPhoto(id) { return contacts.find((c) => c.id === id)?.photo || null; }
+      }
+    },
     // The tlPrefs experiment (extension/experiments/tlPrefs) over an in-memory pref store.
     tlPrefs: {
       async get(names) { return names.map(describePref); },
@@ -254,6 +269,8 @@ export function createMessenger({ uiLanguage = "en" } = {}) {
     }
   };
   messenger._prefs = prefs;
+  messenger._contacts = contacts;
+  messenger._contactQueries = 0;
   messenger._openedMessages = [];
   messenger._clearedNotifications = [];
   return messenger;

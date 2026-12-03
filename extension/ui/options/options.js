@@ -218,10 +218,32 @@ function notifyTools() {
         toast(r.sample ? t("Sample notification shown. Select an email first to try it with a real one.") : t("Notification shown for \"{subject}\".", { subject: r.subject }));
       } catch (e) { toast(e.message || String(e), "error"); }
     } }, t("Try it with the selected email")),
-    h("button", { onclick: async () => {
-      const ok = await messenger.permissions.request({ permissions: ["addressBooksRead"] }).catch(() => false);
-      toast(ok ? t("Permission granted: notifications will show contact photos") : t("Permission denied"), ok ? "ok" : "error");
-    } }, t("Use contact photos")));
+    contactPhotosButton());
+}
+
+/** Grant or withdraw address book access, and switch the notification picture to match. */
+function contactPhotosButton() {
+  const PERM = { permissions: ["addressBooksRead"] };
+  const btn = h("button", {});
+  const setAvatar = (v) => { inputs.get("notify.avatar")?.set(v); queueSave("notify.avatar", v); };
+  const refresh = async () => {
+    const on = await messenger.permissions.contains(PERM).catch(() => false);
+    btn.textContent = on ? t("Stop using contact photos") : t("Use contact photos");
+    btn.onclick = async () => {
+      if (on) {
+        await messenger.permissions.remove(PERM).catch(() => false);
+        if (values["notify.avatar"] === "contact") setAvatar("initials");
+        toast(t("Contact photos turned off: notifications show the sender's initials"));
+      } else {
+        const ok = await messenger.permissions.request(PERM).catch(() => false);
+        if (ok) setAvatar("contact");
+        toast(ok ? t("Permission granted: notifications will show contact photos") : t("Permission denied"), ok ? "ok" : "error");
+      }
+      await refresh();
+    };
+  };
+  refresh();
+  return btn;
 }
 
 const TOOLS = { notify: notifyTools, ai: aiTools, unsubscribe: unsubTools, split: splitTools, screener: screenerTools };

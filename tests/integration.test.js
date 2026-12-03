@@ -370,3 +370,24 @@ test("smart notifications: try it with the selected email, or a sample", async (
   assert.ok(r.subject !== undefined || r.sample);
   assert.ok(String(m._notifications.at(-1).id).startsWith("tlmail:"));
 });
+
+test("smart notifications: contact photos follow the address book permission", async () => {
+  const { contactPhoto } = await import("../extension/modules/smartNotify.js");
+  const photo = { fake: "blob" };
+  m._contacts.push({ id: "c1", properties: { PrimaryEmail: "ana@photo.com" }, photo });
+  assert.equal(await contactPhoto("ana@photo.com"), null, "no permission, no photo");
+  assert.equal(m._contactQueries, 0, "address books not even queried");
+
+  await m.permissions.request({ permissions: ["addressBooksRead"] });
+  assert.equal(await contactPhoto("ana@photo.com"), photo);
+  await contactPhoto("ana@photo.com");
+  assert.equal(m._contactQueries, 1, "cached while granted");
+
+  await m.permissions.remove({ permissions: ["addressBooksRead"] });
+  assert.equal(await contactPhoto("ana@photo.com"), null, "withdrawn: cached photo no longer used");
+
+  await m.permissions.request({ permissions: ["addressBooksRead"] });
+  assert.equal(await contactPhoto("ana@photo.com"), photo);
+  assert.equal(m._contactQueries, 2, "cache cleared when the permission changes");
+  await m.permissions.remove({ permissions: ["addressBooksRead"] });
+});
