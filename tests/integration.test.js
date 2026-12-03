@@ -378,16 +378,16 @@ test("smart notifications: contact photos follow the address book permission", a
   assert.equal(await contactPhoto("ana@photo.com"), null, "no permission, no photo");
   assert.equal(m._contactQueries, 0, "address books not even queried");
 
-  await m.permissions.request({ permissions: ["addressBooksRead"] });
+  await m.permissions.request({ permissions: ["addressBooks"] });
   assert.equal(await contactPhoto("ana@photo.com"), photo);
   await contactPhoto("ana@photo.com");
   assert.equal(m._contactQueries, 1, "cached while granted");
 
-  await m.permissions.remove({ permissions: ["addressBooksRead"] });
+  await m.permissions.remove({ permissions: ["addressBooks"] });
   assert.equal(await contactPhoto("ana@photo.com"), null, "withdrawn: cached photo no longer used");
 
-  await m.permissions.request({ permissions: ["addressBooksRead"] });
+  await m.permissions.request({ permissions: ["addressBooks"] });
   assert.equal(await contactPhoto("ana@photo.com"), photo);
   assert.equal(m._contactQueries, 2, "cache cleared when the permission changes");
-  await m.permissions.remove({ permissions: ["addressBooksRead"] });
+  await m.permissions.remove({ permissions: ["addressBooks"] });
 });

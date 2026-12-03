@@ -28,14 +28,17 @@ if (typeof messenger !== "undefined") {
 
 export async function contactPhoto(email) {
   if (!email) return null;
-  const granted = await messenger.permissions.contains({ permissions: ["addressBooksRead"] }).catch(() => false);
+  let granted = false;
+  try { granted = await messenger.permissions.contains({ permissions: ["addressBooks"] }); } catch { /* older TB */ }
   if (!granted) return null;
+  email = String(email).toLowerCase();
   if (photoCache.has(email)) return photoCache.get(email);
   let photo = null;
   try {
     const api = messenger.addressBooks?.contacts || messenger.contacts;
-    if (api?.query && api.getPhoto) {
-      const nodes = await api.query({ searchString: email, includeRemote: false });
+    const search = api?.query ? (q) => api.query({ searchString: q, includeRemote: false }) : api?.quickSearch ? (q) => api.quickSearch(q) : null;
+    if (search && api.getPhoto) {
+      const nodes = await search(email);
       const hit = (nodes || []).find((n) => String(n.vCard || JSON.stringify(n.properties || {})).toLowerCase().includes(email));
       if (hit) photo = await api.getPhoto(hit.id);
     }
@@ -135,8 +138,9 @@ async function bodyFor(item, s) {
   return excerpt(item.text, s["notify.excerptLength"]);
 }
 
-async function show(item, s) {
-  const { title, message } = notificationText({ ...item, body: await bodyFor(item, s) }, s, t);
+async function show(item, s, body) {
+  body ??= await bodyFor(item, s);
+  const { title, message } = notificationText({ ...item, body }, s, t);
   await messenger.notifications.create(`${PREFIX}${item.id}`, {
     type: "basic", iconUrl: await avatarUrl(item, s), title, message
   });
@@ -169,7 +173,9 @@ export async function onNewMail(folder, messages) {
     await messenger.notifications.create(`${PREFIX}group:${Date.now()}`, { type: "basic", iconUrl: appIcon(), title, message });
     return;
   }
-  for (const item of items) await show(item, s).catch((e) => console.warn("notification failed", e));
+  // AI summaries can take seconds each: work them out together, then show the alerts in order.
+  const bodies = await Promise.all(items.map((item) => bodyFor(item, s).catch(() => excerpt(item.text, s["notify.excerptLength"]))));
+  for (const [i, item] of items.entries()) await show(item, s, bodies[i]).catch((e) => console.warn("notification failed", e));
 }
 
 // ------------------------------------------------------------------ quiet hours

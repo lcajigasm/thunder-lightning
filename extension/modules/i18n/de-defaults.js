@@ -31,4 +31,46 @@ export default {
       "body": "Guten Tag {{to.firstName}},\n\nich möchte noch einmal auf meine vorherige Nachricht zurückkommen. Konnten Sie sie sich ansehen?\n\nFreundliche Grüße\n{{me.firstName}}"
     }
   ],
+  "aiLabels.labels": [
+    {
+      "id": "respond",
+      "name": "Zu beantworten",
+      "color": "#ef4444",
+      "description": "A person is asking the user a direct question or for a reply, a decision or an action.",
+      "markRead": false,
+      "archive": false
+    },
+    {
+      "id": "fyi",
+      "name": "Zur Info",
+      "color": "#3b82f6",
+      "description": "Information from a person or team that the user should know about but does not need to answer.",
+      "markRead": false,
+      "archive": false
+    },
+    {
+      "id": "meeting",
+      "name": "Termin",
+      "color": "#8b5cf6",
+      "description": "Scheduling: meeting invitations, time proposals, reschedules, calendar updates.",
+      "markRead": false,
+      "archive": false
+    },
+    {
+      "id": "marketing",
+      "name": "Werbung",
+      "color": "#f59e0b",
+      "description": "Promotions, sales, newsletters and other bulk marketing.",
+      "markRead": false,
+      "archive": false
+    },
+    {
+      "id": "cold",
+      "name": "Kaltakquise",
+      "color": "#64748b",
+      "description": "Unsolicited sales or recruiting outreach from someone the user does not know.",
+      "markRead": false,
+      "archive": false
+    }
+  ],
 };

@@ -30,4 +30,46 @@ export default {
       "body": "Olá {{to.firstName}},\n\nEstou escrevendo para retomar minha mensagem anterior. Você conseguiu dar uma olhada?\n\nAbraço,\n{{me.firstName}}"
     }
   ],
+  "aiLabels.labels": [
+    {
+      "id": "respond",
+      "name": "Para responder",
+      "color": "#ef4444",
+      "description": "A person is asking the user a direct question or for a reply, a decision or an action.",
+      "markRead": false,
+      "archive": false
+    },
+    {
+      "id": "fyi",
+      "name": "Informativo",
+      "color": "#3b82f6",
+      "description": "Information from a person or team that the user should know about but does not need to answer.",
+      "markRead": false,
+      "archive": false
+    },
+    {
+      "id": "meeting",
+      "name": "Reunião",
+      "color": "#8b5cf6",
+      "description": "Scheduling: meeting invitations, time proposals, reschedules, calendar updates.",
+      "markRead": false,
+      "archive": false
+    },
+    {
+      "id": "marketing",
+      "name": "Marketing",
+      "color": "#f59e0b",
+      "description": "Promotions, sales, newsletters and other bulk marketing.",
+      "markRead": false,
+      "archive": false
+    },
+    {
+      "id": "cold",
+      "name": "Prospecção fria",
+      "color": "#64748b",
+      "description": "Unsolicited sales or recruiting outreach from someone the user does not know.",
+      "markRead": false,
+      "archive": false
+    }
+  ],
 };

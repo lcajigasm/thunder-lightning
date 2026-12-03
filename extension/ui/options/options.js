@@ -223,27 +223,33 @@ function notifyTools() {
 
 /** Grant or withdraw address book access, and switch the notification picture to match. */
 function contactPhotosButton() {
-  const PERM = { permissions: ["addressBooksRead"] };
-  const btn = h("button", {});
+  const PERM = { permissions: ["addressBooks"] };
+  const btn = h("button", {}, t("Use contact photos"));
+  const status = h("span", { class: "muted" });
+  const has = async () => { try { return await messenger.permissions.contains(PERM); } catch (e) { console.warn("permissions.contains", e); return false; } };
   const setAvatar = (v) => { inputs.get("notify.avatar")?.set(v); queueSave("notify.avatar", v); };
+  let on = false;
   const refresh = async () => {
-    const on = await messenger.permissions.contains(PERM).catch(() => false);
+    on = await has();
     btn.textContent = on ? t("Stop using contact photos") : t("Use contact photos");
-    btn.onclick = async () => {
+    status.textContent = on ? t("Contact photos: on") : t("Contact photos: off");
+  };
+  btn.onclick = async () => {
+    try {
       if (on) {
-        await messenger.permissions.remove(PERM).catch(() => false);
+        await messenger.permissions.remove(PERM);
         if (values["notify.avatar"] === "contact") setAvatar("initials");
         toast(t("Contact photos turned off: notifications show the sender's initials"));
       } else {
-        const ok = await messenger.permissions.request(PERM).catch(() => false);
+        const ok = await messenger.permissions.request(PERM);
         if (ok) setAvatar("contact");
         toast(ok ? t("Permission granted: notifications will show contact photos") : t("Permission denied"), ok ? "ok" : "error");
       }
-      await refresh();
-    };
+    } catch (e) { toast(e.message || String(e), "error"); }
+    await refresh();
   };
   refresh();
-  return btn;
+  return h("span", { class: "row", style: { alignItems: "center", gap: "8px" } }, btn, status);
 }
 
 const TOOLS = { notify: notifyTools, ai: aiTools, unsubscribe: unsubTools, split: splitTools, screener: screenerTools };

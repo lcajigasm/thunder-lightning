@@ -166,7 +166,6 @@ export default {
   "Connection OK. Response: {response}": "Verbinding OK. Antwoord: {response}",
   "Consider putting them in Bcc so they don't see each other's addresses.": "Overweeg ze in Bcc te zetten, zodat ze elkaars adressen niet zien.",
   "Contact photo, or the sender's initials": "Contactfoto, of de initialen van de afzender",
-  "Contact photos need access to your address books (button above).": "Voor contactfoto's is toegang tot je adresboeken nodig (knop hierboven).",
   "Contact photos turned off: notifications show the sender's initials": "Contactfoto's uitgeschakeld: meldingen tonen de initialen van de afzender",
   "Conversations, a one-line list with no reading pane, replies above the quote, a single archive folder, inbox tabs, 5-second undo send, snooze and nudges.": "Gesprekken, een lijst van één regel zonder leesvenster, antwoorden boven het citaat, één archiefmap, tabbladen in de inbox, 5 seconden verzenden ongedaan maken, uitstellen en herinneringen.",
   "Copied": "Gekopieerd",

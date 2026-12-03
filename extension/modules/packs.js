@@ -29,6 +29,7 @@ export const PACKS = [
     },
     addon: {
       "sendArchive.enabled": true, "sendChecks.enabled": true, "quickSteps.enabled": true, "mute.enabled": true, "insights.enabled": true,
+      "aiLabels.enabled": true,
       "palette.enabled": true, "palette.fuzzy": true, "palette.closeAfterAction": true,
       "snooze.enabled": true, "sendLater.enabled": true, "undoSend.enabled": true, "undoSend.seconds": 10,
       "followUp.enabled": true, "snippets.enabled": true,

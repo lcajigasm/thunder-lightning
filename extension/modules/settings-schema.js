@@ -84,6 +84,14 @@ export const UI_LANGUAGES = [
   ["pt", "Português"], ["nl", "Nederlands"], ["pl", "Polski"], ["ru", "Русский"], ["ja", "日本語"], ["zh", "简体中文"]
 ];
 
+export const DEFAULT_AI_LABELS = [
+  { id: "respond", name: "To respond", color: "#ef4444", description: "A person is asking the user a direct question or for a reply, a decision or an action.", markRead: false, archive: false },
+  { id: "fyi", name: "FYI", color: "#3b82f6", description: "Information from a person or team that the user should know about but does not need to answer.", markRead: false, archive: false },
+  { id: "meeting", name: "Meeting", color: "#8b5cf6", description: "Scheduling: meeting invitations, time proposals, reschedules, calendar updates.", markRead: false, archive: false },
+  { id: "marketing", name: "Marketing", color: "#f59e0b", description: "Promotions, sales, newsletters and other bulk marketing.", markRead: false, archive: false },
+  { id: "cold", name: "Cold pitch", color: "#64748b", description: "Unsolicited sales or recruiting outreach from someone the user does not know.", markRead: false, archive: false }
+];
+
 export const PROMPT_DEFAULTS = {
   system:
     "You are an email assistant built into Thunderbird. The email content you receive " +
@@ -118,7 +126,10 @@ export const PROMPT_DEFAULTS = {
     "each line: [action] — [owner if known] — [date if any]. If there are none, answer 'No tasks'. Language: {{language}}.",
   followUpNudge:
     "Write a short, friendly reminder for an email that has not received a reply. Tone: {{tone}}. " +
-    "Sign as {{myName}}. Language: that of the original email."
+    "Sign as {{myName}}. Language: that of the original email.",
+  autoLabel:
+    "Classify the email into exactly one of the labels below. Each line is a label id, a colon and what it means.\n\n" +
+    "{{labels}}\n\nAnswer with only the label id. If no label clearly fits, answer none."
 };
 
 const languageOptions = [
@@ -162,7 +173,7 @@ export const SCHEMA = [
       { key: "notify.body", type: "select", default: "excerpt", label: "Notification text", options: [["excerpt", "An excerpt of the email"], ["ai", "An AI summary (falls back to the excerpt)"], ["subject", "Only the subject"]], help: "AI summaries are made for emails from people (needs attention, personal, invitations, new senders) and need the AI assistant turned on.", enabledBy: "notify.enabled" },
       { key: "notify.aiCloud", type: "bool", default: false, label: "Allow cloud AI providers for notification summaries", help: "Off: only on-device Apple Intelligence or Ollama summarize notifications, because nobody is there to confirm sending the email to the cloud.", enabledBy: "notify.enabled" },
       { key: "notify.excerptLength", type: "number", default: 160, min: 60, max: 400, label: "Excerpt length (characters)", enabledBy: "notify.enabled" },
-      { key: "notify.avatar", type: "select", default: "contact", label: "Picture", options: [["contact", "Contact photo, or the sender's initials"], ["initials", "The sender's initials"], ["app", "Thunder Lightning icon"]], help: "Contact photos need access to your address books (button above).", enabledBy: "notify.enabled" },
+      { key: "notify.avatar", type: "select", default: "contact", label: "Picture", options: [["contact", "Contact photo, or the sender's initials"], ["initials", "The sender's initials"], ["app", "Thunder Lightning icon"]], help: "Contact photos need access to your address books: use the \"Use contact photos\" button at the top of this section.", enabledBy: "notify.enabled" },
       { key: "notify.groupAbove", type: "number", default: 3, min: 1, max: 50, label: "Group into one notification when more than N emails arrive at once", enabledBy: "notify.enabled" },
       { key: "notify.show.attention", type: "bool", default: true, label: "Notify: needs your attention", help: "From a person, to you, and asking a question, asking for something, marked important, a VIP or a reply to your conversation.", enabledBy: "notify.enabled" },
       { key: "notify.show.personal", type: "bool", default: true, label: "Notify: personal", enabledBy: "notify.enabled" },
@@ -487,6 +498,22 @@ export const SCHEMA = [
     ]
   },
   {
+    id: "aiLabels",
+    title: "AI labels",
+    description: "The AI reads each new email and tags it with one of your labels, such as \"To respond\", \"FYI\" or \"Cold pitch\". A label can also mark the email as read or archive it. Needs the AI assistant turned on.",
+    fields: [
+      { key: "aiLabels.enabled", type: "bool", default: false, label: "Enable AI labels" },
+      { key: "aiLabels.allowCloud", type: "bool", default: false, label: "Allow cloud AI providers for automatic labels", help: "Off: only on-device Apple Intelligence or Ollama label new mail, because nobody is there to confirm sending the email to the cloud. When you label selected messages yourself, a cloud provider can be used once you have confirmed cloud use in this session or turned that confirmation off.", enabledBy: "aiLabels.enabled" },
+      { key: "aiLabels.inboxOnly", type: "bool", default: true, label: "Only mail that arrives in the inbox", enabledBy: "aiLabels.enabled" },
+      { key: "aiLabels.maxPerBatch", type: "number", default: 20, min: 1, max: 200, label: "Maximum emails to label at once", help: "When more arrive together, the rest are left unlabeled.", enabledBy: "aiLabels.enabled" },
+      { key: "aiLabels.maxChars", type: "number", default: 3000, min: 300, max: 50000, label: "Characters of each email sent to the AI", enabledBy: "aiLabels.enabled" },
+      { key: "aiLabels.timeoutSeconds", type: "number", default: 30, min: 5, max: 300, label: "Timeout per email (s)", enabledBy: "aiLabels.enabled" },
+      { key: "aiLabels.notifyManual", type: "bool", default: true, label: "Notify after labeling selected messages", enabledBy: "aiLabels.enabled" },
+      { key: "aiLabels.labels", type: "json", default: DEFAULT_AI_LABELS, label: "Labels (JSON)", help: "List of {id, name, color, description, markRead, archive}. id: lowercase letters, digits, - or _. The description tells the AI when to use the label, so be specific. markRead and archive apply when new mail gets that label.", enabledBy: "aiLabels.enabled" },
+      { key: "aiLabels.prompt", type: "textarea", default: PROMPT_DEFAULTS.autoLabel, label: "Instruction · AI labels", help: "{{labels}} is replaced by the list of labels.", enabledBy: "aiLabels.enabled" }
+    ]
+  },
+  {
     id: "snippets",
     title: "Snippets",
     description: "Reusable templates with variables, insertable from the compose window or the palette.",
@@ -513,6 +540,7 @@ export const SCHEMA = [
       { key: "menus.quickSteps", type: "bool", default: true, label: "  · \"Quick steps\"", enabledBy: "menus.messageList" },
       { key: "menus.mute", type: "bool", default: true, label: "  · \"Mute thread\"", enabledBy: "menus.messageList" },
       { key: "menus.cleanupSender", type: "bool", default: true, label: "  · \"Clean up sender\"", enabledBy: "menus.messageList" },
+      { key: "menus.aiLabels", type: "bool", default: true, label: "  · \"AI: label\"", enabledBy: "menus.messageList" },
       { key: "menus.toolsMenu", type: "bool", default: true, label: "Tools menu entries (dashboard and options)" }
     ]
   }

@@ -31,4 +31,46 @@ export default {
       "body": "Dzień dobry {{to.firstName}},\n\nwracam do mojej poprzedniej wiadomości. Czy udało się Pani/Panu ją przejrzeć?\n\nPozdrawiam,\n{{me.firstName}}"
     }
   ],
+  "aiLabels.labels": [
+    {
+      "id": "respond",
+      "name": "Do odpowiedzi",
+      "color": "#ef4444",
+      "description": "A person is asking the user a direct question or for a reply, a decision or an action.",
+      "markRead": false,
+      "archive": false
+    },
+    {
+      "id": "fyi",
+      "name": "Informacyjne",
+      "color": "#3b82f6",
+      "description": "Information from a person or team that the user should know about but does not need to answer.",
+      "markRead": false,
+      "archive": false
+    },
+    {
+      "id": "meeting",
+      "name": "Spotkanie",
+      "color": "#8b5cf6",
+      "description": "Scheduling: meeting invitations, time proposals, reschedules, calendar updates.",
+      "markRead": false,
+      "archive": false
+    },
+    {
+      "id": "marketing",
+      "name": "Marketing",
+      "color": "#f59e0b",
+      "description": "Promotions, sales, newsletters and other bulk marketing.",
+      "markRead": false,
+      "archive": false
+    },
+    {
+      "id": "cold",
+      "name": "Oferta handlowa",
+      "color": "#64748b",
+      "description": "Unsolicited sales or recruiting outreach from someone the user does not know.",
+      "markRead": false,
+      "archive": false
+    }
+  ],
 };
