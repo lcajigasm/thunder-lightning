@@ -1,0 +1,47 @@
+# Runs the lint and the tests on every pull request and every push to main, and checks that the
+# add-on still packages. Node 24 is the version the Release workflow uses; Node 26 is the current one.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Tests (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [24, 26]
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Tests
+        run: npm test
+
+      - name: Check the bundled SDK is reproducible
+        run: |
+          npm run build:vendor
+          git diff --exit-code -- extension/vendor/
+
+      - name: Package the .xpi
+        run: sh scripts/package.sh
