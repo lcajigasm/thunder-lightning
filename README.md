@@ -73,6 +73,7 @@ npm run lint         # web-ext lint (on a copy without experiment_apis) + experi
 npm run build        # rebuilds vendor/anthropic.mjs, runs the tests and creates dist/*.xpi
 ```
 
+- CI: [.github/workflows/ci.yml](.github/workflows/ci.yml) runs the lint, the tests (Node 24 and 26), the vendored SDK reproducibility check and packaging on every pull request and every push to `main`.
 - `extension/`: the add-on (MV3). All settings and the options page are generated from one schema, `extension/modules/settings-schema.js`.
 - `extension/modules/packs.js`: the packs. `extension/modules/tbprefs-catalog.js`: the Thunderbird preferences shown in the options, which must match the `ALLOWED` list in `extension/experiments/tlPrefs/implementation.js`.
 - `extension/vendor/anthropic.mjs`: the official `@anthropic-ai/sdk`, bundled with esbuild and not minified (see [docs/ATN.md](docs/ATN.md)).
