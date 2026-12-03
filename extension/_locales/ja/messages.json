@@ -1,0 +1,32 @@
+{
+  "extName": {
+    "message": "Thunder Lightning"
+  },
+  "extDescription": {
+    "message": "スヌーズ、あとで送信、送信の取り消し、送信チェック、クイックステップ、スレッドのミュート、自動クリーンアップ、フォローアップのリマインダー、分割受信トレイ、送信者スクリーナー、ワンクリック購読解除、トラッカー検出、定型文、インサイト、コマンドパレット、AI アシスタント (Claude、Apple Intelligence、Ollama)。すべて細かく設定できます。"
+  },
+  "actionTitle": {
+    "message": "Thunder Lightning (コマンドパレット)"
+  },
+  "composeActionTitle": {
+    "message": "Thunder Lightning: あとで送信、フォローアップ、定型文、AI"
+  },
+  "cmdPalette": {
+    "message": "コマンドパレットを開く"
+  },
+  "cmdCompose": {
+    "message": "作成パネルを開く (あとで送信、定型文、AI)"
+  },
+  "cmdMessage": {
+    "message": "メッセージパネルを開く (要約、トラッカー、購読解除)"
+  },
+  "cmdSnooze": {
+    "message": "選択したメッセージをスヌーズ…"
+  },
+  "cmdSummarize": {
+    "message": "選択したメッセージを AI で要約"
+  },
+  "cmdDashboard": {
+    "message": "ダッシュボードを開く"
+  }
+}

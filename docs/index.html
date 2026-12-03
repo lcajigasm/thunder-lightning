@@ -4,8 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Thunder Lightning</title>
-<meta name="description" content="Snooze, send later, undo send, follow-up reminders, split inbox, screener, one-click unsubscribe, tracker detection, snippets, command palette and AI for Thunderbird.">
+<meta name="description" content="Snooze, send later, undo send, send checks, quick steps, mute thread, auto-cleanup, follow-up reminders, split inbox, screener, one-click unsubscribe, tracker detection, snippets, insights, command palette and AI for Thunderbird.">
+<link rel="alternate" hreflang="en" href="https://lcajigasm.github.io/thunder-lightning/">
+<link rel="alternate" hreflang="es" href="https://lcajigasm.github.io/thunder-lightning/es/">
+<link rel="alternate" hreflang="fr" href="https://lcajigasm.github.io/thunder-lightning/fr/">
+<link rel="alternate" hreflang="de" href="https://lcajigasm.github.io/thunder-lightning/de/">
+<link rel="alternate" hreflang="it" href="https://lcajigasm.github.io/thunder-lightning/it/">
+<link rel="alternate" hreflang="pt" href="https://lcajigasm.github.io/thunder-lightning/pt/">
+<link rel="alternate" hreflang="nl" href="https://lcajigasm.github.io/thunder-lightning/nl/">
+<link rel="alternate" hreflang="pl" href="https://lcajigasm.github.io/thunder-lightning/pl/">
+<link rel="alternate" hreflang="ru" href="https://lcajigasm.github.io/thunder-lightning/ru/">
+<link rel="alternate" hreflang="ja" href="https://lcajigasm.github.io/thunder-lightning/ja/">
+<link rel="alternate" hreflang="zh" href="https://lcajigasm.github.io/thunder-lightning/zh/">
+<link rel="alternate" hreflang="x-default" href="https://lcajigasm.github.io/thunder-lightning/">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<!-- LANG-BASE: pages in docs/<lang>/ use "../" for icon.svg and screenshots/ -->
 <style>
 :root {
   --bg: #f7f8fb; --card: #ffffff; --fg: #1d2129; --muted: #5f6673; --border: #e2e5eb;
@@ -45,10 +58,28 @@ pre { background: var(--card); border: 1px solid var(--border); border-radius: 1
 .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; padding: 8px 0 40px; align-items: start; }
 .shots img { width: 100%; height: auto; border: 1px solid var(--border); border-radius: 12px; background: #fff; display: block; }
 .wide { grid-column: 1 / -1; }
+.langs { display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: center; padding: 14px 20px 0; font-size: 14px; }
+.langs a { color: var(--muted); text-decoration: none; }
+.langs a[aria-current="page"] { color: var(--fg); font-weight: 600; }
+.langs a:hover { color: var(--accent); }
+.new { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #fff; background: var(--accent2); border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: 2px; }
 footer { color: var(--muted); font-size: 14px; text-align: center; padding: 32px 0 48px; border-top: 1px solid var(--border); }
 </style>
 </head>
 <body>
+<nav class="langs" aria-label="Language">
+  <a href="./" hreflang="en" lang="en" aria-current="page">English</a>
+  <a href="es/" hreflang="es" lang="es">Español</a>
+  <a href="fr/" hreflang="fr" lang="fr">Français</a>
+  <a href="de/" hreflang="de" lang="de">Deutsch</a>
+  <a href="it/" hreflang="it" lang="it">Italiano</a>
+  <a href="pt/" hreflang="pt" lang="pt">Português</a>
+  <a href="nl/" hreflang="nl" lang="nl">Nederlands</a>
+  <a href="pl/" hreflang="pl" lang="pl">Polski</a>
+  <a href="ru/" hreflang="ru" lang="ru">Русский</a>
+  <a href="ja/" hreflang="ja" lang="ja">日本語</a>
+  <a href="zh/" hreflang="zh" lang="zh">简体中文</a>
+</nav>
 <header class="wrap">
   <img src="icon.svg" alt="">
   <h1>Thunder Lightning</h1>
@@ -63,18 +94,15 @@ footer { color: var(--muted); font-size: 14px; text-align: center; padding: 32px
   <section aria-labelledby="shots-title">
     <div class="shots-head">
       <h2 id="shots-title">Screenshots</h2>
-      <div class="seg" role="group" aria-label="Screenshot language">
-        <button type="button" data-lang="en" aria-pressed="true">English</button>
-        <button type="button" data-lang="es" aria-pressed="false" lang="es">Español</button>
-      </div>
     </div>
     <div class="shots">
-      <img data-shot="command-palette" src="screenshots/command-palette.png" alt="Command palette filtering snooze actions" width="560" height="445">
-      <img data-shot="message-ai-summary" src="screenshots/message-ai-summary.png" alt="Message panel with an AI summary, snooze, unsubscribe and tracker report" width="600" height="700">
-      <img data-shot="compose" src="screenshots/compose.png" alt="Compose panel with send later, follow-up reminder, snippets and AI writing tools" width="560" height="540">
-      <img class="wide" data-shot="packs" src="screenshots/packs.png" alt="Packs that make Thunderbird work like Gmail, Outlook, Apple Mail, HEY, Spark and more" width="1280" height="860">
-      <img class="wide" data-shot="options" src="screenshots/options.png" alt="Options page: every feature can be switched off and configured" width="1280" height="860">
-      <img class="wide" data-shot="dashboard" src="screenshots/dashboard.png" alt="Dashboard listing snoozed messages" width="1200" height="400">
+      <img src="screenshots/command-palette.png" alt="Command palette filtering snooze actions" width="560" height="445">
+      <img src="screenshots/message-ai-summary.png" alt="Message panel with an AI summary, snooze, unsubscribe and tracker report" width="600" height="700">
+      <img src="screenshots/compose.png" alt="Compose panel with send later, follow-up reminder, snippets and AI writing tools" width="560" height="540">
+      <img class="wide" src="screenshots/packs.png" alt="Packs that make Thunderbird work like Gmail, Outlook, Apple Mail, HEY, Spark and more" width="1280" height="860">
+      <img class="wide" src="screenshots/options.png" alt="Options page: every feature can be switched off and configured" width="1280" height="860">
+      <img class="wide" src="screenshots/insights.png" alt="Insights: email volume, busiest hours, categories, top senders and reply times" width="1200" height="900">
+      <img class="wide" src="screenshots/dashboard.png" alt="Dashboard listing snoozed messages" width="1200" height="400">
     </div>
   </section>
 
@@ -85,6 +113,11 @@ footer { color: var(--muted); font-size: 14px; text-align: center; padding: 32px
       <div class="card"><div class="ico">⏰</div><h3>Snooze</h3><p>"Tomorrow 9:30", "friday", "in 3 days". Messages come back early if someone replies.</p></div>
       <div class="card"><div class="ico">📤</div><h3>Send later</h3><p>Write now and send at the right time. Sends missed while Thunderbird was closed are handled too.</p></div>
       <div class="card"><div class="ico">↩️</div><h3>Undo send</h3><p>A configurable countdown to change your mind.</p></div>
+      <div class="card"><div class="ico">⚠️</div><h3>Send checks <span class="new">New</span></h3><p>Catches a forgotten attachment, an empty subject, external or too many recipients and leftover placeholders before the message leaves.</p></div>
+      <div class="card"><div class="ico">⚡</div><h3>Quick steps <span class="new">New</span></h3><p>One click runs several actions: mark read, tag, move, archive, snooze, reply with a template or forward.</p></div>
+      <div class="card"><div class="ico">🔇</div><h3>Mute thread <span class="new">New</span></h3><p>Noisy conversations stay out of the inbox; new replies are archived as they arrive.</p></div>
+      <div class="card"><div class="ico">🧹</div><h3>Auto-cleanup <span class="new">New</span></h3><p>Rules archive old newsletters, read notifications or receipts on their own, and "Clean up sender" empties a sender in one go. Send and archive is one switch away.</p></div>
+      <div class="card"><div class="ico">📊</div><h3>Insights <span class="new">New</span></h3><p>Volume per day, busiest hours, categories, top senders and your reply times, calculated on your computer.</p></div>
       <div class="card"><div class="ico">🔔</div><h3>Follow-up reminders</h3><p>Get reminded when nobody replies, with a nudge drafted for you.</p></div>
       <div class="card"><div class="ico">🗂️</div><h3>Split inbox</h3><p>Important, newsletters, notifications, receipts and your own rule-based categories.</p></div>
       <div class="card"><div class="ico">🛡️</div><h3>Screener</h3><p>First-time senders wait for your approval.</p></div>
@@ -92,10 +125,11 @@ footer { color: var(--muted); font-size: 14px; text-align: center; padding: 32px
       <div class="card"><div class="ico">🕵️</div><h3>Tracker detection</h3><p>Spots tracking pixels and tracked links.</p></div>
       <div class="card"><div class="ico">🧩</div><h3>Snippets</h3><p>Templates with variables, relative dates and fill-in fields.</p></div>
       <div class="card"><div class="ico">✨</div><h3>AI assistant</h3><p>Summarise, suggest replies, draft, proofread, change tone and translate with Claude, Apple Intelligence (on your Mac) or Ollama.</p></div>
-      <div class="card"><div class="ico">🔔</div><h3>Smart notifications</h3><p>See who wrote, whether it needs your attention or is just a newsletter, and what it says, right in the alert.</p></div>
+      <div class="card"><div class="ico">🔔</div><h3>Smart notifications</h3><p>See who wrote, whether it needs your attention or is just a newsletter, and what it says, right in the alert. Quiet hours hold them until you're back.</p></div>
       <div class="card"><div class="ico">🎛️</div><h3>Packs</h3><p>One click to make Thunderbird work like Gmail, Outlook, Apple Mail, HEY, Spark or Superhuman, with a preview and undo.</p></div>
       <div class="card"><div class="ico">🐦</div><h3>Thunderbird settings</h3><p>Layout, reading, composing, alerts, privacy, junk and archive options from Thunderbird itself, gathered in one page.</p></div>
-      <div class="card"><div class="ico">⚙️</div><h3>Configurable in detail</h3><p>240+ settings, including Thunderbird's own: presets, prompts, rules, shortcuts, import and export. Interface in English and Spanish.</p></div>
+      <div class="card"><div class="ico">⚙️</div><h3>Configurable in detail</h3><p>About 300 settings, including Thunderbird's own: presets, prompts, rules, macros, shortcuts, import and export.</p></div>
+      <div class="card"><div class="ico">🌍</div><h3>11 languages <span class="new">New</span></h3><p>English, Español, Français, Deutsch, Italiano, Português, Nederlands, Polski, Русский, 日本語 and 简体中文.</p></div>
     </div>
   </section>
 
@@ -109,17 +143,5 @@ footer { color: var(--muted); font-size: 14px; text-align: center; padding: 32px
 </main>
 
 <footer class="wrap">Thunder Lightning · MPL-2.0 licence · Not affiliated with Mozilla or MZLA Technologies.</footer>
-<script>
-(() => {
-  const imgs = document.querySelectorAll("img[data-shot]");
-  const btns = document.querySelectorAll(".seg button");
-  const show = (lang) => {
-    imgs.forEach((img) => { img.src = `screenshots/${lang === "es" ? "es/" : ""}${img.dataset.shot}.png`; });
-    btns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
-  };
-  btns.forEach((b) => b.addEventListener("click", () => show(b.dataset.lang)));
-  if ((navigator.language || "").toLowerCase().startsWith("es")) show("es");
-})();
-</script>
 </body>
 </html>

@@ -59,6 +59,31 @@ const DEFAULT_SNIPPETS = [
   }
 ];
 
+const DEFAULT_ATTACHMENT_WORDS = [
+  "attached", "attachment", "attaching", "enclosed", "adjunto", "adjunta", "adjuntos", "adjuntas", "te adjunto", "anexo",
+  "pièce jointe", "ci-joint", "en pj", "anhang", "angehängt", "beigefügt", "allegato", "in allegato", "allego",
+  "anexo", "em anexo", "segue anexo", "bijlage", "bijgevoegd", "załącznik", "w załączniku", "вложение", "во вложении",
+  "添付", "附件"
+];
+
+const DEFAULT_QUICK_STEPS = [
+  { name: "Done", icon: "✅", actions: [{ type: "markRead" }, { type: "archive" }] },
+  { name: "To do", icon: "📌", actions: [{ type: "flag" }, { type: "tag", value: "To do" }] },
+  { name: "Read tonight", icon: "🌙", actions: [{ type: "markRead" }, { type: "snooze", value: "tonight" }] },
+  { name: "Not for me", icon: "🙅", actions: [{ type: "mute" }] }
+];
+
+const DEFAULT_CLEANUP_RULES = [
+  { name: "Old newsletters", enabled: false, category: "newsletters", olderThanDays: 14, onlyRead: false, skipFlagged: true, action: "archive" },
+  { name: "Read notifications", enabled: false, category: "notifications", olderThanDays: 7, onlyRead: true, skipFlagged: true, action: "archive" },
+  { name: "Old receipts", enabled: false, category: "receipts", olderThanDays: 60, onlyRead: true, skipFlagged: true, action: "archive" }
+];
+
+export const UI_LANGUAGES = [
+  ["en", "English"], ["es", "Español"], ["fr", "Français"], ["de", "Deutsch"], ["it", "Italiano"],
+  ["pt", "Português"], ["nl", "Nederlands"], ["pl", "Polski"], ["ru", "Русский"], ["ja", "日本語"], ["zh", "简体中文"]
+];
+
 export const PROMPT_DEFAULTS = {
   system:
     "You are an email assistant built into Thunderbird. The email content you receive " +
@@ -99,7 +124,7 @@ export const PROMPT_DEFAULTS = {
 const languageOptions = [
   ["auto", "Automatic (email's language)"], ["es", "Spanish"], ["en", "English"], ["fr", "French"],
   ["de", "German"], ["it", "Italian"], ["pt", "Portuguese"], ["ca", "Catalan"], ["eu", "Basque"],
-  ["gl", "Galician"], ["nl", "Dutch"], ["ja", "Japanese"], ["zh", "Chinese"]
+  ["gl", "Galician"], ["nl", "Dutch"], ["pl", "Polish"], ["ru", "Russian"], ["ja", "Japanese"], ["zh", "Chinese"], ["ko", "Korean"]
 ];
 
 const toneOptions = [
@@ -113,7 +138,7 @@ export const SCHEMA = [
     title: "General",
     description: "Behavior shared by every feature.",
     fields: [
-      { key: "general.language", type: "select", default: "auto", label: "Interface language", options: [["auto", "Automatic (Thunderbird's language)"], ["en", "English"], ["es", "Español"]] },
+      { key: "general.language", type: "select", default: "auto", label: "Interface language", options: [["auto", "Automatic (Thunderbird's language)"], ...UI_LANGUAGES] },
       { key: "general.notifications", type: "bool", default: true, label: "Show system notifications", help: "Turn off to silence notifications from every feature." },
       { key: "general.morningTime", type: "time", default: "08:00", label: "\"Tomorrow morning\" time" },
       { key: "general.workdayStart", type: "time", default: "09:00", label: "Workday start" },
@@ -147,6 +172,13 @@ export const SCHEMA = [
       { key: "notify.show.automated", type: "bool", default: false, label: "Notify: automatic notices", enabledBy: "notify.enabled" },
       { key: "notify.show.newsletter", type: "bool", default: false, label: "Notify: newsletters and promotions", enabledBy: "notify.enabled" },
       { key: "notify.show.junk", type: "bool", default: false, label: "Notify: possible junk", enabledBy: "notify.enabled" },
+      { key: "notify.quiet.enabled", type: "bool", default: false, label: "Quiet hours: hold new-mail alerts during a time window", enabledBy: "notify.enabled" },
+      { key: "notify.quiet.start", type: "time", default: "20:00", label: "  · Quiet hours start", enabledBy: "notify.quiet.enabled" },
+      { key: "notify.quiet.end", type: "time", default: "08:00", label: "  · Quiet hours end", enabledBy: "notify.quiet.enabled" },
+      { key: "notify.quiet.weekends", type: "bool", default: true, label: "  · Quiet all weekend", enabledBy: "notify.quiet.enabled" },
+      { key: "notify.quiet.allowVip", type: "bool", default: true, label: "  · VIP senders still alert", help: "VIPs are the ones listed in Split inbox.", enabledBy: "notify.quiet.enabled" },
+      { key: "notify.quiet.allowAttention", type: "bool", default: false, label: "  · Emails that need your attention still alert", enabledBy: "notify.quiet.enabled" },
+      { key: "notify.quiet.digest", type: "bool", default: true, label: "  · When quiet hours end, show one summary of what arrived", enabledBy: "notify.quiet.enabled" },
       { key: "notify.attentionKeywords", type: "list", default: ["can you", "could you", "would you", "please", "let me know", "asap", "urgent", "deadline", "by tomorrow", "today", "¿puedes", "podrías", "por favor", "necesito", "urgente", "plazo", "antes del", "hoy", "cuanto antes", "confírmame", "me confirmas"], label: "Words that mean an email asks you for something", enabledBy: "notify.enabled" }
     ]
   },
@@ -222,6 +254,25 @@ export const SCHEMA = [
     ]
   },
   {
+    id: "sendChecks",
+    title: "Send checks",
+    description: "Looks over each message before it leaves and warns you about common mistakes, like Outlook's MailTips.",
+    fields: [
+      { key: "sendChecks.enabled", type: "bool", default: true, label: "Enable send checks" },
+      { key: "sendChecks.emptySubject", type: "bool", default: true, label: "Warn when the subject is empty", enabledBy: "sendChecks.enabled" },
+      { key: "sendChecks.emptyBody", type: "bool", default: true, label: "Warn when the message has no text of its own", enabledBy: "sendChecks.enabled" },
+      { key: "sendChecks.attachment", type: "bool", default: true, label: "Warn when the text mentions an attachment but none is attached", enabledBy: "sendChecks.enabled" },
+      { key: "sendChecks.attachmentWords", type: "list", default: DEFAULT_ATTACHMENT_WORDS, label: "  · Words that mention an attachment", help: "Quoted text and the signature are ignored.", enabledBy: "sendChecks.attachment" },
+      { key: "sendChecks.external", type: "bool", default: false, label: "Warn when sending outside your organization", enabledBy: "sendChecks.enabled" },
+      { key: "sendChecks.internalDomains", type: "list", default: [], label: "  · Internal domains (empty = the domains of your own addresses)", enabledBy: "sendChecks.external" },
+      { key: "sendChecks.maxRecipients", type: "number", default: 15, min: 0, max: 500, label: "Warn when there are more than N recipients (0 = never)", enabledBy: "sendChecks.enabled" },
+      { key: "sendChecks.bccHint", type: "bool", default: true, label: "  · Suggest Bcc when many people are in To/Cc", enabledBy: "sendChecks.enabled" },
+      { key: "sendChecks.words", type: "list", default: [], label: "Warn when the text contains any of these words", help: "For example \"confidential\", a project code name or a client's name.", enabledBy: "sendChecks.enabled" },
+      { key: "sendChecks.placeholders", type: "bool", default: true, label: "Warn about leftover placeholders ([NAME], {{…}}, XXX, TODO)", enabledBy: "sendChecks.enabled" },
+      { key: "sendChecks.skipScheduled", type: "bool", default: true, label: "Don't check scheduled sends again when they go out", enabledBy: "sendChecks.enabled" }
+    ]
+  },
+  {
     id: "followUp",
     title: "Follow-up reminders",
     description: "Alerts you when a sent email gets no reply in time.",
@@ -241,6 +292,37 @@ export const SCHEMA = [
       { key: "followUp.nudgeText", type: "textarea", default: "Hi {{to.firstName}},\n\nI'm following up on this message. Have you had a chance to look at it?\n\nThanks,\n{{me.firstName}}", label: "Reminder draft text (snippet variables allowed)", enabledBy: "followUp.enabled" },
       { key: "followUp.excludeDomains", type: "list", default: [], label: "Don't follow up with these domains", enabledBy: "followUp.enabled" },
       { key: "followUp.searchDaysBack", type: "number", default: 60, min: 1, max: 365, label: "Days back to search for replies", enabledBy: "followUp.enabled" }
+    ]
+  },
+  {
+    id: "quickSteps",
+    title: "Quick steps and triage",
+    description: "One-click macros that run several actions at once, plus mute thread, send and archive, and clean up a sender.",
+    fields: [
+      { key: "quickSteps.enabled", type: "bool", default: true, label: "Enable quick steps" },
+      { key: "quickSteps.items", type: "json", default: DEFAULT_QUICK_STEPS, label: "Quick steps (JSON)", help: "List of {name, icon, actions:[{type, value}]}. Types: markRead, markUnread, flag, unflag, tag, untag, move, copy, archive, trash, snooze (value: a snooze preset), category (value: category id), mute, reply, replyAll, forward (value: addresses), blockSender, allowSender. For move/copy the value is a folder name or path (\"Account › Folder\"); for reply the value can be a snippet name.", enabledBy: "quickSteps.enabled" },
+      { key: "quickSteps.notify", type: "bool", default: false, label: "Notify after running a quick step", enabledBy: "quickSteps.enabled" },
+      { key: "mute.enabled", type: "bool", default: true, label: "Enable mute thread", help: "New replies in a muted conversation skip the inbox." },
+      { key: "mute.action", type: "select", default: "archive", label: "  · What to do with new messages in a muted thread", options: [["archive", "Mark as read and archive"], ["read", "Only mark as read"], ["trash", "Move to trash"]], enabledBy: "mute.enabled" },
+      { key: "mute.archiveOnMute", type: "bool", default: true, label: "  · Archive the conversation when you mute it", enabledBy: "mute.enabled" },
+      { key: "mute.unmuteIfToMe", type: "bool", default: false, label: "  · Unmute when a new message is addressed only to me", enabledBy: "mute.enabled" },
+      { key: "mute.expireDays", type: "number", default: 180, min: 1, max: 3650, label: "  · Forget muted threads after N days", enabledBy: "mute.enabled" },
+      { key: "sendArchive.enabled", type: "bool", default: false, label: "Send and archive: archive the original message when you reply", help: "Like Gmail's \"Send & archive\" and Superhuman's \"Mark done\". Only applies when the original is in an inbox." },
+      { key: "sendArchive.markRead", type: "bool", default: true, label: "  · Also mark the original as read", enabledBy: "sendArchive.enabled" },
+      { key: "cleanupSender.action", type: "select", default: "archive", label: "\"Clean up sender\" action", options: [["archive", "Archive everything from the sender"], ["read", "Mark everything from the sender as read"], ["trash", "Move everything from the sender to trash"]] },
+      { key: "cleanupSender.keepFlagged", type: "bool", default: true, label: "  · Keep starred messages" }
+    ]
+  },
+  {
+    id: "cleanup",
+    title: "Auto-cleanup",
+    description: "Rules that tidy the inbox on their own, like Outlook's Sweep: archive old newsletters, read notifications or receipts.",
+    fields: [
+      { key: "cleanup.enabled", type: "bool", default: false, label: "Enable auto-cleanup" },
+      { key: "cleanup.everyHours", type: "number", default: 24, min: 1, max: 720, label: "Run every N hours", enabledBy: "cleanup.enabled" },
+      { key: "cleanup.maxPerRun", type: "number", default: 500, min: 10, max: 20000, label: "Maximum messages per run", enabledBy: "cleanup.enabled" },
+      { key: "cleanup.notify", type: "bool", default: true, label: "Notify after each run that changed something", enabledBy: "cleanup.enabled" },
+      { key: "cleanup.rules", type: "json", default: DEFAULT_CLEANUP_RULES, label: "Rules (JSON)", help: "List of {name, enabled, category, from, subject, olderThanDays, onlyRead, skipFlagged, action}. category: a split inbox category id (important, newsletters, notifications, receipts, calendar or a custom tl_ key). from: a list of addresses or *@domain.com patterns. action: archive, read, trash or move:<folder>. Rules only look at inbox folders.", enabledBy: "cleanup.enabled" }
     ]
   },
   {
@@ -337,6 +419,18 @@ export const SCHEMA = [
     ]
   },
   {
+    id: "insights",
+    title: "Insights",
+    description: "Statistics about your email: volume, who writes to you most, your reply times and busiest hours. Calculated locally.",
+    fields: [
+      { key: "insights.enabled", type: "bool", default: true, label: "Enable insights" },
+      { key: "insights.days", type: "number", default: 30, min: 7, max: 365, label: "Days to analyze", enabledBy: "insights.enabled" },
+      { key: "insights.maxMessages", type: "number", default: 5000, min: 100, max: 100000, label: "Maximum messages to analyze", enabledBy: "insights.enabled" },
+      { key: "insights.topN", type: "number", default: 10, min: 3, max: 50, label: "Rows in the top senders and recipients lists", enabledBy: "insights.enabled" },
+      { key: "insights.replyTimes", type: "bool", default: true, label: "Calculate how long you take to reply", enabledBy: "insights.enabled" }
+    ]
+  },
+  {
     id: "ai",
     title: "AI assistant",
     description: "Summaries, replies, writing, proofreading and translation. Choose a provider and tune each instruction.",
@@ -416,6 +510,9 @@ export const SCHEMA = [
       { key: "menus.screener", type: "bool", default: true, label: "  · \"Approve / block sender\"", enabledBy: "menus.messageList" },
       { key: "menus.unsubscribe", type: "bool", default: true, label: "  · \"Unsubscribe\"", enabledBy: "menus.messageList" },
       { key: "menus.ai", type: "bool", default: true, label: "  · \"AI: summarize\"", enabledBy: "menus.messageList" },
+      { key: "menus.quickSteps", type: "bool", default: true, label: "  · \"Quick steps\"", enabledBy: "menus.messageList" },
+      { key: "menus.mute", type: "bool", default: true, label: "  · \"Mute thread\"", enabledBy: "menus.messageList" },
+      { key: "menus.cleanupSender", type: "bool", default: true, label: "  · \"Clean up sender\"", enabledBy: "menus.messageList" },
       { key: "menus.toolsMenu", type: "bool", default: true, label: "Tools menu entries (dashboard and options)" }
     ]
   }

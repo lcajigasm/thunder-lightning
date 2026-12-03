@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thunder Lightning</title>
+<meta name="description" content="Soneca, envio agendado, desfazer envio, verificações de envio, passos rápidos, silenciar conversa, limpeza automática, lembretes de acompanhamento, caixa de entrada dividida, filtro de remetentes, cancelamento de inscrição com um clique, detecção de rastreadores, snippets, insights, paleta de comandos e IA para o Thunderbird.">
+<link rel="alternate" hreflang="en" href="https://lcajigasm.github.io/thunder-lightning/">
+<link rel="alternate" hreflang="es" href="https://lcajigasm.github.io/thunder-lightning/es/">
+<link rel="alternate" hreflang="fr" href="https://lcajigasm.github.io/thunder-lightning/fr/">
+<link rel="alternate" hreflang="de" href="https://lcajigasm.github.io/thunder-lightning/de/">
+<link rel="alternate" hreflang="it" href="https://lcajigasm.github.io/thunder-lightning/it/">
+<link rel="alternate" hreflang="pt" href="https://lcajigasm.github.io/thunder-lightning/pt/">
+<link rel="alternate" hreflang="nl" href="https://lcajigasm.github.io/thunder-lightning/nl/">
+<link rel="alternate" hreflang="pl" href="https://lcajigasm.github.io/thunder-lightning/pl/">
+<link rel="alternate" hreflang="ru" href="https://lcajigasm.github.io/thunder-lightning/ru/">
+<link rel="alternate" hreflang="ja" href="https://lcajigasm.github.io/thunder-lightning/ja/">
+<link rel="alternate" hreflang="zh" href="https://lcajigasm.github.io/thunder-lightning/zh/">
+<link rel="alternate" hreflang="x-default" href="https://lcajigasm.github.io/thunder-lightning/">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<!-- LANG-BASE: pages in docs/<lang>/ use "../" for icon.svg and screenshots/ -->
+<style>
+:root {
+  --bg: #f7f8fb; --card: #ffffff; --fg: #1d2129; --muted: #5f6673; --border: #e2e5eb;
+  --accent: #4c6ef5; --accent2: #7048e8; --yellow: #fab005;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #14161b; --card: #1d2027; --fg: #e9ebf0; --muted: #a0a7b4; --border: #2d313a; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 var(--font); }
+a { color: var(--accent); }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+header { padding: 72px 0 48px; text-align: center; }
+header img { width: 96px; height: 96px; }
+h1 { font-size: clamp(34px, 6vw, 54px); margin: 12px 0 4px; letter-spacing: -0.02em; }
+.tag { font-size: clamp(17px, 2.4vw, 21px); color: var(--muted); max-width: 680px; margin: 0 auto 28px; }
+.btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.btn { display: inline-block; padding: 11px 20px; border-radius: 10px; text-decoration: none; font-weight: 600; border: 1px solid var(--border); color: var(--fg); background: var(--card); }
+.btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; border: 0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; padding: 24px 0 48px; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+.card h3 { margin: 0 0 6px; font-size: 17px; }
+.card p { margin: 0; color: var(--muted); font-size: 15px; }
+.ico { font-size: 24px; }
+section h2 { font-size: 26px; margin: 8px 0 4px; }
+.note { background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--yellow); border-radius: 10px; padding: 16px 20px; margin: 0 0 48px; }
+kbd { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--bg); border: 1px solid var(--border); border-radius: 5px; padding: 1px 6px; }
+pre { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; overflow-x: auto; font-size: 14px; }
+.shots-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.shots-head h2 { margin: 0; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--card); }
+.seg button { font: inherit; font-size: 14px; padding: 7px 14px; border: 0; background: transparent; color: var(--muted); cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--border); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; padding: 8px 0 40px; align-items: start; }
+.shots img { width: 100%; height: auto; border: 1px solid var(--border); border-radius: 12px; background: #fff; display: block; }
+.wide { grid-column: 1 / -1; }
+.langs { display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: center; padding: 14px 20px 0; font-size: 14px; }
+.langs a { color: var(--muted); text-decoration: none; }
+.langs a[aria-current="page"] { color: var(--fg); font-weight: 600; }
+.langs a:hover { color: var(--accent); }
+.new { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #fff; background: var(--accent2); border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: 2px; }
+footer { color: var(--muted); font-size: 14px; text-align: center; padding: 32px 0 48px; border-top: 1px solid var(--border); }
+</style>
+</head>
+<body>
+<nav class="langs" aria-label="Idioma">
+  <a href="../" hreflang="en" lang="en">English</a>
+  <a href="../es/" hreflang="es" lang="es">Español</a>
+  <a href="../fr/" hreflang="fr" lang="fr">Français</a>
+  <a href="../de/" hreflang="de" lang="de">Deutsch</a>
+  <a href="../it/" hreflang="it" lang="it">Italiano</a>
+  <a href="./" hreflang="pt" lang="pt" aria-current="page">Português</a>
+  <a href="../nl/" hreflang="nl" lang="nl">Nederlands</a>
+  <a href="../pl/" hreflang="pl" lang="pl">Polski</a>
+  <a href="../ru/" hreflang="ru" lang="ru">Русский</a>
+  <a href="../ja/" hreflang="ja" lang="ja">日本語</a>
+  <a href="../zh/" hreflang="zh" lang="zh">简体中文</a>
+</nav>
+<header class="wrap">
+  <img src="../icon.svg" alt="">
+  <h1>Thunder Lightning</h1>
+  <p class="tag">O melhor dos clientes de e-mail modernos, no Thunderbird. Ative só os recursos que você quiser e configure cada um em detalhes.</p>
+  <div class="btns">
+    <a class="btn primary" href="https://github.com/lcajigasm/thunder-lightning/releases/latest">Baixar .xpi</a>
+    <a class="btn" href="https://github.com/lcajigasm/thunder-lightning">Código-fonte no GitHub</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section aria-labelledby="shots-title">
+    <div class="shots-head">
+      <h2 id="shots-title">Capturas de tela</h2>
+    </div>
+    <div class="shots">
+      <img src="../screenshots/pt/command-palette.png" alt="Paleta de comandos filtrando ações de soneca" width="560" height="445">
+      <img src="../screenshots/pt/message-ai-summary.png" alt="Painel da mensagem com um resumo de IA, soneca, cancelamento de inscrição e relatório de rastreadores" width="600" height="700">
+      <img src="../screenshots/pt/compose.png" alt="Painel de redação com envio mais tarde, lembrete de acompanhamento, snippets e ferramentas de escrita com IA" width="560" height="540">
+      <img class="wide" src="../screenshots/pt/packs.png" alt="Pacotes que fazem o Thunderbird funcionar como Gmail, Outlook, Apple Mail, HEY, Spark e outros" width="1280" height="860">
+      <img class="wide" src="../screenshots/pt/options.png" alt="Página de opções: todos os recursos podem ser desativados e configurados" width="1280" height="860">
+      <img class="wide" src="../screenshots/pt/insights.png" alt="Insights: volume de e-mails, horários mais movimentados, categorias, principais remetentes e tempos de resposta" width="1200" height="900">
+      <img class="wide" src="../screenshots/pt/dashboard.png" alt="Painel listando mensagens em soneca" width="1200" height="400">
+    </div>
+  </section>
+
+  <section>
+    <h2>Recursos</h2>
+    <div class="grid">
+      <div class="card"><div class="ico">⌨️</div><h3>Paleta de comandos</h3><p>Pressione <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd> e pesquise qualquer ação.</p></div>
+      <div class="card"><div class="ico">⏰</div><h3>Soneca</h3><p>"Amanhã 9:30", "sexta", "em 3 dias". As mensagens voltam antes se alguém responder.</p></div>
+      <div class="card"><div class="ico">📤</div><h3>Enviar mais tarde</h3><p>Escreva agora e envie na hora certa. Os envios perdidos enquanto o Thunderbird estava fechado também são tratados.</p></div>
+      <div class="card"><div class="ico">↩️</div><h3>Desfazer envio</h3><p>Uma contagem regressiva configurável para mudar de ideia.</p></div>
+      <div class="card"><div class="ico">⚠️</div><h3>Verificações de envio <span class="new">Novo</span></h3><p>Detecta um anexo esquecido, assunto vazio, destinatários externos ou em excesso e marcadores de posição esquecidos antes de a mensagem sair.</p></div>
+      <div class="card"><div class="ico">⚡</div><h3>Passos rápidos <span class="new">Novo</span></h3><p>Um clique executa várias ações: marcar como lida, etiquetar, mover, arquivar, soneca, responder com um modelo ou encaminhar.</p></div>
+      <div class="card"><div class="ico">🔇</div><h3>Silenciar conversa <span class="new">Novo</span></h3><p>Conversas barulhentas ficam fora da caixa de entrada; as novas respostas são arquivadas assim que chegam.</p></div>
+      <div class="card"><div class="ico">🧹</div><h3>Limpeza automática <span class="new">Novo</span></h3><p>Regras arquivam newsletters antigas, notificações ou recibos lidos sozinhas, e "Limpar remetente" esvazia um remetente de uma só vez. Enviar e arquivar está a um interruptor de distância.</p></div>
+      <div class="card"><div class="ico">📊</div><h3>Insights <span class="new">Novo</span></h3><p>Volume por dia, horários mais movimentados, categorias, principais remetentes e seus tempos de resposta, calculados no seu computador.</p></div>
+      <div class="card"><div class="ico">🔔</div><h3>Lembretes de acompanhamento</h3><p>Seja lembrado quando ninguém responder, com um lembrete já redigido para você.</p></div>
+      <div class="card"><div class="ico">🗂️</div><h3>Caixa de entrada dividida</h3><p>Importantes, newsletters, notificações, recibos e suas próprias categorias baseadas em regras.</p></div>
+      <div class="card"><div class="ico">🛡️</div><h3>Filtro de remetentes</h3><p>Remetentes de primeira viagem aguardam a sua aprovação.</p></div>
+      <div class="card"><div class="ico">🚫</div><h3>Cancelamento de inscrição com um clique</h3><p>Cancele a inscrição com RFC 8058, mailto ou pela página web, e veja todas as suas assinaturas em um único painel.</p></div>
+      <div class="card"><div class="ico">🕵️</div><h3>Detecção de rastreadores</h3><p>Identifica pixels de rastreamento e links rastreados.</p></div>
+      <div class="card"><div class="ico">🧩</div><h3>Snippets</h3><p>Modelos com variáveis, datas relativas e campos para preencher.</p></div>
+      <div class="card"><div class="ico">✨</div><h3>Assistente de IA</h3><p>Resuma, sugira respostas, escreva, revise, mude o tom e traduza com Claude, Apple Intelligence (no seu Mac) ou Ollama.</p></div>
+      <div class="card"><div class="ico">🔔</div><h3>Notificações inteligentes</h3><p>Veja quem escreveu, se precisa da sua atenção ou é só uma newsletter e o que diz, direto no alerta. O horário silencioso retém tudo até você voltar.</p></div>
+      <div class="card"><div class="ico">🎛️</div><h3>Pacotes</h3><p>Um clique para fazer o Thunderbird funcionar como Gmail, Outlook, Apple Mail, HEY, Spark ou Superhuman, com visualização e opção de desfazer.</p></div>
+      <div class="card"><div class="ico">🐦</div><h3>Configurações do Thunderbird</h3><p>Opções de layout, leitura, redação, alertas, privacidade, spam e arquivo do próprio Thunderbird, reunidas em uma página.</p></div>
+      <div class="card"><div class="ico">⚙️</div><h3>Configurável em detalhes</h3><p>Cerca de 300 configurações, incluindo as do próprio Thunderbird: predefinições, prompts, regras, macros, atalhos, importação e exportação.</p></div>
+      <div class="card"><div class="ico">🌍</div><h3>11 idiomas <span class="new">Novo</span></h3><p>English, Español, Français, Deutsch, Italiano, Português, Nederlands, Polski, Русский, 日本語 e 简体中文.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Instalação</h2>
+    <p>Baixe o <code>.xpi</code> e, no Thunderbird, vá em <em>Complementos e temas</em> → ⚙️ → <em>Instalar complemento a partir de arquivo…</em>. É necessário o Thunderbird 128 ou posterior.</p>
+    <p>Para usar o Apple Intelligence em um Mac, instale o auxiliar nativo a partir do repositório:</p>
+    <pre>sh native/apple-intelligence/install.sh</pre>
+    <div class="note"><strong>Privacidade.</strong> Tudo é executado localmente e não há telemetria. A IA vem desativada por padrão. O conteúdo dos e-mails só sai do seu computador se você ativar um provedor na nuvem, e mesmo assim você precisa confirmar antes. <a href="https://github.com/lcajigasm/thunder-lightning/blob/main/PRIVACY.md">Política de privacidade</a>.</div>
+  </section>
+</main>
+
+<footer class="wrap">Thunder Lightning · Licença MPL-2.0 · Sem afiliação com a Mozilla ou a MZLA Technologies.</footer>
+</body>
+</html>

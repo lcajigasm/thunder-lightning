@@ -1,5 +1,5 @@
 import { send, $, $$, h, fmt, toast } from "../common.js";
-import { t, initI18n, translateDom } from "../../modules/i18n.js";
+import { t, initI18n, translateDom, locale } from "../../modules/i18n.js";
 
 await initI18n();
 translateDom();
@@ -130,7 +130,86 @@ async function screener() {
     list(t("Blocked"), data.block, "block"));
 }
 
-const VIEWS = { snoozed, scheduled, followups, subs, screener };
+async function muted() {
+  if (!s["mute.enabled"]) return disabledNote(t("Mute thread is turned off."));
+  const list = await send("mute:list");
+  return h("div", { class: "stack" },
+    h("p", { class: "muted" }, t("New messages in these conversations skip the inbox. Mute a thread from the message list's context menu or the palette.")),
+    table([t("Subject"), t("From"), t("Muted"), ""], list.map((i) => h("tr", {},
+      h("td", {}, i.subject || t("(no subject)")), h("td", { class: "muted" }, i.author), h("td", {}, fmt(i.at)),
+      h("td", { class: "actions" }, h("button", { onclick: async () => { await send("mute:unmute", { key: i.key }); show(); } }, t("Unmute"))))),
+    t("No muted threads.")));
+}
+
+async function cleanup() {
+  const info = await send("cleanup:info");
+  const out = h("div");
+  const result = (r) => out.replaceChildren(h("div", { class: "card" },
+    h("strong", {}, r.dryRun ? t("Preview: {n} message(s) would be tidied", { n: r.total }) : t("{n} message(s) tidied", { n: r.total })),
+    h("ul", {}, ...r.rules.map((x) => h("li", {}, `${x.name}: ${x.count}`)))));
+  const ACT = { archive: t("Archive"), read: t("Mark as read"), trash: t("Move to trash") };
+  const describeRule = (r) => [
+    r.category ? t("category: {name}", { name: r.category }) : null,
+    r.from ? t("from: {list}", { list: [].concat(r.from).join(", ") }) : null,
+    r.subject ? t("subject contains: {text}", { text: r.subject }) : null,
+    r.olderThanDays ? t("older than {n} days", { n: r.olderThanDays }) : null,
+    r.onlyRead ? t("only read") : null
+  ].filter(Boolean).join(" · ");
+  return h("div", { class: "stack" },
+    s["cleanup.enabled"] ? h("p", { class: "muted" }, info.last ? t("Last run: {when}", { when: fmt(info.last) }) : t("It hasn't run yet.")) : disabledNote(t("Auto-cleanup is turned off; you can still preview the rules or run one by hand.")),
+    table([t("Rule"), t("Matches"), t("Action"), t("Enabled"), ""], info.rules.map((r, i) => h("tr", {},
+      h("td", {}, h("strong", {}, r.name || `#${i + 1}`)), h("td", { class: "muted" }, describeRule(r)),
+      h("td", {}, ACT[r.action] || String(r.action).replace(/^move:/, "→ ")), h("td", {}, r.enabled === false ? "—" : "✓"),
+      h("td", { class: "actions" },
+        h("button", { onclick: async () => result(await send("cleanup:run", { dryRun: true, rule: i })) }, t("Preview")), " ",
+        h("button", { onclick: async () => { if (confirm(t("Run this rule now?"))) { result(await send("cleanup:run", { rule: i })); } } }, t("Run now"))))),
+    t("No rules. Add them in the options.")),
+    h("div", { class: "row" },
+      h("button", { onclick: async () => result(await send("cleanup:run", { dryRun: true })) }, t("Preview enabled rules")),
+      h("button", { class: "primary", onclick: async () => { if (confirm(t("Run every enabled rule now?"))) result(await send("cleanup:run", {})); } }, t("Run enabled rules now"))),
+    out);
+}
+
+function bars(values, { labels = [], color = "var(--accent)", height = 90, title = "" } = {}) {
+  const max = Math.max(1, ...values);
+  return h("div", { class: "chart", role: "img", "aria-label": title },
+    ...values.map((v, i) => h("div", { class: "bar", title: `${labels[i] ?? i}: ${v}` }, h("span", { style: { height: `${Math.round((v / max) * height)}px`, background: color } }))));
+}
+
+async function insights() {
+  if (!s["insights.enabled"]) return disabledNote(t("Insights are turned off."));
+  const r = await send("insights:compute");
+  const num = (x) => new Intl.NumberFormat(locale(), { maximumFractionDigits: 1 }).format(x);
+  const tile = (label, value, sub) => h("div", { class: "card tile" }, h("div", { class: "muted" }, label), h("div", { class: "big" }, value), sub ? h("div", { class: "muted" }, sub) : null);
+  const reply = r.medianReplyMinutes == null ? "—" : r.medianReplyMinutes < 60 ? t("{n} min", { n: r.medianReplyMinutes }) : t("{n} h", { n: num(r.medianReplyMinutes / 60) });
+  const top = (title, rows, extra) => h("div", { class: "card" }, h("h3", {}, title),
+    table([t("Name"), t("Messages"), extra ? t("Unread") : ""], rows.map((x) => h("tr", {}, h("td", {}, h("strong", {}, x.name), x.key !== x.name ? h("div", { class: "muted" }, x.key) : null), h("td", {}, x.count), h("td", {}, extra ? x.unread : ""))), t("No data")));
+  const dayFmt = (d) => new Date(d + "T12:00").toLocaleDateString(locale(), { day: "numeric", month: "short" });
+  const weekdayNames = [...Array(7)].map((_, i) => new Date(2026, 10, 1 + i).toLocaleDateString(locale(), { weekday: "short" })); // 1 Nov 2026 is a Sunday
+  return h("div", { class: "stack" },
+    h("p", { class: "muted" }, t("Last {days} days · calculated on this computer", { days: r.days }), r.truncated ? ` · ${t("limited to the configured maximum of messages")}` : ""),
+    h("div", { class: "tiles" },
+      tile(t("Received"), num(r.received), t("{n} per day", { n: num(r.received / r.days) })),
+      tile(t("Sent"), num(r.sent), t("{n} per day", { n: num(r.sent / r.days) })),
+      tile(t("Unread in inbox"), num(r.unread)),
+      s["insights.replyTimes"] ? tile(t("Median reply time"), reply, r.within1h == null ? t("No replies found") : t("{n}% within an hour", { n: r.within1h })) : null),
+    h("div", { class: "card" }, h("h3", {}, t("Received per day")), bars(r.perDay.map((d) => d.received), { labels: r.perDay.map((d) => dayFmt(d.day)), title: t("Received per day") }),
+      h("h3", { style: { marginTop: "10px" } }, t("Sent per day")), bars(r.perDay.map((d) => d.sent), { labels: r.perDay.map((d) => dayFmt(d.day)), color: "var(--ok)", title: t("Sent per day") }),
+      h("div", { class: "row muted" }, h("span", {}, dayFmt(r.perDay[0].day)), h("span", { style: { flex: 1 } }), h("span", {}, dayFmt(r.perDay.at(-1).day)))),
+    h("div", { class: "grid2" },
+      h("div", { class: "card" }, h("h3", {}, t("Busiest hours")), bars(r.hours, { labels: r.hours.map((_, i) => `${i}:00`), height: 70, title: t("Busiest hours") }),
+        h("div", { class: "row muted" }, h("span", {}, "0:00"), h("span", { style: { flex: 1, textAlign: "center" } }, "12:00"), h("span", {}, "23:00"))),
+      h("div", { class: "card" }, h("h3", {}, t("Busiest days")), bars(r.weekdays, { labels: weekdayNames, height: 70, title: t("Busiest days") }),
+        h("div", { class: "row muted", style: { justifyContent: "space-between" } }, ...weekdayNames.map((n) => h("span", {}, n))))),
+    h("div", { class: "card" }, h("h3", {}, t("By category")),
+      h("div", { class: "stack" }, ...r.categories.map((c) => h("div", { class: "row" },
+        h("span", { class: "dot", style: { background: c.color } }), h("span", { style: { minWidth: "140px" } }, c.name),
+        h("div", { class: "hbar" }, h("span", { style: { width: `${Math.round((c.count / Math.max(1, r.received)) * 100)}%`, background: c.color } })), h("span", { class: "muted" }, c.count))))),
+    h("div", { class: "grid2" }, top(t("Top senders"), r.topSenders, true), top(t("You write to most"), r.topRecipients)),
+    top(t("Top domains"), r.topDomains));
+}
+
+const VIEWS = { snoozed, scheduled, followups, subs, screener, muted, cleanup, insights };
 
 async function show() {
   const [tab, arg] = (location.hash.slice(1) || "snoozed").split(":");

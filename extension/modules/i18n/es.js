@@ -3,5 +3,6 @@ import ui from "./es-ui.js";
 import core from "./es-core.js";
 import tb from "./es-tb.js";
 import notify from "./es-notify.js";
+import workflow from "./es-workflow.js";
 
-export default { ...schema, ...core, ...ui, ...tb, ...notify };
+export default { ...schema, ...core, ...ui, ...tb, ...notify, ...workflow };

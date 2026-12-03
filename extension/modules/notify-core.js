@@ -120,3 +120,22 @@ export function groupText(items, tr = (x, v) => x) {
   if (attention.length) lines.push(tr("Needs your attention: {names}", { names: [...new Set(attention)].slice(0, 4).join(", ") }));
   return { title: tr("{n} new messages", { n: items.length }), message: lines.join("\n").slice(0, 500) };
 }
+
+const minutes = (hhmm) => { const [h, m] = String(hhmm || "0:0").split(":").map(Number); return (h || 0) * 60 + (m || 0); };
+
+/** Are we inside the quiet hours? Windows may cross midnight (20:00 → 08:00). */
+export function isQuiet(s, now = new Date()) {
+  if (!s["notify.quiet.enabled"]) return false;
+  const day = now.getDay();
+  if (s["notify.quiet.weekends"] && (day === 0 || day === 6)) return true;
+  const start = minutes(s["notify.quiet.start"]), end = minutes(s["notify.quiet.end"]), cur = now.getHours() * 60 + now.getMinutes();
+  if (start === end) return false;
+  return start < end ? cur >= start && cur < end : cur >= start || cur < end;
+}
+
+/** Can this item break through the quiet hours? */
+export function breaksQuiet(item, s) {
+  if (s["notify.quiet.allowVip"] && matchesAddressList(item.fromEmail || "", s["split.vipSenders"] || [])) return true;
+  if (s["notify.quiet.allowAttention"] && item.kind === "attention") return true;
+  return false;
+}

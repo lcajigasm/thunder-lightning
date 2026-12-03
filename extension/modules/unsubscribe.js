@@ -4,6 +4,7 @@ import { parseAddress } from "./util.js";
 import { parseListUnsubscribe, parseMailto } from "./detect.js";
 import { log, notify, collect, getHeaders, header, inboxFolders } from "./tb.js";
 import { bypassUndo } from "./undoSend.js";
+import { bypassChecks } from "./sendChecks.js";
 
 export async function infoForMessage(messageId) {
   const h = await getHeaders(messageId);
@@ -70,7 +71,7 @@ export async function unsubscribe({ email, unsub, messageIds = [] }) {
   if (!method && unsub.mailto && s["unsubscribe.allowMailto"]) {
     const mt = parseMailto(unsub.mailto);
     const tab = await messenger.compose.beginNew(undefined, { to: [mt.to], subject: mt.subject, plainTextBody: mt.body, isPlainText: true });
-    if (s["unsubscribe.mailtoAutoSend"]) { bypassUndo(tab.id); await messenger.compose.sendMessage(tab.id, { mode: "sendNow" }); method = "mailto-sent"; }
+    if (s["unsubscribe.mailtoAutoSend"]) { bypassUndo(tab.id); bypassChecks(tab.id); await messenger.compose.sendMessage(tab.id, { mode: "sendNow" }); method = "mailto-sent"; }
     else method = "mailto-compose";
   }
   if (!method && unsub.http && s["unsubscribe.allowHttp"]) {

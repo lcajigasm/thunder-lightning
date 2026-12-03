@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Before you send</title>
+  <link rel="stylesheet" href="../common.css">
+  <style>
+    body { padding: 14px; }
+    #subject { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-bottom: 8px; }
+    ul { margin: 0 0 12px; padding: 0; list-style: none; }
+    li { padding: 8px 10px; margin-bottom: 6px; border-radius: 6px; background: color-mix(in srgb, var(--warn) 12%, var(--bg)); border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--border)); }
+    li::before { content: "⚠️ "; }
+  </style>
+</head>
+<body>
+  <h2>Before you send</h2>
+  <div id="subject" class="muted" data-no-i18n></div>
+  <ul id="issues" data-no-i18n></ul>
+  <div class="row"><button class="primary" id="back">✏️ Go back and edit (Esc)</button><button id="send">Send anyway</button></div>
+  <script type="module" src="checks.js"></script>
+</body>
+</html>

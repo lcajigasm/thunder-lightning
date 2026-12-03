@@ -54,8 +54,39 @@ export async function collect(listPromise, max = Infinity) {
   return out;
 }
 
-/** Returns lower-cased header dictionary: { name: [values] } */
+// ---------- short-lived caches ----------
+// Several modules look at the same new message within a few milliseconds (screener, split, snooze,
+// follow-up, notifications), and a message's headers and body never change for a given id, so a
+// small LRU cache avoids reading the same message from disk several times.
+function lru(max, ttlMs) {
+  const map = new Map();
+  return {
+    get(k) {
+      const e = map.get(k);
+      if (!e) return undefined;
+      if (Date.now() - e.at > ttlMs) { map.delete(k); return undefined; }
+      map.delete(k); map.set(k, e); // most recently used last
+      return e.v;
+    },
+    set(k, v) { map.delete(k); map.set(k, { v, at: Date.now() }); while (map.size > max) map.delete(map.keys().next().value); },
+    clear() { map.clear(); },
+    get size() { return map.size; }
+  };
+}
+const headerCache = lru(400, 10 * 60 * 1000);
+const bodyCache = lru(40, 5 * 60 * 1000);
+export function clearMessageCaches() { headerCache.clear(); bodyCache.clear(); }
+
+/** Returns lower-cased header dictionary: { name: [values] } (cached per message id). */
 export async function getHeaders(messageId) {
+  const hit = headerCache.get(messageId);
+  if (hit) return { ...hit };
+  const h = await readHeaders(messageId);
+  headerCache.set(messageId, h);
+  return { ...h };
+}
+
+async function readHeaders(messageId) {
   try {
     if (messenger.messages.getHeaders) {
       const h = await messenger.messages.getHeaders(messageId);
@@ -80,8 +111,16 @@ export async function findByHeaderMessageId(headerMessageId, folderId) {
   }
 }
 
-/** Get HTML (preferred) and plain text of a message. */
+/** Get HTML (preferred) and plain text of a message (cached per message id). */
 export async function getBodies(messageId) {
+  const hit = bodyCache.get(messageId);
+  if (hit) return { ...hit };
+  const b = await readBodies(messageId);
+  bodyCache.set(messageId, b);
+  return { ...b };
+}
+
+async function readBodies(messageId) {
   let html = "", text = "";
   try {
     const parts = await messenger.messages.listInlineTextParts(messageId);
@@ -211,7 +250,22 @@ export async function allFolders() {
 }
 
 // ---------- identities ----------
+// Every new-mail handler needs the user's own addresses; they change only when accounts change.
+let mineCache = null;
+if (typeof messenger !== "undefined") {
+  for (const ev of [messenger.accounts?.onCreated, messenger.accounts?.onDeleted, messenger.accounts?.onUpdated, messenger.identities?.onCreated, messenger.identities?.onDeleted, messenger.identities?.onUpdated]) {
+    ev?.addListener?.(() => { mineCache = null; });
+  }
+}
+
 export async function myAddresses() {
+  if (mineCache && Date.now() - mineCache.at < 60_000) return new Set(mineCache.set);
+  const set = await readMyAddresses();
+  mineCache = { set, at: Date.now() };
+  return new Set(set);
+}
+
+async function readMyAddresses() {
   const set = new Set();
   for (const a of await messenger.accounts.list(false)) {
     for (const i of a.identities || []) if (i.email) set.add(i.email.toLowerCase());

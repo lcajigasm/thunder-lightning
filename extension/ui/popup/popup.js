@@ -42,6 +42,22 @@ async function buildCommands() {
   add("unread", MAIL, "●", t("Mark as unread"), () => send("ctx:markRead", { read: false }));
   add("flag", MAIL, "⭐", t("Star / unstar"), () => send("ctx:flag"));
 
+  const STEPS = t("Quick steps");
+  if (s["quickSteps.enabled"]) {
+    for (const q of await send("qs:list")) add(`qs:${q.index}`, STEPS, q.icon, q.name, async () => {
+      const r = await send("qs:run", { index: q.index });
+      toast(t("{name}: {n} message(s)", { name: r.name, n: r.count }));
+    });
+  }
+  if (s["mute.enabled"]) add("mute", MAIL, "🔇", t("Mute thread"), async () => {
+    const r = await send("mute:selected");
+    toast(t("New replies will skip the inbox ({n} thread(s)).", { n: r.count }));
+  }, "M");
+  add("cleanupSender", MAIL, "🧹", t("Clean up sender"), async () => {
+    const r = await send("cleanup:sender");
+    toast(t("{n} message(s) from {email}", { n: r.count, email: r.email }));
+  });
+
   if (s["snooze.enabled"]) {
     for (const p of s["snooze.presets"]) add(`snooze:${p}`, SNOOZE, "⏰", t("Snooze: {when}", { when: presetLabel(p) }), async () => {
       const r = await send("snooze:apply", { when: p });
@@ -99,6 +115,13 @@ async function buildCommands() {
   add("dash:scheduled", DASH, "🕒", t("Show scheduled sends"), () => send("ctx:open", { path: "ui/dashboard/dashboard.html#scheduled" }));
   add("dash:followups", DASH, "🔔", t("Show follow-ups"), () => send("ctx:open", { path: "ui/dashboard/dashboard.html#followups" }));
   add("dash:subs", DASH, "📰", t("Manage subscriptions"), () => send("ctx:open", { path: "ui/dashboard/dashboard.html#subs" }));
+  if (s["mute.enabled"]) add("dash:muted", DASH, "🔇", t("Show muted threads"), () => send("ctx:open", { path: "ui/dashboard/dashboard.html#muted" }));
+  if (s["cleanup.enabled"]) add("cleanup:run", TOOLS, "🧹", t("Run auto-cleanup now"), async () => {
+    const r = await send("cleanup:run", {});
+    toast(t("{n} message(s) tidied: {detail}", { n: r.total, detail: r.rules.map((x) => `${x.name} (${x.count})`).join(", ") }));
+  });
+  add("dash:cleanup", DASH, "🧹", t("Auto-cleanup rules"), () => send("ctx:open", { path: "ui/dashboard/dashboard.html#cleanup" }));
+  if (s["insights.enabled"]) add("dash:insights", DASH, "📊", t("Show insights"), () => send("ctx:open", { path: "ui/dashboard/dashboard.html#insights" }));
   if (s["screener.enabled"]) add("dash:screener", DASH, "🛡", t("Screener: senders awaiting approval"), () => send("ctx:open", { path: "ui/dashboard/dashboard.html#screener" }));
   add("options", DASH, "⚙️", t("Thunder Lightning options"), () => send("ctx:options"));
   return list;

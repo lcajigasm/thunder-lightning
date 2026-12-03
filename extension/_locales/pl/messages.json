@@ -1,0 +1,32 @@
+{
+  "extName": {
+    "message": "Thunder Lightning"
+  },
+  "extDescription": {
+    "message": "Odkładanie, wysyłanie później, cofanie wysyłki, kontrole przed wysłaniem, szybkie kroki, wyciszanie wątków, automatyczne czyszczenie, przypomnienia o odpowiedzi, podzielona skrzynka odbiorcza, poczekalnia nadawców, rezygnacja z subskrypcji jednym kliknięciem, wykrywanie elementów śledzących, fragmenty, statystyki, paleta poleceń i asystent SI (Claude, Apple Intelligence lub Ollama). W pełni konfigurowalne."
+  },
+  "actionTitle": {
+    "message": "Thunder Lightning (paleta poleceń)"
+  },
+  "composeActionTitle": {
+    "message": "Thunder Lightning: wysyłanie później, przypomnienia, fragmenty i SI"
+  },
+  "cmdPalette": {
+    "message": "Otwórz paletę poleceń"
+  },
+  "cmdCompose": {
+    "message": "Otwórz panel tworzenia wiadomości (wysyłanie później, fragmenty, SI)"
+  },
+  "cmdMessage": {
+    "message": "Otwórz panel wiadomości (podsumowanie, elementy śledzące, rezygnacja z subskrypcji)"
+  },
+  "cmdSnooze": {
+    "message": "Odłóż zaznaczone wiadomości…"
+  },
+  "cmdSummarize": {
+    "message": "Podsumuj zaznaczoną wiadomość za pomocą SI"
+  },
+  "cmdDashboard": {
+    "message": "Otwórz panel"
+  }
+}

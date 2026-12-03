@@ -7,6 +7,8 @@ const bypass = new Set();
 const pending = new Map(); // token -> { resolve, timer, windowId, subject, tabId }
 
 export function bypassUndo(tabId) { bypass.add(tabId); }
+/** Forget a pending bypass (the send was stopped earlier, by the send checks). */
+export function consumeBypass(tabId) { bypass.delete(tabId); }
 
 export function pendingSends() {
   return [...pending.entries()].map(([token, p]) => ({ token, subject: p.subject, deadline: p.deadline }));

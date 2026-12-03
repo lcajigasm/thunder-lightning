@@ -1,0 +1,32 @@
+{
+  "extName": {
+    "message": "Thunder Lightning"
+  },
+  "extDescription": {
+    "message": "推迟、定时发送、撤销发送、发送检查、快速步骤、会话静音、自动清理、跟进提醒、分栏收件箱、发件人筛选器、一键退订、跟踪器检测、片段、数据洞察、命令面板和 AI 助手（Claude、Apple Intelligence 或 Ollama）。完全可配置。"
+  },
+  "actionTitle": {
+    "message": "Thunder Lightning（命令面板）"
+  },
+  "composeActionTitle": {
+    "message": "Thunder Lightning：定时发送、跟进、片段和 AI"
+  },
+  "cmdPalette": {
+    "message": "打开命令面板"
+  },
+  "cmdCompose": {
+    "message": "打开撰写面板（定时发送、片段、AI）"
+  },
+  "cmdMessage": {
+    "message": "打开邮件面板（摘要、跟踪器、退订）"
+  },
+  "cmdSnooze": {
+    "message": "推迟所选邮件…"
+  },
+  "cmdSummarize": {
+    "message": "使用 AI 总结所选邮件"
+  },
+  "cmdDashboard": {
+    "message": "打开仪表板"
+  }
+}

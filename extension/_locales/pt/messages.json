@@ -1,0 +1,32 @@
+{
+  "extName": {
+    "message": "Thunder Lightning"
+  },
+  "extDescription": {
+    "message": "Soneca, envio agendado, desfazer envio, verificações de envio, passos rápidos, silenciar conversa, limpeza automática, lembretes de acompanhamento, caixa de entrada dividida, filtro de remetentes, cancelamento de inscrição com um clique, detecção de rastreadores, snippets, insights, paleta de comandos e um assistente de IA (Claude, Apple Intelligence ou Ollama). Totalmente configurável."
+  },
+  "actionTitle": {
+    "message": "Thunder Lightning (paleta de comandos)"
+  },
+  "composeActionTitle": {
+    "message": "Thunder Lightning: envio agendado, acompanhamento, snippets e IA"
+  },
+  "cmdPalette": {
+    "message": "Abrir a paleta de comandos"
+  },
+  "cmdCompose": {
+    "message": "Abrir o painel de redação (envio agendado, snippets, IA)"
+  },
+  "cmdMessage": {
+    "message": "Abrir o painel da mensagem (resumo, rastreadores, cancelamento de inscrição)"
+  },
+  "cmdSnooze": {
+    "message": "Colocar as mensagens selecionadas em soneca…"
+  },
+  "cmdSummarize": {
+    "message": "Resumir a mensagem selecionada com IA"
+  },
+  "cmdDashboard": {
+    "message": "Abrir o painel"
+  }
+}

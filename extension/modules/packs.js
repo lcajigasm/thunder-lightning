@@ -28,6 +28,7 @@ export const PACKS = [
       "mailnews.message_display.disable_remote_image": true, "mail.biff.play_sound": false, "mail.chat.enabled": false
     },
     addon: {
+      "sendArchive.enabled": true, "sendChecks.enabled": true, "quickSteps.enabled": true, "mute.enabled": true, "insights.enabled": true,
       "palette.enabled": true, "palette.fuzzy": true, "palette.closeAfterAction": true,
       "snooze.enabled": true, "sendLater.enabled": true, "undoSend.enabled": true, "undoSend.seconds": 10,
       "followUp.enabled": true, "snippets.enabled": true,
@@ -50,6 +51,7 @@ export const PACKS = [
       "mail.identity.default.archive_granularity": 0, "mail.identity.default.archive_keep_folder_structure": false
     },
     addon: {
+      "mute.enabled": true, "mute.action": "archive", "sendChecks.enabled": true, "sendChecks.attachment": true,
       "undoSend.enabled": true, "undoSend.seconds": 5, "snooze.enabled": true, "sendLater.enabled": true,
       "followUp.enabled": true, "followUp.defaultDays": 3, "followUp.action": "notify_tag", "unsubscribe.enabled": true,
       "split.enabled": true, "split.cat.important.enabled": true, "split.cat.newsletters.enabled": true,
@@ -73,6 +75,7 @@ export const PACKS = [
       "mail.identity.default.archive_granularity": 0
     },
     addon: {
+      "quickSteps.enabled": true, "sendChecks.enabled": true, "sendChecks.external": true, "cleanup.enabled": true, "mute.enabled": true, "mute.action": "trash",
       "split.enabled": true, "split.cat.important.enabled": true, "split.cat.newsletters.enabled": true,
       "split.cat.notifications.enabled": true, "split.cat.receipts.enabled": false, "split.cat.calendar.enabled": true,
       "undoSend.enabled": true, "undoSend.seconds": 10, "sendLater.enabled": true, "snooze.enabled": true,
@@ -116,6 +119,7 @@ export const PACKS = [
       "mail.biff.show_alert": false, "mail.biff.play_sound": false, "mail.biff.show_badge": false, "mail.chat.enabled": false
     },
     addon: {
+      "cleanup.enabled": false, "mute.enabled": true,
       "screener.enabled": true, "screener.pendingAction": "folder", "screener.autoAllowRecipients": true, "screener.allowAutomated": false,
       "split.enabled": true, "split.cat.important.enabled": true, "split.cat.newsletters.enabled": true,
       "split.cat.notifications.enabled": true, "split.cat.receipts.enabled": true, "split.cat.calendar.enabled": false,
@@ -136,6 +140,7 @@ export const PACKS = [
       ...REPLY_ABOVE, "mail.biff.use_system_alert": true
     },
     addon: {
+      "mute.enabled": true, "notify.quiet.enabled": true,
       "split.enabled": true, "split.cat.important.enabled": true, "split.cat.newsletters.enabled": true,
       "split.cat.notifications.enabled": true, "split.cat.receipts.enabled": false, "split.cat.calendar.enabled": true,
       "screener.enabled": true, "screener.pendingAction": "tag", "screener.allowAutomated": true,
@@ -171,6 +176,7 @@ export const PACKS = [
       "mailnews.start_page.enabled": false, "mail.chat.enabled": false, "mail.tabs.autoHide": true, ...CONVERSATIONS
     },
     addon: {
+      "notify.quiet.enabled": true, "notify.quiet.allowVip": true, "notify.quiet.digest": true, "cleanup.enabled": true,
       "snooze.enabled": true, "followUp.enabled": true, "palette.enabled": true, "undoSend.enabled": true,
       "split.enabled": true, "split.cat.important.enabled": true, "split.cat.newsletters.enabled": true,
       "split.cat.notifications.enabled": true, "split.cat.receipts.enabled": true, "split.cat.calendar.enabled": true,

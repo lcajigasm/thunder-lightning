@@ -1,0 +1,32 @@
+{
+  "extName": {
+    "message": "Thunder Lightning"
+  },
+  "extDescription": {
+    "message": "Uitstellen, later verzenden, verzenden ongedaan maken, verzendcontroles, snelle stappen, gesprek dempen, automatisch opruimen, herinneringen voor opvolging, gesplitste inbox, afzenderscreening, afmelden met één klik, trackerdetectie, tekstblokken, inzichten, opdrachtenpalet en een AI-assistent (Claude, Apple Intelligence of Ollama). Volledig configureerbaar."
+  },
+  "actionTitle": {
+    "message": "Thunder Lightning (opdrachtenpalet)"
+  },
+  "composeActionTitle": {
+    "message": "Thunder Lightning: later verzenden, opvolging, tekstblokken en AI"
+  },
+  "cmdPalette": {
+    "message": "Het opdrachtenpalet openen"
+  },
+  "cmdCompose": {
+    "message": "Het opstelpaneel openen (later verzenden, tekstblokken, AI)"
+  },
+  "cmdMessage": {
+    "message": "Het berichtpaneel openen (samenvatting, trackers, afmelden)"
+  },
+  "cmdSnooze": {
+    "message": "De geselecteerde berichten uitstellen…"
+  },
+  "cmdSummarize": {
+    "message": "Het geselecteerde bericht samenvatten met AI"
+  },
+  "cmdDashboard": {
+    "message": "Het dashboard openen"
+  }
+}

@@ -8,10 +8,11 @@ import { classify } from "../extension/modules/classifier.js";
 import { parseListUnsubscribe, parseMailto, detectTrackers } from "../extension/modules/detect.js";
 import { expandSnippet, askFields, splitSubject } from "../extension/modules/snippets-core.js";
 import { SCHEMA, DEFAULTS, flattenSchema } from "../extension/modules/settings-schema.js";
-import { t, setLanguage, getLanguage, locale } from "../extension/modules/i18n.js";
+import { t, setLanguage, getLanguage, locale, loadLanguage } from "../extension/modules/i18n.js";
 import ES_DEFAULTS from "../extension/modules/i18n/es-defaults.js";
 import { createMessenger } from "./mock-messenger.js";
 
+await loadLanguage("es"); // dictionaries load on demand; preload the one these tests switch to
 setLanguage("en"); // deterministic regardless of the machine's locale
 
 // Wednesday 2 Dec 2026, 15:00 local
@@ -212,7 +213,7 @@ test("i18n: unknown keys fall back to English", () => {
     assert.equal(t("This string is not in any dictionary"), "This string is not in any dictionary");
     assert.equal(t("Hello {name}", { name: "Ana" }), "Hello Ana");
   } finally { setLanguage("en"); }
-  assert.equal(setLanguage("fr"), "en", "unsupported languages fall back to English");
+  assert.equal(setLanguage("tlh"), "en", "unsupported languages fall back to English");
 });
 
 test("i18n: setLanguage('auto') follows messenger.i18n.getUILanguage()", () => {
@@ -222,7 +223,9 @@ test("i18n: setLanguage('auto') follows messenger.i18n.getUILanguage()", () => {
     assert.equal(setLanguage("auto"), "es");
     globalThis.messenger.i18n._uiLanguage = "en-GB";
     assert.equal(setLanguage("auto"), "en");
-    globalThis.messenger.i18n._uiLanguage = "de";
+    globalThis.messenger.i18n._uiLanguage = "de-AT";
+    assert.equal(setLanguage("auto"), "de");
+    globalThis.messenger.i18n._uiLanguage = "tlh";
     assert.equal(setLanguage("auto"), "en");
     globalThis.messenger.i18n._uiLanguage = "es";
     assert.equal(setLanguage("en"), "en", "explicit preference wins over the UI language");
