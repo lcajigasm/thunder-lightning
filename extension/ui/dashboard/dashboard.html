@@ -17,6 +17,15 @@
     .highlight { background: color-mix(in srgb, var(--accent) 12%, transparent); }
     header.top { display: flex; align-items: center; gap: 10px; }
     header.top img { width: 28px; }
+    .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    .tile .big { font-size: 26px; font-weight: 600; margin: 2px 0; }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; }
+    .chart { display: flex; align-items: flex-end; gap: 2px; min-height: 30px; padding-top: 4px; }
+    .chart .bar { flex: 1; display: flex; align-items: flex-end; min-width: 2px; }
+    .chart .bar span { display: block; width: 100%; min-height: 1px; border-radius: 2px 2px 0 0; }
+    .hbar { flex: 1; height: 8px; background: var(--bg2); border-radius: 4px; overflow: hidden; }
+    .hbar span { display: block; height: 100%; }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
   </style>
 </head>
 <body>
@@ -27,6 +36,9 @@
     <a href="#followups" data-tab="followups">🔔 Follow-ups</a>
     <a href="#subs" data-tab="subs">📰 Subscriptions</a>
     <a href="#screener" data-tab="screener">🛡 Screener</a>
+    <a href="#muted" data-tab="muted">🔇 Muted</a>
+    <a href="#cleanup" data-tab="cleanup">🧹 Cleanup</a>
+    <a href="#insights" data-tab="insights">📊 Insights</a>
   </nav>
   <div id="content"></div>
   <script type="module" src="dashboard.js"></script>

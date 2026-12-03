@@ -18,9 +18,10 @@ m.runtime.sendNativeMessage = async (_host, msg) => {
 };
 await import("../../extension/background.js");
 await m._fire("runtime.onInstalled", { reason: "update" });
-if (ES) {
+if (lang && lang !== "en") {
+  // Localized folder/tag/category names, as a fresh install in that language would get.
   const { applyLocaleDefaults } = await import("../../extension/modules/settings.js");
-  await applyLocaleDefaults("es");
+  await applyLocaleDefaults(lang);
 }
 // sample data
 const inbox = m._inbox;
@@ -36,6 +37,24 @@ await m.runtime.sendMessage({ type: "snooze:apply", ids: [b.id], when: "nextweek
 await m.runtime.sendMessage({ type: "snooze:apply", ids: [c.id], when: "weekend" });
 await m.storage.local.set({ screener: { allow: ["bob@acme.com"], block: [], pending: { "promo@x.biz": { name: "Promo", count: 2, lastSubject: L("You win!", "¡Has ganado!"), lastAt: Date.now() } } } });
 await m.runtime.sendMessage({ type: "settings:set", values: { "ai.enabled": true, "screener.enabled": true, ...(SHOT ? { "ai.provider": "apple" } : {}) } });
+// A month of history so the insights tab has something to show (deterministic, no Math.random).
+if ((query.get("page") || "") === "dashboard") {
+  const people = ["Anna Perez <anna@client.com>", "Marco Rossi <marco@studio.it>", "Lena Fischer <lena@acme.com>", "Bob Stone <bob@acme.com>", "Yuki Sato <yuki@kumo.jp>"];
+  const robots = ["GitHub <noreply@github.com>", "Shop <news@shop.com>", "Bank <alerts@bank.com>", "Weekly <digest@weekly.dev>"];
+  for (let d = 0; d < 30; d++) {
+    const n = 6 + ((d * 7) % 9) - (d % 7 >= 5 ? 4 : 0);
+    for (let i = 0; i < n; i++) {
+      const from = i % 3 === 0 ? people[(d + i) % people.length] : robots[(d + i) % robots.length];
+      const date = new Date(Date.now() - d * 86400000); date.setHours(8 + ((i * 5 + d) % 11), (i * 13) % 60);
+      const msg = m._addMessage({ author: from, subject: `#${d}-${i}`, date, read: d > 0 || i % 2 === 0 });
+      m._messages.get(msg.id).header.tags = [from.includes("github") || from.includes("bank") ? "tl_notifications" : from.includes("news") || from.includes("digest") ? "tl_newsletters" : "tl_important"];
+      if (i % 3 === 0) {
+        const r = m._addMessage({ folder: m._sent, author: "Luis <luis@me.com>", subject: `Re: #${d}-${i}`, recipients: [from], date: new Date(date.getTime() + (20 + i * 25) * 60000), read: true });
+        m._messages.get(r.id).headers["in-reply-to"] = [`<${msg.headerMessageId}>`];
+      }
+    }
+  }
+}
 // ?lang=es|en: write the UI language straight into stored settings (read by initI18n on each page).
 if (lang) {
   await m.runtime.sendMessage({ type: "settings:set", values: { "general.language": lang } }).catch(() => {});

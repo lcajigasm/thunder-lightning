@@ -1,0 +1,32 @@
+{
+  "extName": {
+    "message": "Thunder Lightning"
+  },
+  "extDescription": {
+    "message": "Zurückstellen, später senden, Senden rückgängig machen, Sendeprüfungen, Schnellschritte, Unterhaltungen stummschalten, automatisches Aufräumen, Nachfass-Erinnerungen, geteilter Posteingang, Absender-Screener, Abbestellen mit einem Klick, Tracker-Erkennung, Textbausteine, Insights, Befehlspalette und ein KI-Assistent (Claude, Apple Intelligence oder Ollama). Vollständig konfigurierbar."
+  },
+  "actionTitle": {
+    "message": "Thunder Lightning (Befehlspalette)"
+  },
+  "composeActionTitle": {
+    "message": "Thunder Lightning: später senden, Nachfassen, Textbausteine und KI"
+  },
+  "cmdPalette": {
+    "message": "Befehlspalette öffnen"
+  },
+  "cmdCompose": {
+    "message": "Verfassen-Bereich öffnen (später senden, Textbausteine, KI)"
+  },
+  "cmdMessage": {
+    "message": "Nachrichtenbereich öffnen (Zusammenfassung, Tracker, Abbestellen)"
+  },
+  "cmdSnooze": {
+    "message": "Ausgewählte Nachrichten zurückstellen…"
+  },
+  "cmdSummarize": {
+    "message": "Ausgewählte Nachricht mit KI zusammenfassen"
+  },
+  "cmdDashboard": {
+    "message": "Dashboard öffnen"
+  }
+}

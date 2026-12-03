@@ -18,6 +18,10 @@ import { TB_PREF_GROUPS } from "./modules/tbprefs-catalog.js";
 import { tbPrefsAvailable, getTbPrefs, setTbPrefs, resetTbPrefs } from "./modules/tbprefs.js";
 import * as packs from "./modules/packs.js";
 import * as smartNotify from "./modules/smartNotify.js";
+import * as sendChecks from "./modules/sendChecks.js";
+import * as workflow from "./modules/workflow.js";
+import * as cleanup from "./modules/cleanup.js";
+import * as insights from "./modules/insights.js";
 
 // ------------------------------------------------------------------ i18n
 // Event pages can restart and receive an event before init() runs, so every entry point awaits this.
@@ -43,6 +47,9 @@ async function processAll(startup = false) {
   if (s["snooze.enabled"]) await snooze.processDue().catch(console.error);
   if (s["sendLater.enabled"]) await sendLater.processDue({ startup }).catch(console.error);
   if (s["followUp.enabled"]) await followUp.processDue().catch(console.error);
+  if (s["cleanup.enabled"]) await cleanup.processDue().catch(console.error);
+  await smartNotify.flushQuietDigest().catch(console.error);
+  if (s["mute.enabled"]) await workflow.expireMuted().catch(console.error);
 }
 
 messenger.alarms.onAlarm.addListener(async (alarm) => {
@@ -61,21 +68,32 @@ messenger.messages.onNewMailReceived.addListener(async (folder, list) => {
   const messages = list?.messages || [];
   if (!messages.length) return;
   await ensureI18n();
-  await screener.onNewMail(folder, messages).catch(console.error);
-  await split.onNewMail(folder, messages).catch(console.error);
+  // Follow-ups and snoozes must see every reply, even in muted threads.
   await snooze.onNewMail(messages).catch(console.error);
   await followUp.onNewMail(messages).catch(console.error);
-  await smartNotify.onNewMail(folder, messages).catch(console.error);
+  const muted = new Set(await workflow.onNewMail(folder, messages).catch((e) => { console.error(e); return []; }));
+  const rest = messages.filter((m) => !muted.has(m.id));
+  if (!rest.length) return;
+  await screener.onNewMail(folder, rest).catch(console.error);
+  await split.onNewMail(folder, rest).catch(console.error);
+  await smartNotify.onNewMail(folder, rest).catch(console.error);
 });
 
 messenger.notifications.onClicked.addListener((id) => smartNotify.onClicked(id).catch(console.error));
 
-messenger.compose.onBeforeSend.addListener(async (tab, details) => { await ensureI18n(); return undoSend.onBeforeSend(tab, details); });
+messenger.compose.onBeforeSend.addListener(async (tab, details) => {
+  await ensureI18n();
+  const checked = await sendChecks.onBeforeSend(tab, details);
+  if (checked?.cancel) { undoSend.consumeBypass(tab.id); return checked; }
+  workflow.onBeforeSend(tab, details);
+  return undoSend.onBeforeSend(tab, details);
+});
 
 messenger.compose.onAfterSend.addListener(async (tab, sendInfo) => {
   await ensureI18n();
   await followUp.onAfterSend(tab, sendInfo).catch(console.error);
   await screener.onAfterSend(tab, sendInfo).catch(console.error);
+  await workflow.onAfterSend(tab, sendInfo).catch(console.error);
 });
 
 messenger.messageDisplay.onMessagesDisplayed.addListener(async (tab, displayed) => {
@@ -107,6 +125,15 @@ async function buildMenus() {
     }
     if (s["unsubscribe.enabled"] && s["menus.unsubscribe"]) add({ id: "tl-unsub", title: t("🚫 Unsubscribe from this sender"), contexts: ["message_list"] });
     if (s["ai.enabled"] && s["menus.ai"] && s["ai.feature.summarize"]) add({ id: "tl-ai-sum", title: t("✨ AI: summarize"), contexts: ["message_list"] });
+    if (s["quickSteps.enabled"] && s["menus.quickSteps"]) {
+      const steps = await workflow.listQuickSteps();
+      if (steps.length) {
+        add({ id: "tl-qs", title: t("⚡ Quick steps"), contexts: ["message_list"] });
+        for (const q of steps) add({ id: `tl-qs:${q.index}`, parentId: "tl-qs", title: `${q.icon} ${q.name}`, contexts: ["message_list"] });
+      }
+    }
+    if (s["mute.enabled"] && s["menus.mute"]) add({ id: "tl-mute", title: t("🔇 Mute thread"), contexts: ["message_list"] });
+    if (s["menus.cleanupSender"]) add({ id: "tl-cleanup-sender", title: t("🧹 Clean up sender"), contexts: ["message_list"] });
   }
   if (s["menus.toolsMenu"]) {
     add({ id: "tl-tools-dashboard", title: t("Thunder Lightning: dashboard"), contexts: ["tools_menu"] });
@@ -143,6 +170,9 @@ messenger.menus.onClicked.addListener(async (info, tab) => {
       return notify(t("Screener"), id.endsWith("allow") ? t("Sender approved") : t("Sender blocked"));
     }
     if (id === "tl-unsub") return openPage(`ui/dashboard/dashboard.html#subs:${msgs[0].id}`);
+    if (id.startsWith("tl-qs:")) return workflow.runQuickStep(Number(id.slice(6)), msgs);
+    if (id === "tl-mute") { const r = await workflow.muteMessages(msgs); return notify(t("Thread muted"), t("New replies will skip the inbox ({n} thread(s)).", { n: r.count })); }
+    if (id === "tl-cleanup-sender") { const r = await workflow.cleanupSender(msgs[0]); return notify(t("Clean up sender"), t("{n} message(s) from {email}", { n: r.count, email: r.email })); }
     if (id === "tl-ai-sum") return openPage(`ui/message/message.html?messageId=${msgs[0].id}&action=summarize&standalone=1`);
   } catch (e) {
     await notify(t("Error"), e.message || String(e));
@@ -260,6 +290,21 @@ const handlers = {
   "ai:composeReplace": ({ tabId, text }) => ai.replaceComposeEditable(tabId, text),
   "ai:replyWith": ({ messageId, text, replyType }) => ai.replyWith(messageId, text, replyType),
   "ai:test": async () => { try { return { ok: true, result: await ai.testProvider() } } catch (e) { return { ok: false, error: e.message || String(e) }; } },
+  // send checks
+  "checks:get": ({ token }) => sendChecks.getPending(token),
+  "checks:decide": ({ token, decision }) => sendChecks.decide(token, decision),
+  // quick steps, mute, clean up sender
+  "qs:list": () => workflow.listQuickSteps(),
+  "qs:run": async ({ index, ids }) => workflow.runQuickStep(index, ids ? await Promise.all(ids.map((i) => messenger.messages.get(i))) : await handlers["ctx:selected"]()),
+  "mute:selected": async () => workflow.muteMessages(await handlers["ctx:selected"]()),
+  "mute:list": () => workflow.listMuted(),
+  "mute:unmute": ({ key }) => workflow.unmute(key),
+  "cleanup:sender": async () => { const m = await handlers["ctx:selected"](); if (!m.length) throw new Error(t("Select a message")); return workflow.cleanupSender(m[0]); },
+  // auto-cleanup
+  "cleanup:run": ({ dryRun, rule }) => cleanup.run({ dryRun, onlyRule: rule ?? null }),
+  "cleanup:info": async () => ({ last: await cleanup.lastRun(), rules: cleanup.validRules((await getSettings())["cleanup.rules"]) }),
+  // insights
+  "insights:compute": () => insights.compute(),
   // commands
   "commands:list": () => messenger.commands.getAll(),
   "commands:update": ({ name, shortcut }) => messenger.commands.update({ name, shortcut }),

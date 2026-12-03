@@ -6,8 +6,8 @@ import { parseAddress, htmlToText } from "./util.js";
 import { classify, signals } from "./classifier.js";
 import { describe } from "./split.js";
 import { getScreener } from "./screener.js";
-import { getBodies, myAddresses, selectedMessages, activeMailTab } from "./tb.js";
-import { KINDS, triage, excerpt, initials, avatarColor, notificationText, groupText } from "./notify-core.js";
+import { getBodies, myAddresses, selectedMessages, activeMailTab, getState, setState } from "./tb.js";
+import { KINDS, triage, excerpt, initials, avatarColor, notificationText, groupText, isQuiet, breaksQuiet } from "./notify-core.js";
 import { tbPrefsAvailable, getTbPrefs, setTbPrefs, resetTbPrefs } from "./tbprefs.js";
 import { notificationSummary } from "./ai/index.js";
 
@@ -149,7 +149,7 @@ export async function onNewMail(folder, messages) {
   if (s["notify.inboxOnly"] && !(folder?.specialUse || []).includes("inbox")) return;
   const mine = await myAddresses();
   const screener = s["screener.enabled"] ? await getScreener() : null;
-  const items = [];
+  let items = [];
   for (const m of messages) {
     if (m.read || mine.has(parseAddress(m.author).email)) continue;
     try {
@@ -158,12 +158,46 @@ export async function onNewMail(folder, messages) {
     } catch (e) { console.warn("notify analyze", e); }
   }
   if (!items.length) return;
+  if (isQuiet(s)) {
+    const held = items.filter((i) => !breaksQuiet(i, s));
+    if (held.length) await holdForDigest(held);
+    items = items.filter((i) => breaksQuiet(i, s));
+    if (!items.length) return;
+  }
   if (items.length > s["notify.groupAbove"]) {
     const { title, message } = groupText(items, t);
     await messenger.notifications.create(`${PREFIX}group:${Date.now()}`, { type: "basic", iconUrl: appIcon(), title, message });
     return;
   }
   for (const item of items) await show(item, s).catch((e) => console.warn("notification failed", e));
+}
+
+// ------------------------------------------------------------------ quiet hours
+const QUIET_KEY = "notifyQuietHeld"; // { count, kinds: {kind: n}, senders: [] }
+
+async function holdForDigest(items) {
+  const cur = await getState(QUIET_KEY, { count: 0, kinds: {}, senders: [] });
+  cur.count += items.length;
+  for (const i of items) cur.kinds[i.kind] = (cur.kinds[i.kind] || 0) + 1;
+  cur.senders = [...new Set([...cur.senders, ...items.map((i) => i.fromName || i.fromEmail)])].slice(0, 20);
+  await setState(QUIET_KEY, cur);
+}
+
+/** From the background tick: once the quiet hours are over, show one summary of what was held. */
+export async function flushQuietDigest(now = new Date()) {
+  const s = await getSettings();
+  const held = await getState(QUIET_KEY, null);
+  if (!held || !held.count) return false;
+  if (s["notify.enabled"] && s["notify.quiet.enabled"] && isQuiet(s, now)) return false;
+  await setState(QUIET_KEY, { count: 0, kinds: {}, senders: [] });
+  if (!s["notify.enabled"] || !s["notify.quiet.digest"] || !s["general.notifications"]) return false;
+  const parts = Object.keys(KINDS).filter((k) => held.kinds[k]).map((k) => `${KINDS[k].icon} ${held.kinds[k]} ${t(KINDS[k].label)}`);
+  await messenger.notifications.create(`${PREFIX}group:quiet${Date.now()}`, {
+    type: "basic", iconUrl: appIcon(),
+    title: t("While you were in quiet hours: {n} new messages", { n: held.count }),
+    message: [parts.join(" · "), held.senders.slice(0, 5).join(", ")].filter(Boolean).join("\n").slice(0, 500)
+  });
+  return true;
 }
 
 /** Clicking one of our notifications opens the message (or the mail tab for a group). */

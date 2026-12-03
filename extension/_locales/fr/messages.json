@@ -1,0 +1,32 @@
+{
+  "extName": {
+    "message": "Thunder Lightning"
+  },
+  "extDescription": {
+    "message": "Report, envoi différé, annulation d’envoi, vérifications avant envoi, étapes rapides, mise en sourdine des conversations, nettoyage automatique, rappels de relance, boîte de réception divisée, filtre d’expéditeurs, désabonnement en un clic, détection des traqueurs, modèles de texte, statistiques, palette de commandes et assistant IA (Claude, Apple Intelligence ou Ollama). Entièrement configurable."
+  },
+  "actionTitle": {
+    "message": "Thunder Lightning (palette de commandes)"
+  },
+  "composeActionTitle": {
+    "message": "Thunder Lightning : envoi différé, relance, modèles de texte et IA"
+  },
+  "cmdPalette": {
+    "message": "Ouvrir la palette de commandes"
+  },
+  "cmdCompose": {
+    "message": "Ouvrir le panneau de rédaction (envoi différé, modèles de texte, IA)"
+  },
+  "cmdMessage": {
+    "message": "Ouvrir le panneau du message (résumé, traqueurs, désabonnement)"
+  },
+  "cmdSnooze": {
+    "message": "Reporter les messages sélectionnés…"
+  },
+  "cmdSummarize": {
+    "message": "Résumer le message sélectionné avec l’IA"
+  },
+  "cmdDashboard": {
+    "message": "Ouvrir le tableau de bord"
+  }
+}

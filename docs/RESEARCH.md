@@ -71,3 +71,26 @@ Also included: a **dashboard** with tabs for snoozed, scheduled, follow-up, subs
 - "Confirm before sending content to the cloud" is on by default.
 - By default, if a message is over the AI's character limit, you get a warning instead of a silent truncation.
 - The API key is stored in the Thunderbird profile's `storage.local`.
+
+## 5. Second review (3 December 2026)
+
+Thunderbird 160.0 (10 Nov 2026) is the current release, and 153.x is the ESR. The desktop roadmap (updated 22 Oct 2026) still lists the conversation view as planned (it depends on the Panorama database) and JMAP for 2027. It mentions no snooze, outgoing checks, macros or mute thread. The add-on APIs added since 140 make several extension features cheaper: `messages.getHeaders` (147), `compose.onAfterSend` details (147), `sortType` in `messages.list` (148), declarative message display and compose scripts (151), and `messages.saveMessage`/`sendMessage` (153). Thunder Lightning still supports 128, so it uses these APIs only when they exist.
+
+Sources: <https://www.thunderbird.net/en-US/thunderbird/160.0/releasenotes/>, <https://roadmaps.thunderbird.net/en-US/desktop>, and the changelogs at <https://webextension-api.thunderbird.net/en/mv3/>.
+
+What the leading clients added, and what this release adds in response:
+
+| Gap | Clients | Thunder Lightning module |
+|---|---|---|
+| Outgoing checks (forgotten attachment, external or too many recipients, empty subject) | Outlook MailTips, Gmail | **Send checks** (`compose.onBeforeSend`, `compose.listAttachments`) |
+| One-click macros | Outlook Quick Steps, Missive | **Quick steps** |
+| Mute / ignore conversation | Gmail, Outlook (Ignore), Apple Mail, Spark | **Mute thread** (References / In-Reply-To) |
+| Send & archive / mark done | Gmail, Superhuman, Spark, Mimestream | **Send and archive** (`relatedMessageId` + `onAfterSend`) |
+| Sweep / bulk clean-up | Outlook Sweep, Superhuman, Spark | **Auto-cleanup** rules and **Clean up sender** |
+| Quiet hours and notification digest | Gmail, Outlook, Spark, HEY | **Quiet hours** in smart notifications |
+| Email analytics | Viva Insights for Outlook, Superhuman | **Insights** tab in the dashboard |
+| Localized UI | All of them | **11 interface languages** |
+
+Considered for later: AI auto-labels with auto-archive (Superhuman Auto Labels, Gmail AI Inbox, Shortwave), "ask your inbox" questions answered with AI, a sender sidebar, and a keyboard triage mode that shows one message at a time.
+
+Optimizations in this release: short-lived LRU caches for message headers and bodies, plus a cache of the user's own addresses. Each new message is read once instead of once per module. Language dictionaries are loaded on demand, so a page loads only the language in use.

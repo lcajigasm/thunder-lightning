@@ -1,0 +1,32 @@
+{
+  "extName": {
+    "message": "Thunder Lightning"
+  },
+  "extDescription": {
+    "message": "Posticipa, invia più tardi, annulla invio, controlli prima dell’invio, azioni rapide, silenzia conversazioni, pulizia automatica, promemoria di risposta, posta in arrivo suddivisa, filtro dei mittenti, annullamento dell’iscrizione con un clic, rilevamento dei tracker, frammenti di testo, statistiche, tavolozza dei comandi e un assistente IA (Claude, Apple Intelligence od Ollama). Completamente configurabile."
+  },
+  "actionTitle": {
+    "message": "Thunder Lightning (tavolozza dei comandi)"
+  },
+  "composeActionTitle": {
+    "message": "Thunder Lightning: invia più tardi, promemoria, frammenti di testo e IA"
+  },
+  "cmdPalette": {
+    "message": "Apri la tavolozza dei comandi"
+  },
+  "cmdCompose": {
+    "message": "Apri il pannello di composizione (invia più tardi, frammenti di testo, IA)"
+  },
+  "cmdMessage": {
+    "message": "Apri il pannello del messaggio (riassunto, tracker, annulla iscrizione)"
+  },
+  "cmdSnooze": {
+    "message": "Posticipa i messaggi selezionati…"
+  },
+  "cmdSummarize": {
+    "message": "Riassumi il messaggio selezionato con l’IA"
+  },
+  "cmdDashboard": {
+    "message": "Apri la dashboard"
+  }
+}

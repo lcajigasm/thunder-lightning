@@ -4,6 +4,7 @@ import { resolveWhen, formatWhen, uid } from "./util.js";
 import { timeConfig } from "./snooze.js";
 import { log, notify, getState, updateState, findByHeaderMessageId } from "./tb.js";
 import { bypassUndo } from "./undoSend.js";
+import { bypassChecks } from "./sendChecks.js";
 import { registerFollowUp } from "./followUp.js";
 
 const KEY = "scheduled";
@@ -93,6 +94,7 @@ export async function sendNow(id, { missedCheck = false } = {}) {
     const headers = (details.customHeaders || []).filter((h) => h.name.toLowerCase() !== "x-tl-send-at");
     await messenger.compose.setComposeDetails(tab.id, { customHeaders: headers });
     if (!s["sendLater.respectUndoSend"]) bypassUndo(tab.id);
+    if (s["sendChecks.skipScheduled"]) bypassChecks(tab.id);
     const res = await messenger.compose.sendMessage(tab.id, { mode: "sendNow" });
     // Thunderbird normally removes the draft after sending an edited draft; make sure.
     const leftover = await findByHeaderMessageId(item.headerMessageId, item.draftFolderId).catch(() => null);

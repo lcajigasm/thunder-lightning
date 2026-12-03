@@ -1,10 +1,28 @@
 // Tiny gettext-style i18n. Source strings are written in English in the code; other languages
-// are dictionaries keyed by the exact English string (see ./i18n/). Missing keys fall back to English.
-import ES from "./i18n/es.js";
+// are dictionaries keyed by the exact English string (see ./i18n/<lang>.js). Missing keys fall
+// back to English. Only the dictionary of the language in use is loaded.
 
-const DICTS = { es: ES };
-export const LANGUAGES = ["en", "es"];
-let lang = detect();
+// Dictionaries are loaded on demand so each page parses one language, not all of them.
+const LOADERS = {
+  es: () => import("./i18n/es.js"),
+  fr: () => import("./i18n/fr.js"),
+  de: () => import("./i18n/de.js"),
+  it: () => import("./i18n/it.js"),
+  pt: () => import("./i18n/pt.js"),
+  nl: () => import("./i18n/nl.js"),
+  pl: () => import("./i18n/pl.js"),
+  ru: () => import("./i18n/ru.js"),
+  ja: () => import("./i18n/ja.js"),
+  zh: () => import("./i18n/zh.js")
+};
+export const LANGUAGES = ["en", ...Object.keys(LOADERS)];
+const LOCALES = {
+  en: "en-US", es: "es-ES", fr: "fr-FR", de: "de-DE", it: "it-IT", pt: "pt-BR", nl: "nl-NL", pl: "pl-PL",
+  ru: "ru-RU", ja: "ja-JP", zh: "zh-CN"
+};
+
+const DICTS = {};
+let lang = "en";
 
 function uiLanguage() {
   try { return globalThis.messenger?.i18n?.getUILanguage?.() || globalThis.navigator?.language || "en"; }
@@ -16,11 +34,23 @@ function detect(pref = "auto") {
   return LANGUAGES.includes(code) ? code : "en";
 }
 
-/** pref: "auto" | "en" | "es" */
-export function setLanguage(pref) { lang = detect(pref); return lang; }
+/** Load a language's dictionary (no-op for English or when already loaded). */
+export async function loadLanguage(code) {
+  if (code === "en" || DICTS[code] || !LOADERS[code]) return DICTS[code] || null;
+  try { DICTS[code] = (await LOADERS[code]()).default; }
+  catch (e) { console.warn("i18n: cannot load", code, e); DICTS[code] = {}; }
+  return DICTS[code];
+}
+
+/**
+ * pref: "auto" or a language code. Switching is immediate for a dictionary that is already
+ * loaded; otherwise strings stay in English until setLanguageAsync()/initI18n() finishes.
+ */
+export function setLanguage(pref) { lang = detect(pref); if (!DICTS[lang]) loadLanguage(lang); return lang; }
+export async function setLanguageAsync(pref) { const code = detect(pref); await loadLanguage(code); lang = code; return lang; }
 export function getLanguage() { return lang; }
 /** BCP-47 locale for Intl date/number formatting. */
-export function locale() { return lang === "es" ? "es-ES" : "en-US"; }
+export function locale() { return LOCALES[lang] || "en-US"; }
 
 /** Translate an English source string; {name} placeholders are filled from vars. */
 export function t(en, vars) {
@@ -33,8 +63,8 @@ export function t(en, vars) {
 export async function initI18n() {
   try {
     const stored = (await messenger.storage.local.get("settings")).settings || {};
-    return setLanguage(stored["general.language"] || "auto");
-  } catch { return setLanguage("auto"); }
+    return await setLanguageAsync(stored["general.language"] || "auto");
+  } catch { return setLanguageAsync("auto"); }
 }
 
 const ATTRS = ["placeholder", "title", "aria-label", "label", "alt"];

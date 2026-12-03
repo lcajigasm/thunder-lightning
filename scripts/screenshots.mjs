@@ -9,6 +9,11 @@ import { join } from "node:path";
 
 const arg = (name, def) => (process.argv.find((a) => a.startsWith(`--${name}=`)) || "").split("=")[1] || def;
 const LANG = arg("lang", "en");
+const LOCALES = { en: "en-US", es: "es-ES", fr: "fr-FR", de: "de-DE", it: "it-IT", pt: "pt-BR", nl: "nl-NL", pl: "pl-PL", ru: "ru-RU", ja: "ja-JP", zh: "zh-CN" };
+const LOCALE = LOCALES[LANG] || "en-US";
+// The palette screenshot filters by the word for "Snooze" in the screenshot's language.
+const DICT = LANG === "en" ? {} : (await import(`../extension/modules/i18n/${LANG}.js`)).default;
+const SEARCH = String(DICT.Snooze || "snooze").toLowerCase().split(/\s+/)[0];
 const CHROME = arg("chrome", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome");
 const ROOT = new URL("..", import.meta.url).pathname;
 const OUT = join(ROOT, "docs", "screenshots");
@@ -16,13 +21,14 @@ const PORT = 8766, DEBUG = 9333;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const SHOTS = [
-  { name: "command-palette", page: "popup", w: 560, h: 445, run: `const q=document.getElementById("q"); q.value=${JSON.stringify(LANG === "es" ? "posponer" : "snooze")}; q.dispatchEvent(new Event("input",{bubbles:true}));` },
+  { name: "command-palette", page: "popup", w: 560, h: 445, run: `const q=document.getElementById("q"); q.value=${JSON.stringify(SEARCH)}; q.dispatchEvent(new Event("input",{bubbles:true}));` },
   { name: "options", page: "options", w: 1280, h: 860, run: `document.getElementById("sec-general").scrollIntoView();` },
   { name: "packs", page: "options", w: 1280, h: 860 },
   { name: "thunderbird-settings", page: "options", w: 1280, h: 860, run: `document.getElementById("sec-thunderbird").scrollIntoView();` },
   { name: "compose", page: "compose", w: 560, h: 540 },
   { name: "message-ai-summary", page: "message", w: 600, h: 700, query: "&action=summarize" },
   { name: "dashboard", page: "dashboard", w: 1200, h: 400 },
+  { name: "insights", page: "dashboard", w: 1200, h: 900, hash: "#insights" },
   { name: "undo-send", page: "undo", w: 480, h: 125 },
 ];
 
@@ -44,7 +50,7 @@ async function cdp(wsUrl) {
 
 const server = spawn("python3", ["-m", "http.server", String(PORT), "--bind", "127.0.0.1"], { cwd: ROOT, stdio: "ignore" });
 const profile = mkdtempSync(join(tmpdir(), "tl-shots-"));
-const chrome = spawn(CHROME, ["--headless=new", `--remote-debugging-port=${DEBUG}`, `--user-data-dir=${profile}`, "--hide-scrollbars", "--force-color-profile=srgb", "--no-first-run", `--lang=${LANG === "es" ? "es-ES" : "en-US"}`, "about:blank"], { stdio: "ignore", env: { ...process.env, LANG: LANG === "es" ? "es_ES.UTF-8" : "en_US.UTF-8" } });
+const chrome = spawn(CHROME, ["--headless=new", `--remote-debugging-port=${DEBUG}`, `--user-data-dir=${profile}`, "--hide-scrollbars", "--force-color-profile=srgb", "--no-first-run", `--lang=${LOCALE}`, "about:blank"], { stdio: "ignore", env: { ...process.env, LANG: `${LOCALE.replace("-", "_")}.UTF-8` } });
 
 try {
   let version;
@@ -54,7 +60,7 @@ try {
   const c = await cdp(target.webSocketDebuggerUrl);
   await c.send("Page.enable");
   await c.send("Runtime.enable");
-  await c.send("Emulation.setLocaleOverride", { locale: LANG === "es" ? "es-ES" : "en-US" });
+  await c.send("Emulation.setLocaleOverride", { locale: LOCALE });
   await c.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: arg("theme", "light") }] });
   // English goes to docs/screenshots/, other languages to docs/screenshots/<lang>/
   const DIR = LANG === "en" ? OUT : join(OUT, LANG);
@@ -63,8 +69,8 @@ try {
   for (const s of SHOTS.filter((x) => !only.length || only.includes(x.name))) {
     await c.send("Emulation.setDeviceMetricsOverride", { width: s.w, height: s.h, deviceScaleFactor: 2, mobile: false });
     const loaded = c.once("Page.loadEventFired");
-    await c.send("Page.navigate", { url: `http://127.0.0.1:${PORT}/tests/preview/index.html?page=${s.page}${LANG === "en" ? "" : `&lang=${LANG}`}&shot=1${s.query || ""}` });
-    await loaded;
+    await c.send("Page.navigate", { url: `http://127.0.0.1:${PORT}/tests/preview/index.html?page=${s.page}${LANG === "en" ? "" : `&lang=${LANG}`}&shot=1&n=${s.name}${s.query || ""}${s.hash || ""}` });
+    await Promise.race([loaded, sleep(15000)]); // never hang on a missing load event
     await sleep(1500);
     // Native date pickers follow the OS locale, not --lang; show a value instead of the placeholder.
     await c.send("Runtime.evaluate", { expression: `document.querySelectorAll('input[type=datetime-local]').forEach((i) => { i.value = "2026-12-15T09:00"; })` });

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thunder Lightning</title>
+<meta name="description" content="为 Thunderbird 带来推迟、定时发送、撤销发送、发送检查、快速步骤、会话静音、自动清理、跟进提醒、分栏收件箱、筛选器、一键退订、跟踪器检测、片段、数据洞察、命令面板和 AI。">
+<link rel="alternate" hreflang="en" href="https://lcajigasm.github.io/thunder-lightning/">
+<link rel="alternate" hreflang="es" href="https://lcajigasm.github.io/thunder-lightning/es/">
+<link rel="alternate" hreflang="fr" href="https://lcajigasm.github.io/thunder-lightning/fr/">
+<link rel="alternate" hreflang="de" href="https://lcajigasm.github.io/thunder-lightning/de/">
+<link rel="alternate" hreflang="it" href="https://lcajigasm.github.io/thunder-lightning/it/">
+<link rel="alternate" hreflang="pt" href="https://lcajigasm.github.io/thunder-lightning/pt/">
+<link rel="alternate" hreflang="nl" href="https://lcajigasm.github.io/thunder-lightning/nl/">
+<link rel="alternate" hreflang="pl" href="https://lcajigasm.github.io/thunder-lightning/pl/">
+<link rel="alternate" hreflang="ru" href="https://lcajigasm.github.io/thunder-lightning/ru/">
+<link rel="alternate" hreflang="ja" href="https://lcajigasm.github.io/thunder-lightning/ja/">
+<link rel="alternate" hreflang="zh" href="https://lcajigasm.github.io/thunder-lightning/zh/">
+<link rel="alternate" hreflang="x-default" href="https://lcajigasm.github.io/thunder-lightning/">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<style>
+:root {
+  --bg: #f7f8fb; --card: #ffffff; --fg: #1d2129; --muted: #5f6673; --border: #e2e5eb;
+  --accent: #4c6ef5; --accent2: #7048e8; --yellow: #fab005;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #14161b; --card: #1d2027; --fg: #e9ebf0; --muted: #a0a7b4; --border: #2d313a; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 var(--font); }
+a { color: var(--accent); }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+header { padding: 72px 0 48px; text-align: center; }
+header img { width: 96px; height: 96px; }
+h1 { font-size: clamp(34px, 6vw, 54px); margin: 12px 0 4px; letter-spacing: -0.02em; }
+.tag { font-size: clamp(17px, 2.4vw, 21px); color: var(--muted); max-width: 680px; margin: 0 auto 28px; }
+.btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.btn { display: inline-block; padding: 11px 20px; border-radius: 10px; text-decoration: none; font-weight: 600; border: 1px solid var(--border); color: var(--fg); background: var(--card); }
+.btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; border: 0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; padding: 24px 0 48px; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+.card h3 { margin: 0 0 6px; font-size: 17px; }
+.card p { margin: 0; color: var(--muted); font-size: 15px; }
+.ico { font-size: 24px; }
+section h2 { font-size: 26px; margin: 8px 0 4px; }
+.note { background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--yellow); border-radius: 10px; padding: 16px 20px; margin: 0 0 48px; }
+kbd { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--bg); border: 1px solid var(--border); border-radius: 5px; padding: 1px 6px; }
+pre { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; overflow-x: auto; font-size: 14px; }
+.shots-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.shots-head h2 { margin: 0; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--card); }
+.seg button { font: inherit; font-size: 14px; padding: 7px 14px; border: 0; background: transparent; color: var(--muted); cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--border); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; padding: 8px 0 40px; align-items: start; }
+.shots img { width: 100%; height: auto; border: 1px solid var(--border); border-radius: 12px; background: #fff; display: block; }
+.wide { grid-column: 1 / -1; }
+.langs { display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: center; padding: 14px 20px 0; font-size: 14px; }
+.langs a { color: var(--muted); text-decoration: none; }
+.langs a[aria-current="page"] { color: var(--fg); font-weight: 600; }
+.langs a:hover { color: var(--accent); }
+.new { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #fff; background: var(--accent2); border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: 2px; }
+footer { color: var(--muted); font-size: 14px; text-align: center; padding: 32px 0 48px; border-top: 1px solid var(--border); }
+</style>
+</head>
+<body>
+<nav class="langs" aria-label="语言">
+  <a href="../" hreflang="en" lang="en">English</a>
+  <a href="../es/" hreflang="es" lang="es">Español</a>
+  <a href="../fr/" hreflang="fr" lang="fr">Français</a>
+  <a href="../de/" hreflang="de" lang="de">Deutsch</a>
+  <a href="../it/" hreflang="it" lang="it">Italiano</a>
+  <a href="../pt/" hreflang="pt" lang="pt">Português</a>
+  <a href="../nl/" hreflang="nl" lang="nl">Nederlands</a>
+  <a href="../pl/" hreflang="pl" lang="pl">Polski</a>
+  <a href="../ru/" hreflang="ru" lang="ru">Русский</a>
+  <a href="../ja/" hreflang="ja" lang="ja">日本語</a>
+  <a href="./" hreflang="zh" lang="zh" aria-current="page">简体中文</a>
+</nav>
+<header class="wrap">
+  <img src="../icon.svg" alt="">
+  <h1>Thunder Lightning</h1>
+  <p class="tag">现代邮件客户端的精华，尽在 Thunderbird。只开启您想要的功能，并对每项功能进行详细配置。</p>
+  <div class="btns">
+    <a class="btn primary" href="https://github.com/lcajigasm/thunder-lightning/releases/latest">下载 .xpi</a>
+    <a class="btn" href="https://github.com/lcajigasm/thunder-lightning">GitHub 源代码</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section aria-labelledby="shots-title">
+    <div class="shots-head">
+      <h2 id="shots-title">截图</h2>
+    </div>
+    <div class="shots">
+      <img src="../screenshots/zh/command-palette.png" alt="筛选推迟操作的命令面板" width="560" height="445">
+      <img src="../screenshots/zh/message-ai-summary.png" alt="包含 AI 摘要、推迟、退订和跟踪器报告的邮件面板" width="600" height="700">
+      <img src="../screenshots/zh/compose.png" alt="包含定时发送、跟进提醒、片段和 AI 写作工具的撰写面板" width="560" height="540">
+      <img class="wide" src="../screenshots/zh/packs.png" alt="让 Thunderbird 像 Gmail、Outlook、Apple Mail、HEY、Spark 等一样工作的预设包" width="1280" height="860">
+      <img class="wide" src="../screenshots/zh/options.png" alt="选项页面：每项功能都可以关闭并进行配置" width="1280" height="860">
+      <img class="wide" src="../screenshots/zh/insights.png" alt="数据洞察：邮件数量、最忙时段、分类、主要发件人和回复时间" width="1200" height="900">
+      <img class="wide" src="../screenshots/zh/dashboard.png" alt="列出已推迟邮件的仪表板" width="1200" height="400">
+    </div>
+  </section>
+
+  <section>
+    <h2>功能</h2>
+    <div class="grid">
+      <div class="card"><div class="ico">⌨️</div><h3>命令面板</h3><p>按 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd>，模糊搜索任意操作。</p></div>
+      <div class="card"><div class="ico">⏰</div><h3>推迟</h3><p>“明天 9:30”、“周五”、“3 天后”。如果有人回复，邮件会提前回来。</p></div>
+      <div class="card"><div class="ico">📤</div><h3>定时发送</h3><p>现在写好，在合适的时间发送。Thunderbird 关闭期间错过的发送也会得到处理。</p></div>
+      <div class="card"><div class="ico">↩️</div><h3>撤销发送</h3><p>可配置的倒计时，让您有机会改变主意。</p></div>
+      <div class="card"><div class="ico">⚠️</div><h3>发送检查 <span class="new">新</span></h3><p>在邮件发出前发现遗漏的附件、空主题、外部收件人或收件人过多以及遗留的占位符。</p></div>
+      <div class="card"><div class="ico">⚡</div><h3>快速步骤 <span class="new">新</span></h3><p>一次点击即可执行多个操作：标记已读、添加标签、移动、归档、推迟、使用模板回复或转发。</p></div>
+      <div class="card"><div class="ico">🔇</div><h3>会话静音 <span class="new">新</span></h3><p>嘈杂的会话不再进入收件箱；新回复一到就会被归档。</p></div>
+      <div class="card"><div class="ico">🧹</div><h3>自动清理 <span class="new">新</span></h3><p>规则会自动归档旧的新闻简报、将通知或收据标为已读，“清理发件人”可一次清空某个发件人的邮件。“发送并归档”只需打开一个开关。</p></div>
+      <div class="card"><div class="ico">📊</div><h3>数据洞察 <span class="new">新</span></h3><p>每日邮件量、最忙时段、分类、主要发件人和您的回复时间，均在您的电脑上计算。</p></div>
+      <div class="card"><div class="ico">🔔</div><h3>跟进提醒</h3><p>无人回复时提醒您，并为您起草好催办邮件。</p></div>
+      <div class="card"><div class="ico">🗂️</div><h3>分栏收件箱</h3><p>重要、新闻简报、通知、收据以及您自己基于规则的分类。</p></div>
+      <div class="card"><div class="ico">🛡️</div><h3>筛选器</h3><p>首次来信的发件人需等待您的批准。</p></div>
+      <div class="card"><div class="ico">🚫</div><h3>一键退订</h3><p>通过 RFC 8058、mailto 或网页退订，并在一个仪表板中查看所有订阅。</p></div>
+      <div class="card"><div class="ico">🕵️</div><h3>跟踪器检测</h3><p>发现跟踪像素和跟踪链接。</p></div>
+      <div class="card"><div class="ico">🧩</div><h3>片段</h3><p>带变量、相对日期和填写字段的模板。</p></div>
+      <div class="card"><div class="ico">✨</div><h3>AI 助手</h3><p>使用 Claude、Apple Intelligence（在您的 Mac 上）或 Ollama 来总结、建议回复、起草、校对、更改语气和翻译。</p></div>
+      <div class="card"><div class="ico">🔔</div><h3>智能通知</h3><p>直接在提醒中看到是谁来信、是否需要您关注还是只是新闻简报，以及内容大意。免打扰时段会将提醒暂缓到您回来为止。</p></div>
+      <div class="card"><div class="ico">🎛️</div><h3>预设包</h3><p>一键让 Thunderbird 像 Gmail、Outlook、Apple Mail、HEY、Spark 或 Superhuman 一样工作，可预览并撤销。</p></div>
+      <div class="card"><div class="ico">🐦</div><h3>Thunderbird 设置</h3><p>Thunderbird 自身的布局、阅读、撰写、提醒、隐私、垃圾邮件和归档选项，集中在一个页面中。</p></div>
+      <div class="card"><div class="ico">⚙️</div><h3>可详细配置</h3><p>约 300 项设置，包括 Thunderbird 自身的设置：预设、提示词、规则、宏、快捷键、导入和导出。</p></div>
+      <div class="card"><div class="ico">🌍</div><h3>11 种语言 <span class="new">新</span></h3><p>English, Español, Français, Deutsch, Italiano, Português, Nederlands, Polski, Русский, 日本語 and 简体中文.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>安装</h2>
+    <p>下载 <code>.xpi</code>，然后在 Thunderbird 中依次打开 <em>附加组件和主题</em> → ⚙️ → <em>从文件安装附加组件…</em>。需要 Thunderbird 128 或更高版本。</p>
+    <p>要在 Mac 上使用 Apple Intelligence，请从仓库安装本机辅助程序：</p>
+    <pre>sh native/apple-intelligence/install.sh</pre>
+    <div class="note"><strong>隐私。</strong>一切都在本地运行，没有遥测。AI 默认关闭。只有当您启用云端提供商时，邮件内容才会离开您的电脑，即便如此也会先请您确认。<a href="https://github.com/lcajigasm/thunder-lightning/blob/main/PRIVACY.md">隐私政策</a>。</div>
+  </section>
+</main>
+
+<footer class="wrap">Thunder Lightning · MPL-2.0 许可证 · 与 Mozilla 或 MZLA Technologies 无关联。</footer>
+</body>
+</html>

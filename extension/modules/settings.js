@@ -1,9 +1,18 @@
 import { DEFAULTS, flattenSchema } from "./settings-schema.js";
 import { getLanguage } from "./i18n.js";
-import ES_DEFAULTS from "./i18n/es-defaults.js";
 
-// Localized values for user-visible data defaults (folder/tag names, sample snippets…).
-const LOCALE_DEFAULTS = { es: ES_DEFAULTS };
+// Localized values for user-visible data defaults (folder/tag names, sample snippets…), one
+// file per language. Loaded only on first install. (Static paths: AMO's linter rejects dynamic imports.)
+const LOCALE_DEFAULTS = {
+  es: () => import("./i18n/es-defaults.js"), fr: () => import("./i18n/fr-defaults.js"),
+  de: () => import("./i18n/de-defaults.js"), it: () => import("./i18n/it-defaults.js"),
+  pt: () => import("./i18n/pt-defaults.js"), nl: () => import("./i18n/nl-defaults.js"),
+  pl: () => import("./i18n/pl-defaults.js"), ru: () => import("./i18n/ru-defaults.js"),
+  ja: () => import("./i18n/ja-defaults.js"), zh: () => import("./i18n/zh-defaults.js")
+};
+async function localeDefaults(lang) {
+  try { return LOCALE_DEFAULTS[lang] ? (await LOCALE_DEFAULTS[lang]()).default : null; } catch { return null; }
+}
 
 const STORAGE_KEY = "settings";
 let cache = null;
@@ -77,7 +86,8 @@ export async function resetSettings(keys = null) {
  * On first install, store the localized data defaults for the current language, only for keys the
  * user has not stored yet. Returns the values applied.
  */
-export async function applyLocaleDefaults(lang = getLanguage(), values = LOCALE_DEFAULTS[lang]) {
+export async function applyLocaleDefaults(lang = getLanguage(), values) {
+  values ??= await localeDefaults(lang);
   if (!values) return {};
   const stored = (await messenger.storage.local.get(STORAGE_KEY))[STORAGE_KEY] || {};
   const patch = {};
