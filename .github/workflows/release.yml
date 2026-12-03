@@ -1,0 +1,73 @@
+# Builds the .xpi and the reviewer source archive for every GitHub release and attaches them.
+# The release tag must match extension/manifest.json's version (v1.3.0 or 1.3.0).
+# To rebuild the files of an existing release, run it by hand from the Actions tab with its tag.
+name: Release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to build and attach the files to (e.g. v1.3.0)
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.event.release.tag_name || inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Check the tag matches the add-on version
+        run: |
+          VERSION=$(node -p "require('./extension/manifest.json').version")
+          PKG=$(node -p "require('./package.json').version")
+          if [ "${TAG#v}" != "$VERSION" ]; then
+            echo "::error::Tag $TAG doesn't match extension/manifest.json version $VERSION"
+            exit 1
+          fi
+          if [ "$PKG" != "$VERSION" ]; then
+            echo "::error::package.json version $PKG doesn't match extension/manifest.json version $VERSION"
+            exit 1
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build (vendor bundle, tests, .xpi and source zip)
+        run: npm run build
+
+      - name: Check the bundled SDK is reproducible
+        run: git diff --exit-code -- extension/vendor/
+
+      - name: Attach the files to the release
+        run: |
+          gh release upload "$TAG" \
+            "dist/thunder-lightning-$VERSION.xpi" \
+            "dist/thunder-lightning-$VERSION-source.zip" \
+            --clobber
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: thunder-lightning-${{ env.VERSION }}
+          path: dist/
