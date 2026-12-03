@@ -7,7 +7,7 @@
   "type": "module",
   "scripts": {
     "build:vendor": "esbuild scripts/vendor-entry.js --bundle --format=esm --platform=browser --target=firefox128 --legal-comments=inline --outfile=extension/vendor/anthropic.mjs",
-    "test": "node --test tests/",
+    "test": "node --test \"tests/*.test.js\"",
     "lint": "node scripts/lint.mjs",
     "build": "npm run build:vendor && npm test && sh scripts/package.sh"
   },
