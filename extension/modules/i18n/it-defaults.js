@@ -7,6 +7,7 @@ export default {
   "followUp.tagName": "Senza risposta",
   "followUp.nudgeText": "Ciao {{to.firstName}},\n\nti scrivo per riprendere questo messaggio. Hai avuto modo di dargli un'occhiata?\n\nGrazie,\n{{me.firstName}}",
   "split.cat.important.name": "Importanti",
+  "split.cat.newsletters.name": "Newsletter",
   "split.cat.notifications.name": "Notifiche",
   "split.cat.receipts.name": "Ricevute",
   "split.cat.calendar.name": "Calendario",

@@ -399,7 +399,7 @@ export default {
   "Maximum retries": "Máximo de tentativas",
   "Maximum size (px) for an image to count as a pixel": "Tamanho máximo (px) para uma imagem contar como pixel",
   "Maximum thread messages": "Máximo de mensagens da conversa",
-  "Median reply time": "Tempo médio de resposta",
+  "Median reply time": "Tempo mediano de resposta",
   "Medium": "Médio",
   "Medium (3-5 bullets)": "Médio (3 a 5 tópicos)",
   "Menus and toolbar": "Menus e barra de ferramentas",

@@ -7,6 +7,7 @@ export default {
   "followUp.tagName": "返信なし",
   "followUp.nudgeText": "{{to.firstName}} さん\n\nお世話になっております。先日のメッセージの件でご連絡いたしました。ご確認いただけましたでしょうか。\n\nよろしくお願いいたします。\n{{me.firstName}}",
   "split.cat.important.name": "重要",
+  "split.cat.newsletters.name": "ニュースレター",
   "split.cat.notifications.name": "通知",
   "split.cat.receipts.name": "領収書",
   "split.cat.calendar.name": "カレンダー",

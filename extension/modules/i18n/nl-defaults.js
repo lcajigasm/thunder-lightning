@@ -7,6 +7,7 @@ export default {
   "followUp.tagName": "Geen antwoord",
   "followUp.nudgeText": "Hallo {{to.firstName}},\n\nIk kom even terug op mijn bericht. Heb je al de gelegenheid gehad om ernaar te kijken?\n\nBedankt,\n{{me.firstName}}",
   "split.cat.important.name": "Belangrijk",
+  "split.cat.newsletters.name": "Nieuwsbrieven",
   "split.cat.notifications.name": "Meldingen",
   "split.cat.receipts.name": "Bonnen",
   "split.cat.calendar.name": "Agenda",

@@ -7,6 +7,7 @@ export default {
   "followUp.tagName": "Без ответа",
   "followUp.nudgeText": "Здравствуйте, {{to.firstName}}!\n\nВозвращаюсь к своему письму. Удалось ли вам с ним ознакомиться?\n\nСпасибо,\n{{me.firstName}}",
   "split.cat.important.name": "Важное",
+  "split.cat.newsletters.name": "Рассылки",
   "split.cat.notifications.name": "Уведомления",
   "split.cat.receipts.name": "Квитанции",
   "split.cat.calendar.name": "Календарь",

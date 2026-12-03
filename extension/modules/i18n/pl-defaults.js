@@ -7,6 +7,7 @@ export default {
   "followUp.tagName": "Bez odpowiedzi",
   "followUp.nudgeText": "Dzień dobry {{to.firstName}},\n\nwracam do tej wiadomości. Czy udało się Pani/Panu ją przejrzeć?\n\nPozdrawiam,\n{{me.firstName}}",
   "split.cat.important.name": "Ważne",
+  "split.cat.newsletters.name": "Newslettery",
   "split.cat.notifications.name": "Powiadomienia",
   "split.cat.receipts.name": "Rachunki",
   "split.cat.calendar.name": "Kalendarz",

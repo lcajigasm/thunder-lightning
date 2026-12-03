@@ -7,6 +7,7 @@ export default {
   "followUp.tagName": "Keine Antwort",
   "followUp.nudgeText": "Guten Tag {{to.firstName}},\n\nich möchte noch einmal auf meine Nachricht zurückkommen. Hatten Sie schon Gelegenheit, sie anzusehen?\n\nVielen Dank\n{{me.firstName}}",
   "split.cat.important.name": "Wichtig",
+  "split.cat.newsletters.name": "Newsletter",
   "split.cat.notifications.name": "Benachrichtigungen",
   "split.cat.receipts.name": "Belege",
   "split.cat.calendar.name": "Kalender",

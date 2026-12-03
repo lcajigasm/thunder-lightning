@@ -7,6 +7,7 @@ export default {
   "followUp.tagName": "未回复",
   "followUp.nudgeText": "{{to.firstName}}，您好：\n\n我想跟进一下这封邮件。不知您是否有时间查看？\n\n谢谢！\n{{me.firstName}}",
   "split.cat.important.name": "重要",
+  "split.cat.newsletters.name": "新闻通讯",
   "split.cat.notifications.name": "通知",
   "split.cat.receipts.name": "收据",
   "split.cat.calendar.name": "日历",
