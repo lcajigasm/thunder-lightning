@@ -45,6 +45,7 @@ There is also a **dashboard** with snoozed, scheduled, follow-up, subscription a
 
 - **From addons.thunderbird.net** (once it is listed): search for "Thunder Lightning".
 - **Manually:** download the `.xpi` from [Releases](../../releases). In Thunderbird, open *Add-ons and Themes* → ⚙️ → *Install Add-on From File…*
+  The `.xpi` from Releases (not the one ending in `-atn`) keeps itself up to date: Thunderbird checks the latest GitHub release about once a day and installs new versions on its own. To check right away, open *Add-ons and Themes* → ⚙️ → *Check for Updates*. Versions up to 1.3.1 don't have this, so install the first version that does by hand once.
 
 ### AI providers (optional; AI is off by default)
 
@@ -70,7 +71,7 @@ Applying a pack stores a snapshot of every value it changes; *Options › Packs 
 npm ci
 npm test             # unit + integration tests (mocked Thunderbird APIs)
 npm run lint         # web-ext lint (on a copy without experiment_apis) + experiment checks
-npm run build        # rebuilds vendor/anthropic.mjs, runs the tests and creates dist/*.xpi
+npm run build        # rebuilds vendor/anthropic.mjs, runs the tests and creates dist/*.xpi and dist/updates.json
 ```
 
 - CI: [.github/workflows/ci.yml](.github/workflows/ci.yml) runs the lint, the tests (Node 24 and 26), the vendored SDK reproducibility check and packaging on every pull request and every push to `main`.
@@ -86,7 +87,13 @@ npm run build        # rebuilds vendor/anthropic.mjs, runs the tests and creates
 
 1. Bump the version in `extension/manifest.json`, `package.json` and `package-lock.json`, and merge it into `main`.
 2. Publish a GitHub release whose tag is that version (`v1.3.0` or `1.3.0`).
-3. The [Release workflow](.github/workflows/release.yml) checks that the tag matches the version, runs the lint and the tests, builds `thunder-lightning-<version>.xpi` and `thunder-lightning-<version>-source.zip`, and attaches both to the release. To rebuild the files of an existing release, run the workflow by hand from the *Actions* tab with its tag.
+3. The [Release workflow](.github/workflows/release.yml) checks that the tag matches the version, runs the lint and the tests, builds the files below and attaches them to the release:
+   - `thunder-lightning-<version>.xpi`: the GitHub build. Its manifest gets an `update_url` pointing to `releases/latest/download/updates.json`, so installs update themselves.
+   - `updates.json`: the update manifest those installs read (version, download link and SHA-256 hash of the `.xpi`). Because it is read from the *latest* release, don't mark a release as a pre-release or a draft if it should reach them.
+   - `thunder-lightning-<version>-atn.xpi`: the same add-on without `update_url`, for addons.thunderbird.net.
+   - `thunder-lightning-<version>-source.zip`: the source archive for addons.thunderbird.net reviewers.
+
+   To rebuild the files of an existing release, run the workflow by hand from the *Actions* tab with its tag.
 
 ## Privacy
 
