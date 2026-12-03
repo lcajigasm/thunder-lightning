@@ -21,14 +21,20 @@ const appIcon = () => messenger.runtime.getURL("icons/icon-96.png");
 // ------------------------------------------------------------------ avatar
 const photoCache = new Map(); // email -> Blob | null
 
-async function contactPhoto(email) {
+// Access to the address books can be granted or withdrawn at any time from the options.
+if (typeof messenger !== "undefined") {
+  for (const ev of [messenger.permissions?.onAdded, messenger.permissions?.onRemoved]) ev?.addListener?.(() => photoCache.clear());
+}
+
+export async function contactPhoto(email) {
   if (!email) return null;
+  const granted = await messenger.permissions.contains({ permissions: ["addressBooksRead"] }).catch(() => false);
+  if (!granted) return null;
   if (photoCache.has(email)) return photoCache.get(email);
   let photo = null;
   try {
     const api = messenger.addressBooks?.contacts || messenger.contacts;
-    const granted = await messenger.permissions.contains({ permissions: ["addressBooksRead"] }).catch(() => false);
-    if (api?.query && api.getPhoto && granted) {
+    if (api?.query && api.getPhoto) {
       const nodes = await api.query({ searchString: email, includeRemote: false });
       const hit = (nodes || []).find((n) => String(n.vCard || JSON.stringify(n.properties || {})).toLowerCase().includes(email));
       if (hit) photo = await api.getPhoto(hit.id);

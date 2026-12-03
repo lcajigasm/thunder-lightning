@@ -64,5 +64,7 @@ export default {
   "Notification shown for \"{subject}\".": "Notificación mostrada para «{subject}».",
   "Try it with the selected email": "Probar con el correo seleccionado",
   "Permission granted: notifications will show contact photos": "Permiso concedido: las notificaciones mostrarán las fotos de los contactos",
-  "Use contact photos": "Usar fotos de los contactos"
+  "Use contact photos": "Usar fotos de los contactos",
+  "Stop using contact photos": "Dejar de usar fotos de los contactos",
+  "Contact photos turned off: notifications show the sender's initials": "Fotos de contacto desactivadas: las notificaciones muestran las iniciales del remitente"
 };
