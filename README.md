@@ -81,6 +81,12 @@ npm run build        # rebuilds vendor/anthropic.mjs, runs the tests and creates
 - `scripts/screenshots.mjs`: regenerates `docs/screenshots/` from the preview with headless Chrome (`node scripts/screenshots.mjs`, or `--lang=es` for `docs/screenshots/es/`).
 - `docs/RESEARCH.md`: the initial research and the definition of each module.
 
+### Releasing
+
+1. Bump the version in `extension/manifest.json`, `package.json` and `package-lock.json`, and merge it into `main`.
+2. Publish a GitHub release whose tag is that version (`v1.3.0` or `1.3.0`).
+3. The [Release workflow](.github/workflows/release.yml) checks that the tag matches the version, runs the lint and the tests, builds `thunder-lightning-<version>.xpi` and `thunder-lightning-<version>-source.zip`, and attaches both to the release. To rebuild the files of an existing release, run the workflow by hand from the *Actions* tab with its tag.
+
 ## Privacy
 
 Everything runs locally. Email content is sent to an external service only if **you** enable the AI assistant with a cloud provider. By default the add-on asks for confirmation before doing so. See [PRIVACY.md](PRIVACY.md).

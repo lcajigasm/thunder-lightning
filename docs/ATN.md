@@ -2,7 +2,7 @@
 
 ## Submission checklist
 
-1. `npm ci && npm run build`: this produces `dist/thunder-lightning-<version>.xpi` and `dist/thunder-lightning-<version>-source.zip`.
+1. Publish a GitHub release tagged with the version: the Release workflow attaches `thunder-lightning-<version>.xpi` and `thunder-lightning-<version>-source.zip` to it. (Locally, `npm ci && npm run build` produces the same files in `dist/`.)
 2. Go to https://addons.thunderbird.net/developers/addon/submit/, choose **On this site**, and upload the `.xpi`.
 3. When asked whether the add-on contains generated or bundled code, answer **Yes** and upload the source zip.
 4. Paste the listing text and the reviewer notes below.
