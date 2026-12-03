@@ -105,6 +105,26 @@ export async function runAction(action, opts = {}) {
   return out.replace(/^<text(?:o)?>\s*|\s*<\/text(?:o)?>$/g, "");
 }
 
+/**
+ * One-sentence summary for a new-mail notification. Returns null when AI is off, or when the
+ * provider is a cloud service and allowCloud is false (nobody is there to confirm a notification).
+ */
+export async function notificationSummary(messageId, { allowCloud = false, timeoutMs = 15000 } = {}) {
+  const s = await getSettings();
+  if (!s["ai.enabled"] || ((await isCloud(s)) && !allowCloud)) return null;
+  const { text } = await messageText(messageId);
+  const prompt = "In one sentence of at most 25 words, say what this email is about and what, if anything, it asks of the reader. " +
+    `Language: ${LANG[s["ai.language"]]}. Return only the sentence.\n\n<email>\n${text.slice(0, 8000)}\n</email>`;
+  const provider = PROVIDERS[s["ai.provider"]];
+  const settings = { ...s, "ai.anthropic.maxTokens": 2000, "ai.apple.maxTokens": 120 };
+  let timer;
+  const out = await Promise.race([
+    provider.generate({ system: s["ai.prompt.system"], prompt, settings }),
+    new Promise((_, reject) => { timer = setTimeout(() => reject(new Error("timeout")), timeoutMs); })
+  ]).finally(() => clearTimeout(timer));
+  return String(out || "").trim().split("\n").find(Boolean)?.replace(/^["“]|["”]$/g, "") || null;
+}
+
 /** Read the user-written part of a compose body. */
 export async function composeEditableText(tabId) {
   const d = await messenger.compose.getComposeDetails(tabId);

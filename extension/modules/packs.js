@@ -62,21 +62,22 @@ export const PACKS = [
     icon: "📅",
     name: "Outlook style",
     inspiredBy: "Microsoft Outlook",
-    description: "Reading pane on the right, mark as read after 5 seconds, double-click opens a window, replies above the quote, a focused inbox, scheduled send and undo send.",
+    description: "Reading pane on the right, mark as read after 5 seconds, double-click opens a window, replies above the quote, a focused inbox, rich new-mail alerts, scheduled send and undo send.",
     tb: {
       "mail.pane_config.dynamic": 2, "mail.threadpane.listview": 0, "mail.uidensity": 1, ...CONVERSATIONS,
       "mailnews.default_sort_order": 2,
       "mailnews.mark_message_read.auto": true, "mailnews.mark_message_read.delay": true, "mailnews.mark_message_read.delay.interval": 5,
       "mail.openMessageBehavior": 0, ...REPLY_ABOVE, "mail.forward_message_mode": 2,
       "mail.compose.attachment_reminder": true,
-      "mail.biff.show_alert": true, "mail.biff.alert.show_preview": true,
+      "mail.biff.use_system_alert": true,
       "mail.identity.default.archive_granularity": 0
     },
     addon: {
       "split.enabled": true, "split.cat.important.enabled": true, "split.cat.newsletters.enabled": true,
       "split.cat.notifications.enabled": true, "split.cat.receipts.enabled": false, "split.cat.calendar.enabled": true,
       "undoSend.enabled": true, "undoSend.seconds": 10, "sendLater.enabled": true, "snooze.enabled": true,
-      "followUp.enabled": true, "followUp.action": "notify_tag", "screener.enabled": false
+      "followUp.enabled": true, "followUp.action": "notify_tag", "screener.enabled": false,
+      "notify.enabled": true, "notify.show.newsletter": false, "notify.show.automated": false
     }
   },
   {
@@ -84,21 +85,21 @@ export const PACKS = [
     icon: "🍎",
     name: "Apple Mail style",
     inspiredBy: "Apple Mail",
-    description: "Three columns with a card list, blocked remote content and tracker detection, system notifications with a badge, categories, Remind Me (snooze), Follow Up and 10-second undo send.",
+    description: "Three columns with a card list, blocked remote content and tracker detection, rich notifications with the sender's photo and a badge, categories, Remind Me (snooze), Follow Up and 10-second undo send.",
     tb: {
       "mail.pane_config.dynamic": 2, "mail.threadpane.listview": 0, "mail.uidensity": 1, ...CONVERSATIONS,
       "mailnews.default_sort_order": 2, "mailnews.start_page.enabled": false, "mail.tabs.autoHide": true,
       "mailnews.mark_message_read.auto": true, "mailnews.mark_message_read.delay": false,
       "mail.openMessageBehavior": 0, ...REPLY_ABOVE,
       "mailnews.message_display.disable_remote_image": true,
-      "mail.biff.show_alert": true, "mail.biff.use_system_alert": true, "mail.biff.show_badge": true, "mail.biff.play_sound": true
+      "mail.biff.use_system_alert": true, "mail.biff.show_badge": true, "mail.biff.play_sound": true
     },
     addon: {
       "undoSend.enabled": true, "undoSend.seconds": 10, "sendLater.enabled": true, "snooze.enabled": true,
       "followUp.enabled": true, "followUp.defaultDays": 3, "tracking.enabled": true, "unsubscribe.enabled": true,
       "split.enabled": true, "split.cat.important.enabled": true, "split.cat.newsletters.enabled": true,
       "split.cat.notifications.enabled": true, "split.cat.receipts.enabled": true, "split.cat.calendar.enabled": false,
-      "screener.enabled": false
+      "screener.enabled": false, "notify.enabled": true, "notify.avatar": "contact"
     }
   },
   {
@@ -127,19 +128,20 @@ export const PACKS = [
     icon: "✨",
     name: "Spark style",
     inspiredBy: "Spark",
-    description: "Smart inbox (people, notifications, newsletters), a gatekeeper for new senders, card list with a reading pane, snooze, send later, follow-up reminders, templates and undo send.",
+    description: "Smart inbox (people, notifications, newsletters), smart notifications only for people, a gatekeeper for new senders, card list with a reading pane, snooze, send later, follow-up reminders, templates and undo send.",
     tb: {
       "mail.pane_config.dynamic": 2, "mail.threadpane.listview": 0, "mail.uidensity": 1, ...CONVERSATIONS,
       "mailnews.default_sort_order": 2, "mailnews.start_page.enabled": false, "mail.tabs.autoHide": true,
       "mailnews.mark_message_read.auto": true, "mailnews.mark_message_read.delay": false,
-      ...REPLY_ABOVE, "mail.biff.show_alert": true, "mail.biff.alert.show_preview": true
+      ...REPLY_ABOVE, "mail.biff.use_system_alert": true
     },
     addon: {
       "split.enabled": true, "split.cat.important.enabled": true, "split.cat.newsletters.enabled": true,
       "split.cat.notifications.enabled": true, "split.cat.receipts.enabled": false, "split.cat.calendar.enabled": true,
       "screener.enabled": true, "screener.pendingAction": "tag", "screener.allowAutomated": true,
       "snooze.enabled": true, "sendLater.enabled": true, "followUp.enabled": true,
-      "undoSend.enabled": true, "undoSend.seconds": 5, "snippets.enabled": true, "palette.enabled": true
+      "undoSend.enabled": true, "undoSend.seconds": 5, "snippets.enabled": true, "palette.enabled": true,
+      "notify.enabled": true, "notify.show.newsletter": false, "notify.show.automated": false, "notify.show.receipt": false
     }
   },
   {

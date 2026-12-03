@@ -346,3 +346,54 @@ test("i18n: Thunderbird settings and packs have Spanish translations", async () 
   for (const p of PACKS) keys.push(p.name, p.description);
   assert.deepEqual([...new Set(keys)].filter((k) => k && !(k in ES)), []);
 });
+
+// ---------------------------------------------------------------- smart notifications
+import { KINDS, REASON_LABELS, triage, excerpt, initials, avatarColor, notificationText, groupText } from "../extension/modules/notify-core.js";
+
+test("notify: triage sorts emails into kinds with reasons", () => {
+  const s = { ...DEFAULTS, "split.vipSenders": ["boss@acme.com"] };
+  const person = { fromEmail: "ana@client.com", subject: "Budget", headers: {}, directToMe: true, signals: {}, catId: "important", text: "Here is the budget." };
+  assert.deepEqual(triage(person, s), { kind: "personal", reasons: [] });
+  assert.equal(triage({ ...person, text: "Can we meet on Thursday?" }, s).kind, "attention");
+  assert.deepEqual(triage({ ...person, text: "Necesito el informe hoy, por favor." }, s).reasons, ["asks you for something"]);
+  assert.deepEqual(triage({ ...person, fromEmail: "boss@acme.com" }, s).reasons, ["VIP sender"]);
+  assert.deepEqual(triage({ ...person, headers: { "x-priority": "1 (Highest)" } }, s).reasons, ["marked as important"]);
+  assert.deepEqual(triage({ ...person, subject: "Re: Budget", headers: { "in-reply-to": "<a@b>" } }, s).reasons, ["reply to your conversation"]);
+  assert.equal(triage({ ...person, directToMe: false, text: "Can we meet?" }, s).kind, "personal", "only CC: no request detection");
+  assert.equal(triage({ ...person, signals: { isList: true, automated: true } }, s).kind, "newsletter");
+  assert.equal(triage({ ...person, catId: "notifications" }, s).kind, "automated");
+  assert.equal(triage({ ...person, catId: "receipts" }, s).kind, "receipt");
+  assert.equal(triage({ ...person, signals: { calendar: true } }, s).kind, "calendar");
+  assert.equal(triage({ ...person, screenerPending: true }, s).kind, "screener");
+  assert.equal(triage({ ...person, junk: true }, s).kind, "junk");
+});
+
+test("notify: excerpt skips greeting, quotes, signature and boilerplate", () => {
+  const text = "View this email in your browser\nHi Luis,\n\nCould we move the meeting to 10:00?\nThe room is booked until 9:30.\n\n-- \nAna\nOn Mon, Ana wrote:\n> old text";
+  assert.equal(excerpt(text, 160), "Could we move the meeting to 10:00? The room is booked until 9:30.");
+  assert.equal(excerpt("Hola Ana:\nTe paso el informe. Revisa la tabla de costes, por favor, antes de la reunión del lunes con el cliente.", 60), "Te paso el informe. Revisa la tabla de costes, por favor…");
+  const long = excerpt("word ".repeat(100), 50);
+  assert.ok(long.length <= 51 && long.endsWith("…"), long);
+  assert.equal(excerpt("", 100), "");
+});
+
+test("notify: avatar initials and color, notification text", () => {
+  assert.equal(initials("Ana Pérez", "ana@x.com"), "AP");
+  assert.equal(initials("\"Shop\"", "news@shop.com"), "S");
+  assert.equal(initials("", "news@shop.com"), "N");
+  assert.equal(avatarColor("a@b.com"), avatarColor("A@B.com"));
+  const s = { ...DEFAULTS };
+  const n = notificationText({ kind: "attention", reasons: ["asks a question"], fromName: "Ana", subject: "Meeting", body: "Can we meet?" }, s, t);
+  assert.equal(n.title, "🔴 Ana");
+  assert.equal(n.message, "Needs your attention · asks a question\nMeeting\nCan we meet?");
+  assert.equal(notificationText({ kind: "personal", fromName: "Ana", subject: "", body: "" }, { ...s, "notify.showKind": false }, t).title, "Ana");
+  const g = groupText([{ kind: "attention", fromName: "Ana" }, { kind: "newsletter", fromName: "Shop" }, { kind: "newsletter", fromName: "Shop" }], t);
+  assert.equal(g.title, "3 new messages");
+  assert.equal(g.message, "🔴 1 Needs your attention · 📰 2 Newsletter or promotion\nNeeds your attention: Ana");
+});
+
+test("i18n: notification kinds and reasons have Spanish translations", async () => {
+  const ES = (await import("../extension/modules/i18n/es.js")).default;
+  const keys = [...Object.values(KINDS).map((k) => k.label), ...REASON_LABELS];
+  assert.deepEqual(keys.filter((k) => !(k in ES)), []);
+});

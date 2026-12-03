@@ -17,6 +17,7 @@ import { allCategories } from "./modules/classifier.js";
 import { TB_PREF_GROUPS } from "./modules/tbprefs-catalog.js";
 import { tbPrefsAvailable, getTbPrefs, setTbPrefs, resetTbPrefs } from "./modules/tbprefs.js";
 import * as packs from "./modules/packs.js";
+import * as smartNotify from "./modules/smartNotify.js";
 
 // ------------------------------------------------------------------ i18n
 // Event pages can restart and receive an event before init() runs, so every entry point awaits this.
@@ -64,7 +65,10 @@ messenger.messages.onNewMailReceived.addListener(async (folder, list) => {
   await split.onNewMail(folder, messages).catch(console.error);
   await snooze.onNewMail(messages).catch(console.error);
   await followUp.onNewMail(messages).catch(console.error);
+  await smartNotify.onNewMail(folder, messages).catch(console.error);
 });
+
+messenger.notifications.onClicked.addListener((id) => smartNotify.onClicked(id).catch(console.error));
 
 messenger.compose.onBeforeSend.addListener(async (tab, details) => { await ensureI18n(); return undoSend.onBeforeSend(tab, details); });
 
@@ -178,6 +182,8 @@ const handlers = {
   "packs:preview": ({ id }) => packs.previewPack(id),
   "packs:apply": ({ id, tb, addon }) => packs.applyPack(id, { tb, addon }),
   "packs:undo": () => packs.undoLastPack(),
+  // smart notifications
+  "notify:test": () => smartNotify.testNotification(),
   // context
   "ctx:selected": async () => { const tab = await activeMailTab(); return tab ? selectedMessages(tab) : []; },
   "ctx:folders": () => allFolders(),
@@ -273,6 +279,7 @@ messenger.storage.onChanged.addListener(async (changes, area) => {
   if (oldValue["general.language"] !== newValue["general.language"]) await ensureI18n(true);
   await buildMenus().catch(console.error);
   await ensureTick().catch(console.error);
+  await smartNotify.syncNativeAlert();
   const s = await getSettings();
   if (s["split.enabled"]) split.ensureCategoryTags().catch(console.error);
 });
@@ -281,6 +288,7 @@ async function init(startup) {
   await ensureI18n(true);
   await buildMenus().catch(console.error);
   await ensureTick().catch(console.error);
+  await smartNotify.syncNativeAlert();
   const s = await getSettings();
   if (s["split.enabled"]) await split.ensureCategoryTags().catch(console.error);
   await processAll(startup).catch(console.error);
