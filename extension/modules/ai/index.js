@@ -27,7 +27,7 @@ export async function isCloud(s) {
 
 export async function confirmCloudForSession() { await messenger.storage.session.set({ aiCloudConfirmed: true }); }
 
-async function messageText(messageId) {
+export async function messageText(messageId) {
   const m = await messenger.messages.get(messageId);
   const { html, text } = await getBodies(messageId);
   const body = (text || htmlToText(html)).split("\n").filter((l) => !/^>/.test(l)).join("\n").trim();
@@ -106,6 +106,22 @@ export async function runAction(action, opts = {}) {
 }
 
 /**
+ * Run a prompt with nobody there to confirm it (new mail, background jobs). Returns null when AI is
+ * off, or when the provider is a cloud service and allowCloud is false. Rejects on timeout.
+ */
+export async function generateUnattended(prompt, { allowCloud = false, timeoutMs = 15000, maxTokens = 120 } = {}) {
+  const s = await getSettings();
+  if (!s["ai.enabled"] || ((await isCloud(s)) && !allowCloud)) return null;
+  const provider = PROVIDERS[s["ai.provider"]];
+  const settings = { ...s, "ai.anthropic.maxTokens": Math.max(2000, maxTokens), "ai.apple.maxTokens": maxTokens };
+  let timer;
+  return Promise.race([
+    provider.generate({ system: s["ai.prompt.system"], prompt, settings }),
+    new Promise((_, reject) => { timer = setTimeout(() => reject(new Error("timeout")), timeoutMs); })
+  ]).finally(() => clearTimeout(timer));
+}
+
+/**
  * One-sentence summary for a new-mail notification. Returns null when AI is off, or when the
  * provider is a cloud service and allowCloud is false (nobody is there to confirm a notification).
  */
@@ -115,13 +131,7 @@ export async function notificationSummary(messageId, { allowCloud = false, timeo
   const { text } = await messageText(messageId);
   const prompt = "In one sentence of at most 25 words, say what this email is about and what, if anything, it asks of the reader. " +
     `Language: ${LANG[s["ai.language"]]}. Return only the sentence.\n\n<email>\n${text.slice(0, 8000)}\n</email>`;
-  const provider = PROVIDERS[s["ai.provider"]];
-  const settings = { ...s, "ai.anthropic.maxTokens": 2000, "ai.apple.maxTokens": 120 };
-  let timer;
-  const out = await Promise.race([
-    provider.generate({ system: s["ai.prompt.system"], prompt, settings }),
-    new Promise((_, reject) => { timer = setTimeout(() => reject(new Error("timeout")), timeoutMs); })
-  ]).finally(() => clearTimeout(timer));
+  const out = await generateUnattended(prompt, { allowCloud, timeoutMs, maxTokens: 120 });
   return String(out || "").trim().split("\n").find(Boolean)?.replace(/^["“]|["”]$/g, "") || null;
 }
 

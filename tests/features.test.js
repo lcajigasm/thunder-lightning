@@ -266,3 +266,95 @@ test("caches: headers are read once per message", async () => {
     assert.equal(h2.mutated, undefined, "callers get a copy");
   } finally { m.messages.getHeaders = orig; }
 });
+
+// ------------------------------------------------------------------ AI labels
+test("AI labels: labels are validated and the model's answer is parsed", async () => {
+  const al = await import("../extension/modules/aiLabels.js");
+  const labels = al.validLabels([...DEFAULTS["aiLabels.labels"], { id: "Bad Id", name: "x" }, { id: "fyi", name: "dup" }, { id: "nocolor", name: "N", color: "red" }]);
+  assert.deepEqual(labels.map((l) => l.id), ["respond", "fyi", "meeting", "marketing", "cold", "nocolor"]);
+  assert.equal(labels.at(-1).color, "#8b5cf6");
+  assert.equal(al.parseLabel("respond", labels).id, "respond");
+  assert.equal(al.parseLabel("  \"Marketing\".", labels).id, "marketing");
+  assert.equal(al.parseLabel("The label is: cold (unsolicited)", labels).id, "cold");
+  assert.equal(al.parseLabel("none", labels), null);
+  assert.equal(al.parseLabel("", labels), null);
+  assert.equal(al.parseLabel("unrelated words", labels), null);
+  const p = al.buildPrompt(DEFAULTS["aiLabels.prompt"], labels.slice(0, 2), "From: a\n\nHi");
+  assert.match(p, /respond: A person is asking/);
+  assert.match(p, /<email>\nFrom: a\n\nHi\n<\/email>$/);
+});
+
+test("AI labels: new mail is tagged on device, a label can archive, cloud needs opting in", async () => {
+  const orig = m.runtime.sendNativeMessage;
+  const prompts = [];
+  m.runtime.sendNativeMessage = async (host, msg) => {
+    prompts.push(msg.prompt);
+    return { ok: true, text: /Huge sale/.test(msg.prompt) ? "marketing" : /Can you review/.test(msg.prompt) ? "respond" : "none" };
+  };
+  try {
+    const labels = DEFAULTS["aiLabels.labels"].map((l) => (l.id === "marketing" ? { ...l, archive: true, markRead: true } : l));
+    await set({ "ai.enabled": true, "ai.provider": "apple", "ai.apple.model": "onDevice", "aiLabels.enabled": true, "aiLabels.labels": labels });
+    const ask = m._addMessage({ author: "Ana <ana@client.com>", subject: "Contract", text: "Can you review the contract by Friday?" });
+    const promo = m._addMessage({ author: "Shop <deals@shop.com>", subject: "Huge sale", text: "Huge sale today only" });
+    const other = m._addMessage({ author: "Bob <bob@x.com>", subject: "Hello", text: "Just saying hi" });
+    await m._fire("messages.onNewMailReceived", m._inbox, { messages: [ask, promo, other] });
+    const get = (subject) => [...m._messages.values()].find((x) => x.header.subject === subject).header;
+    const ai = (subject) => get(subject).tags.filter((k) => k.startsWith("tl_ai_"));
+    assert.deepEqual(ai("Contract"), ["tl_ai_respond"]);
+    assert.ok(m._tags.some((t) => t.key === "tl_ai_respond" && t.tag === "To respond"));
+    assert.equal(get("Contract").folderId, m._inbox.id, "a label without archive leaves the email in the inbox");
+    assert.deepEqual(ai("Huge sale"), ["tl_ai_marketing"]);
+    assert.equal(get("Huge sale").read, true);
+    assert.notEqual(get("Huge sale").folderId, m._inbox.id, "archived");
+    assert.deepEqual(ai("Hello"), [], "none: no label");
+    assert.ok(prompts.every((p) => p.includes("cold: Unsolicited")), "labels are listed in the prompt");
+
+    // Cloud providers are not used unattended unless allowed.
+    prompts.length = 0;
+    await set({ "ai.apple.model": "privateCloud" });
+    const ask2 = m._addMessage({ author: "Ana <ana@client.com>", subject: "Contract 2", text: "Can you review this too?" });
+    await m._fire("messages.onNewMailReceived", m._inbox, { messages: [ask2] });
+    assert.equal(prompts.length, 0, "no cloud call");
+    assert.deepEqual(ai("Contract 2"), []);
+    await set({ "aiLabels.allowCloud": true });
+    await m._fire("messages.onNewMailReceived", m._inbox, { messages: [ask2] });
+    assert.deepEqual(ai("Contract 2"), ["tl_ai_respond"]);
+
+    // By hand: one AI label replaces another, and archive/mark read do not apply.
+    await set({ "ai.apple.model": "onDevice", "aiLabels.allowCloud": false });
+    const promo2 = m._addMessage({ author: "Shop <deals@shop.com>", subject: "Huge sale again", text: "Huge sale" });
+    await m.messages.update(promo2.id, { tags: ["tl_ai_fyi", "$label1"] });
+    const r = await send("aiLabels:list");
+    assert.equal(r.length, 5);
+    const al = await import("../extension/modules/aiLabels.js");
+    const res = await al.labelMessages([await m.messages.get(promo2.id)]);
+    assert.equal(res.count, 1);
+    assert.deepEqual(ai("Huge sale again"), ["tl_ai_marketing"]);
+    assert.ok(get("Huge sale again").tags.includes("$label1"), "other tags kept");
+    assert.equal(get("Huge sale again").folderId, m._inbox.id);
+    assert.equal(get("Huge sale again").read, false);
+  } finally {
+    m.runtime.sendNativeMessage = orig;
+    await send("settings:reset", { keys: ["ai.enabled", "ai.provider", "ai.apple.model", "aiLabels.enabled", "aiLabels.labels", "aiLabels.allowCloud"] });
+  }
+});
+
+test("AI labels: off by default and nothing runs while AI is off", async () => {
+  assert.equal(DEFAULTS["aiLabels.enabled"], false);
+  const al = await import("../extension/modules/aiLabels.js");
+  await set({ "aiLabels.enabled": true });
+  const msg = m._addMessage({ author: "Ana <ana@client.com>", subject: "No AI", text: "Can you review?" });
+  assert.deepEqual(await al.onNewMail(m._inbox, [await m.messages.get(msg.id)]), []);
+  await assert.rejects(al.labelMessages([await m.messages.get(msg.id)]), /AI assistant is turned off/);
+  await send("settings:reset", { keys: ["aiLabels.enabled"] });
+});
+
+test("manifest: every permission is a real Thunderbird permission name", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { KNOWN_PERMISSIONS } = await import("./mock-messenger.js");
+  const man = JSON.parse(await readFile(new URL("../extension/manifest.json", import.meta.url), "utf8"));
+  const names = [...man.permissions, ...(man.optional_permissions || [])];
+  assert.deepEqual(names.filter((p) => !KNOWN_PERMISSIONS.has(p)), []);
+  assert.ok(man.optional_permissions.includes("addressBooks"), "contact photos use the addressBooks permission");
+  assert.throws(() => m.permissions.contains({ permissions: ["addressBooksRead"] }), /valid permission name/);
+});

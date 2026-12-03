@@ -166,7 +166,6 @@ export default {
   "Connection OK. Response: {response}": "Соединение установлено. Ответ: {response}",
   "Consider putting them in Bcc so they don't see each other's addresses.": "Рассмотрите возможность поместить их в скрытую копию, чтобы они не видели адреса друг друга.",
   "Contact photo, or the sender's initials": "Фото контакта или инициалы отправителя",
-  "Contact photos need access to your address books (button above).": "Для фотографий контактов нужен доступ к адресным книгам (кнопка выше).",
   "Contact photos turned off: notifications show the sender's initials": "Фотографии контактов отключены: в уведомлениях показываются инициалы отправителя",
   "Conversations, a one-line list with no reading pane, replies above the quote, a single archive folder, inbox tabs, 5-second undo send, snooze and nudges.": "Переписки, однострочный список без области чтения, ответы над цитатой, одна папка архива, вкладки во входящих, отмена отправки через 5 секунд, отложение и напоминания.",
   "Copied": "Скопировано",

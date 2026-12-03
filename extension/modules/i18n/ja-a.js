@@ -166,7 +166,6 @@ export default {
   "Connection OK. Response: {response}": "接続に成功しました。応答: {response}",
   "Consider putting them in Bcc so they don't see each other's addresses.": "お互いのアドレスが見えないよう、Bcc に入れることを検討してください。",
   "Contact photo, or the sender's initials": "連絡先の写真、または送信者のイニシャル",
-  "Contact photos need access to your address books (button above).": "連絡先の写真を使うには、アドレス帳へのアクセス権が必要です (上のボタン)。",
   "Contact photos turned off: notifications show the sender's initials": "連絡先の写真をオフにしました: 通知には送信者のイニシャルが表示されます",
   "Conversations, a one-line list with no reading pane, replies above the quote, a single archive folder, inbox tabs, 5-second undo send, snooze and nudges.": "会話表示、リーダーなしの 1 行リスト、引用の上への返信、単一のアーカイブフォルダー、受信トレイのタブ、5 秒間の送信取り消し、スヌーズ、リマインダー。",
   "Copied": "コピーしました",

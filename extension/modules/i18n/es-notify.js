@@ -23,7 +23,6 @@ export default {
   "Contact photo, or the sender's initials": "Foto del contacto o, si no hay, las iniciales del remitente",
   "The sender's initials": "Las iniciales del remitente",
   "Thunder Lightning icon": "El icono de Thunder Lightning",
-  "Contact photos need access to your address books (button above).": "Las fotos de contacto necesitan acceso a tus libretas de direcciones (botón de arriba).",
   "Group into one notification when more than N emails arrive at once": "Agrupar en una sola notificación cuando lleguen más de N correos a la vez",
   "Notify: needs your attention": "Avisar: requiere tu atención",
   "From a person, to you, and asking a question, asking for something, marked important, a VIP or a reply to your conversation.":

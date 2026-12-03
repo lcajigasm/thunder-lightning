@@ -1,6 +1,14 @@
 // In-memory fake of the Thunderbird MailExtension APIs used by Thunder Lightning.
 // Enough fidelity to run the real background.js end-to-end in Node.
 
+// Thunderbird / Firefox API permission names an add-on may ask for at runtime.
+export const KNOWN_PERMISSIONS = new Set(["addressBooks", "accountsRead", "accountsFolders", "messagesRead", "messagesUpdate", "messagesMove",
+  "messagesDelete", "messagesTags", "messagesTagsList", "compose", "compose.send", "compose.save", "menus", "storage", "alarms",
+  "notifications", "tabs", "nativeMessaging", "sensitiveDataUpload", "messagesImport", "messagesModify"]);
+function checkPermissionNames(list) {
+  for (const p of list) if (!KNOWN_PERMISSIONS.has(p)) throw new Error(`Type error for parameter permissions (Error processing permissions.0: Value "${p}" must either be a valid permission name)`);
+}
+
 export function createMessenger({ uiLanguage = "en" } = {}) {
   const listeners = {};
   const ev = (name) => {
@@ -239,13 +247,14 @@ export function createMessenger({ uiLanguage = "en" } = {}) {
       async setBadgeText({ tabId, text }) { messenger.messageDisplayAction._badges[tabId] = text; },
       async setBadgeBackgroundColor() {}, async setTitle() {}
     },
-    // Host permissions are always granted; API permissions (addressBooksRead…) start off.
+    // Host permissions are always granted; API permissions (addressBooks…) start off.
+    // Like Thunderbird, an unknown permission name throws synchronously (schema validation).
     permissions: {
       onAdded: ev("permissions.onAdded"),
       onRemoved: ev("permissions.onRemoved"),
-      async contains({ permissions = [] } = {}) { return permissions.every((p) => grantedPermissions.has(p)); },
-      async request({ permissions = [] } = {}) { permissions.forEach((p) => grantedPermissions.add(p)); await fire("permissions.onAdded", { permissions }); return true; },
-      async remove({ permissions = [] } = {}) { permissions.forEach((p) => grantedPermissions.delete(p)); await fire("permissions.onRemoved", { permissions }); return true; }
+      contains({ permissions = [] } = {}) { checkPermissionNames(permissions); return Promise.resolve(permissions.every((p) => grantedPermissions.has(p))); },
+      request({ permissions = [] } = {}) { checkPermissionNames(permissions); return Promise.resolve((permissions.forEach((p) => grantedPermissions.add(p)), fire("permissions.onAdded", { permissions }).then(() => true))); },
+      remove({ permissions = [] } = {}) { checkPermissionNames(permissions); return Promise.resolve((permissions.forEach((p) => grantedPermissions.delete(p)), fire("permissions.onRemoved", { permissions }).then(() => true))); }
     },
     addressBooks: {
       contacts: {

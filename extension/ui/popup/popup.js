@@ -100,6 +100,16 @@ async function buildCommands() {
     if (s["ai.feature.smartReplies"]) ai("smartReplies", t("AI: quick replies"), "💬");
     if (s["ai.feature.extractActions"]) ai("extractActions", t("AI: extract tasks"), "✅");
     if (s["ai.feature.draftReply"]) ai("draftReply", t("AI: draft a reply…"), "📝");
+    if (s["aiLabels.enabled"]) {
+      add("ai:label", AI, "🏷", t("AI: label selected messages"), async () => {
+        const r = await send("aiLabels:selected");
+        toast(t("{n} of {total} message(s) labeled", { n: r.count, total: r.total }));
+      });
+      add("ai:labelRecent", AI, "🏷", t("AI: label this week's inbox"), async () => {
+        const r = await send("aiLabels:recent", { days: 7 });
+        toast(t("{n} of {total} message(s) labeled", { n: r.count, total: r.total }));
+      });
+    }
   }
 
   if (s["unsubscribe.enabled"]) add("unsub", TOOLS, "🚫", t("Unsubscribe from selected sender"), async () => {

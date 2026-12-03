@@ -31,4 +31,46 @@ export default {
       "body": "{{to.firstName}} さん\n\n先日のメッセージの件でご連絡いたしました。ご確認いただけましたでしょうか。\n\nよろしくお願いいたします。\n{{me.firstName}}"
     }
   ],
+  "aiLabels.labels": [
+    {
+      "id": "respond",
+      "name": "要返信",
+      "color": "#ef4444",
+      "description": "A person is asking the user a direct question or for a reply, a decision or an action.",
+      "markRead": false,
+      "archive": false
+    },
+    {
+      "id": "fyi",
+      "name": "共有",
+      "color": "#3b82f6",
+      "description": "Information from a person or team that the user should know about but does not need to answer.",
+      "markRead": false,
+      "archive": false
+    },
+    {
+      "id": "meeting",
+      "name": "会議",
+      "color": "#8b5cf6",
+      "description": "Scheduling: meeting invitations, time proposals, reschedules, calendar updates.",
+      "markRead": false,
+      "archive": false
+    },
+    {
+      "id": "marketing",
+      "name": "広告",
+      "color": "#f59e0b",
+      "description": "Promotions, sales, newsletters and other bulk marketing.",
+      "markRead": false,
+      "archive": false
+    },
+    {
+      "id": "cold",
+      "name": "営業メール",
+      "color": "#64748b",
+      "description": "Unsolicited sales or recruiting outreach from someone the user does not know.",
+      "markRead": false,
+      "archive": false
+    }
+  ],
 };

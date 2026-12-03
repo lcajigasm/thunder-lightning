@@ -91,6 +91,8 @@ What the leading clients added, and what this release adds in response:
 | Email analytics | Viva Insights for Outlook, Superhuman | **Insights** tab in the dashboard |
 | Localized UI | All of them | **11 interface languages** |
 
-Considered for later: AI auto-labels with auto-archive (Superhuman Auto Labels, Gmail AI Inbox, Shortwave), "ask your inbox" questions answered with AI, a sender sidebar, and a keyboard triage mode that shows one message at a time.
+Done in 1.5.0: AI labels with optional archive and mark as read (Superhuman Auto Labels, Gmail AI Inbox, Shortwave), on-device by default.
+
+Considered for later: "ask your inbox" questions answered with AI, a sender sidebar, and a keyboard triage mode that shows one message at a time.
 
 Optimizations in this release: short-lived LRU caches for message headers and bodies, plus a cache of the user's own addresses. Each new message is read once instead of once per module. Language dictionaries are loaded on demand, so a page loads only the language in use.

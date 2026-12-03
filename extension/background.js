@@ -22,6 +22,7 @@ import * as sendChecks from "./modules/sendChecks.js";
 import * as workflow from "./modules/workflow.js";
 import * as cleanup from "./modules/cleanup.js";
 import * as insights from "./modules/insights.js";
+import * as aiLabels from "./modules/aiLabels.js";
 
 // ------------------------------------------------------------------ i18n
 // Event pages can restart and receive an event before init() runs, so every entry point awaits this.
@@ -77,6 +78,7 @@ messenger.messages.onNewMailReceived.addListener(async (folder, list) => {
   await screener.onNewMail(folder, rest).catch(console.error);
   await split.onNewMail(folder, rest).catch(console.error);
   await smartNotify.onNewMail(folder, rest).catch(console.error);
+  await aiLabels.onNewMail(folder, rest).catch(console.error);
 });
 
 messenger.notifications.onClicked.addListener((id) => smartNotify.onClicked(id).catch(console.error));
@@ -125,6 +127,7 @@ async function buildMenus() {
     }
     if (s["unsubscribe.enabled"] && s["menus.unsubscribe"]) add({ id: "tl-unsub", title: t("🚫 Unsubscribe from this sender"), contexts: ["message_list"] });
     if (s["ai.enabled"] && s["menus.ai"] && s["ai.feature.summarize"]) add({ id: "tl-ai-sum", title: t("✨ AI: summarize"), contexts: ["message_list"] });
+    if (s["ai.enabled"] && s["aiLabels.enabled"] && s["menus.aiLabels"]) add({ id: "tl-ai-label", title: t("🏷 AI: label"), contexts: ["message_list"] });
     if (s["quickSteps.enabled"] && s["menus.quickSteps"]) {
       const steps = await workflow.listQuickSteps();
       if (steps.length) {
@@ -173,6 +176,7 @@ messenger.menus.onClicked.addListener(async (info, tab) => {
     if (id.startsWith("tl-qs:")) return workflow.runQuickStep(Number(id.slice(6)), msgs);
     if (id === "tl-mute") { const r = await workflow.muteMessages(msgs); return notify(t("Thread muted"), t("New replies will skip the inbox ({n} thread(s)).", { n: r.count })); }
     if (id === "tl-cleanup-sender") { const r = await workflow.cleanupSender(msgs[0]); return notify(t("Clean up sender"), t("{n} message(s) from {email}", { n: r.count, email: r.email })); }
+    if (id === "tl-ai-label") return aiLabels.labelMessages(msgs);
     if (id === "tl-ai-sum") return openPage(`ui/message/message.html?messageId=${msgs[0].id}&action=summarize&standalone=1`);
   } catch (e) {
     await notify(t("Error"), e.message || String(e));
@@ -305,6 +309,10 @@ const handlers = {
   "cleanup:info": async () => ({ last: await cleanup.lastRun(), rules: cleanup.validRules((await getSettings())["cleanup.rules"]) }),
   // insights
   "insights:compute": () => insights.compute(),
+  // AI labels
+  "aiLabels:selected": async () => aiLabels.labelMessages(await handlers["ctx:selected"]()),
+  "aiLabels:recent": ({ days }) => aiLabels.labelRecent({ days }),
+  "aiLabels:list": () => aiLabels.listLabels(),
   // commands
   "commands:list": () => messenger.commands.getAll(),
   "commands:update": ({ name, shortcut }) => messenger.commands.update({ name, shortcut }),

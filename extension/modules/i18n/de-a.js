@@ -166,7 +166,6 @@ export default {
   "Connection OK. Response: {response}": "Verbindung erfolgreich. Antwort: {response}",
   "Consider putting them in Bcc so they don't see each other's addresses.": "Erwägen Sie, die Empfänger in Bcc zu setzen, damit sie die Adressen der anderen nicht sehen.",
   "Contact photo, or the sender's initials": "Kontaktfoto oder die Initialen des Absenders",
-  "Contact photos need access to your address books (button above).": "Kontaktfotos benötigen Zugriff auf Ihre Adressbücher (Schaltfläche oben).",
   "Contact photos turned off: notifications show the sender's initials": "Kontaktfotos deaktiviert: Benachrichtigungen zeigen die Initialen des Absenders",
   "Conversations, a one-line list with no reading pane, replies above the quote, a single archive folder, inbox tabs, 5-second undo send, snooze and nudges.": "Unterhaltungen, eine einzeilige Liste ohne Vorschaubereich, Antworten über dem Zitat, ein einziger Archivordner, Posteingangs-Tabs, Senden rückgängig machen mit 5 Sekunden, Zurückstellen und Erinnerungen.",
   "Copied": "Kopiert",
