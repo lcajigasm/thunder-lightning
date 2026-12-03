@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "__MSG_extName__",
   "description": "__MSG_extDescription__",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "author": "Thunder Lightning contributors",
   "homepage_url": "https://github.com/lcajigasm/thunder-lightning",
   "default_locale": "en",
@@ -69,6 +69,16 @@
     "tl-dashboard": {
       "suggested_key": { "default": "Alt+Shift+D" },
       "description": "__MSG_cmdDashboard__"
+    }
+  },
+  "experiment_apis": {
+    "tlPrefs": {
+      "schema": "experiments/tlPrefs/schema.json",
+      "parent": {
+        "scopes": ["addon_parent"],
+        "paths": [["tlPrefs"]],
+        "script": "experiments/tlPrefs/implementation.js"
+      }
     }
   },
   "permissions": [

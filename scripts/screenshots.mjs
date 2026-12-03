@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Regenerates docs/screenshots/*.png from the dev preview (tests/preview) with headless Chrome,
 // driven over the DevTools protocol (no extra dependencies; needs Node 22+ and Google Chrome).
-//   node scripts/screenshots.mjs [--lang=en|es] [--theme=light|dark] [--chrome=/path/to/chrome]
+//   node scripts/screenshots.mjs [--lang=en|es] [--theme=light|dark] [--only=name,name] [--chrome=/path/to/chrome]
 import { spawn } from "node:child_process";
 import { mkdirSync, writeFileSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -17,7 +17,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const SHOTS = [
   { name: "command-palette", page: "popup", w: 560, h: 445, run: `const q=document.getElementById("q"); q.value=${JSON.stringify(LANG === "es" ? "posponer" : "snooze")}; q.dispatchEvent(new Event("input",{bubbles:true}));` },
-  { name: "options", page: "options", w: 1280, h: 860 },
+  { name: "options", page: "options", w: 1280, h: 860, run: `document.getElementById("sec-general").scrollIntoView();` },
+  { name: "packs", page: "options", w: 1280, h: 860 },
+  { name: "thunderbird-settings", page: "options", w: 1280, h: 860, run: `document.getElementById("sec-thunderbird").scrollIntoView();` },
   { name: "compose", page: "compose", w: 560, h: 540 },
   { name: "message-ai-summary", page: "message", w: 600, h: 700, query: "&action=summarize" },
   { name: "dashboard", page: "dashboard", w: 1200, h: 400 },
@@ -57,7 +59,8 @@ try {
   // English goes to docs/screenshots/, other languages to docs/screenshots/<lang>/
   const DIR = LANG === "en" ? OUT : join(OUT, LANG);
   mkdirSync(DIR, { recursive: true });
-  for (const s of SHOTS) {
+  const only = arg("only", "").split(",").filter(Boolean);
+  for (const s of SHOTS.filter((x) => !only.length || only.includes(x.name))) {
     await c.send("Emulation.setDeviceMetricsOverride", { width: s.w, height: s.h, deviceScaleFactor: 2, mobile: false });
     const loaded = c.once("Page.loadEventFired");
     await c.send("Page.navigate", { url: `http://127.0.0.1:${PORT}/tests/preview/index.html?page=${s.page}${LANG === "en" ? "" : `&lang=${LANG}`}&shot=1${s.query || ""}` });

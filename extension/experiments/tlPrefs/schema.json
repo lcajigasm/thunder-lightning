@@ -1,0 +1,44 @@
+[
+  {
+    "namespace": "tlPrefs",
+    "description": "Reads and writes a fixed allowlist of Thunderbird preferences used by Thunder Lightning's options and configuration packs.",
+    "types": [
+      {
+        "id": "PrefInfo",
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "type": { "type": "string" },
+          "exists": { "type": "boolean" },
+          "value": { "type": "any", "optional": true },
+          "defaultValue": { "type": "any", "optional": true },
+          "hasUserValue": { "type": "boolean" },
+          "locked": { "type": "boolean" }
+        }
+      }
+    ],
+    "functions": [
+      {
+        "name": "get",
+        "type": "function",
+        "async": true,
+        "description": "Describes the given preferences (current value, default value, whether the user changed it).",
+        "parameters": [{ "name": "names", "type": "array", "items": { "type": "string" } }]
+      },
+      {
+        "name": "set",
+        "type": "function",
+        "async": true,
+        "description": "Sets the given preferences. Fails without writing anything if one of them isn't allowed.",
+        "parameters": [{ "name": "values", "type": "object", "additionalProperties": { "type": "any" } }]
+      },
+      {
+        "name": "reset",
+        "type": "function",
+        "async": true,
+        "description": "Restores the given preferences to Thunderbird's default.",
+        "parameters": [{ "name": "names", "type": "array", "items": { "type": "string" } }]
+      }
+    ]
+  }
+]

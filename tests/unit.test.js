@@ -283,3 +283,66 @@ test("i18n: snippet dates fall back to the UI locale when snippets.locale is emp
   finally { setLanguage("en"); }
   assert.equal(expandSnippet("{{date}}", ctx), new Date(2026, 11, 2).toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" }));
 });
+
+// ---------------------------------------------------------------- Thunderbird settings and packs
+import { readFileSync } from "node:fs";
+import { flattenTbPrefs, TB_PREFS, coerceTbPref } from "../extension/modules/tbprefs-catalog.js";
+import { PACKS, packProblems } from "../extension/modules/packs.js";
+import { TB_PREF_DEFAULTS } from "./mock-messenger.js";
+
+test("tbprefs: catalog and the experiment's allowlist list exactly the same prefs and types", () => {
+  const src = readFileSync(new URL("../extension/experiments/tlPrefs/implementation.js", import.meta.url), "utf8");
+  const block = /\/\* ALLOWED-BEGIN \*\/\s*const ALLOWED = (\{[\s\S]*?\});\s*\/\* ALLOWED-END \*\//.exec(src);
+  assert.ok(block, "ALLOWED block found");
+  const allowed = JSON.parse(block[1]);
+  const catalog = Object.fromEntries(flattenTbPrefs().map((p) => [p.name, p.type]));
+  assert.deepEqual(allowed, catalog);
+  assert.deepEqual(Object.keys(TB_PREF_DEFAULTS).sort(), Object.keys(catalog).sort(), "mock defaults cover the catalog");
+});
+
+test("tbprefs: catalog entries are well formed", () => {
+  const names = flattenTbPrefs().map((p) => p.name);
+  assert.equal(new Set(names).size, names.length, "no duplicates");
+  for (const p of flattenTbPrefs()) {
+    assert.ok(["bool", "int", "string"].includes(p.type), p.name);
+    if (p.control === "select") assert.ok(p.options?.length >= 2, p.name);
+    if (p.control === "bool") assert.equal(p.type, "bool", p.name);
+    if (p.enabledBy) assert.ok(p.enabledBy in TB_PREFS, `${p.name} enabledBy`);
+    const def = TB_PREF_DEFAULTS[p.name];
+    if (p.options) assert.ok(p.options.some(([v]) => v === def), `${p.name} default is an option`);
+  }
+});
+
+test("tbprefs: coerceTbPref validates type, options and range", () => {
+  assert.equal(coerceTbPref("mail.uidensity", 2), 2);
+  assert.equal(coerceTbPref("mail.uidensity", "0"), 0);
+  assert.equal(coerceTbPref("mail.uidensity", 7), undefined, "not an option");
+  assert.equal(coerceTbPref("mail.biff.play_sound", "false"), false);
+  assert.equal(coerceTbPref("mail.biff.play_sound", 1), undefined);
+  assert.equal(coerceTbPref("mail.compose.autosaveinterval", 999), 60, "clamped");
+  assert.equal(coerceTbPref("browser.startup.homepage", "x"), undefined, "unknown pref");
+});
+
+test("packs: every value is valid and every pack changes both sides", () => {
+  assert.deepEqual(packProblems(), []);
+  assert.equal(new Set(PACKS.map((p) => p.id)).size, PACKS.length);
+  for (const p of PACKS) {
+    assert.ok(Object.keys(p.tb).length > 0 && Object.keys(p.addon).length > 0, p.id);
+    assert.ok(p.name && p.description && p.inspiredBy && p.icon, p.id);
+  }
+});
+
+test("i18n: Thunderbird settings and packs have Spanish translations", async () => {
+  const { TB_PREF_GROUPS } = await import("../extension/modules/tbprefs-catalog.js");
+  const ES = (await import("../extension/modules/i18n/es.js")).default;
+  const keys = [];
+  for (const g of TB_PREF_GROUPS) {
+    keys.push(g.title);
+    for (const p of g.prefs) {
+      keys.push(p.label.replace(/^\s*·\s*/, ""), p.help);
+      for (const [, l] of p.options || []) keys.push(l);
+    }
+  }
+  for (const p of PACKS) keys.push(p.name, p.description);
+  assert.deepEqual([...new Set(keys)].filter((k) => k && !(k in ES)), []);
+});

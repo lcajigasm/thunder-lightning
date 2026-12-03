@@ -1,5 +1,6 @@
 import { send, $, $$, h, toast } from "../common.js";
 import { initI18n, t, translateDom } from "../../modules/i18n.js";
+import { packsSection, thunderbirdSection, tLabel } from "./tb-sections.js";
 
 let schema, defaults, values;
 let loadedLanguage; // general.language value the page was rendered with
@@ -34,12 +35,6 @@ function reloadIfLanguageChanged() {
   if ((values["general.language"] || "auto") === loadedLanguage) return false;
   location.reload();
   return true;
-}
-
-/** Translate a schema label, keeping the "  · " sub-item prefix outside the dictionary key. */
-function tLabel(label) {
-  const m = /^(\s*·\s*)(.*)$/s.exec(label);
-  return m ? m[1] + t(m[2]) : t(label);
 }
 
 // Native language names are shown untranslated in the interface language picker.
@@ -219,18 +214,21 @@ const TOOLS = { ai: aiTools, unsubscribe: unsubTools, split: splitTools, screene
 
 function renderNav() {
   const nav = $("#nav");
-  const links = schema.map((sec) => {
+  const links = [h("a", { href: "#sec-packs" }, t("Packs"))];
+  links.push(...schema.map((sec) => {
     const master = values[`${sec.id}.enabled`];
     return h("a", { href: `#sec-${sec.id}` }, t(sec.title),
       master === undefined ? null : h("span", { class: `state ${master ? "on" : "off"}` }, master ? t("ON") : t("OFF")));
-  });
+  }));
+  links.push(h("a", { href: "#sec-thunderbird" }, t("Thunderbird settings")));
   links.push(h("a", { href: "#sec-shortcuts" }, t("Keyboard shortcuts")));
   nav.replaceChildren(...links);
 }
 
 async function render() {
   const main = $("#main");
-  const sections = [];
+  inputs.clear();
+  const sections = [await packsSection({ onApplied: reloadAfterPack, flash })];
   for (const sec of schema) {
     const resetSec = h("button", { onclick: async () => {
       const keys = sec.fields.map((f) => f.key);
@@ -245,6 +243,7 @@ async function render() {
       tools,
       ...sec.fields.map((f) => fieldRow(f, sec.id))));
   }
+  sections.push(await thunderbirdSection({ flash }));
   sections.push(await shortcutsSection());
   main.replaceChildren(...sections);
   refreshEnabled();
@@ -254,12 +253,21 @@ async function render() {
 function initSearch() {
   $("#search").addEventListener("input", () => {
     const q = $("#search").value.trim().toLowerCase();
-    for (const { row } of inputs.values()) row.classList.toggle("hidden", Boolean(q) && !row.dataset.text.includes(q));
+    for (const row of $$(".field[data-text]")) row.classList.toggle("hidden", Boolean(q) && !row.dataset.text.includes(q));
     for (const sec of $$("section.sec")) {
       const any = [...sec.querySelectorAll(".field")].some((r) => !r.classList.contains("hidden"));
       sec.classList.toggle("hidden", Boolean(q) && !any);
     }
   });
+}
+
+/** A pack changed settings behind the page's back: reload the values and redraw everything. */
+async function reloadAfterPack() {
+  values = await send("settings:get");
+  if (reloadIfLanguageChanged()) return;
+  const y = window.scrollY;
+  await render();
+  window.scrollTo(0, y);
 }
 
 function initImportExport() {

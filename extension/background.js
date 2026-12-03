@@ -14,6 +14,9 @@ import * as tracking from "./modules/tracking.js";
 import * as snippets from "./modules/snippets.js";
 import * as ai from "./modules/ai/index.js";
 import { allCategories } from "./modules/classifier.js";
+import { TB_PREF_GROUPS } from "./modules/tbprefs-catalog.js";
+import { tbPrefsAvailable, getTbPrefs, setTbPrefs, resetTbPrefs } from "./modules/tbprefs.js";
+import * as packs from "./modules/packs.js";
 
 // ------------------------------------------------------------------ i18n
 // Event pages can restart and receive an event before init() runs, so every entry point awaits this.
@@ -166,6 +169,15 @@ const handlers = {
   "settings:schema": () => ({ schema: SCHEMA, defaults: DEFAULTS }),
   "settings:set": ({ values }) => setSettings(values),
   "settings:reset": ({ keys }) => resetSettings(keys),
+  // Thunderbird's own settings and configuration packs
+  "tbprefs:catalog": () => ({ groups: TB_PREF_GROUPS, available: tbPrefsAvailable() }),
+  "tbprefs:get": ({ names }) => getTbPrefs(names),
+  "tbprefs:set": ({ values }) => setTbPrefs(values),
+  "tbprefs:reset": ({ names }) => resetTbPrefs(names),
+  "packs:list": () => packs.listPacks(),
+  "packs:preview": ({ id }) => packs.previewPack(id),
+  "packs:apply": ({ id, tb, addon }) => packs.applyPack(id, { tb, addon }),
+  "packs:undo": () => packs.undoLastPack(),
   // context
   "ctx:selected": async () => { const tab = await activeMailTab(); return tab ? selectedMessages(tab) : []; },
   "ctx:folders": () => allFolders(),

@@ -228,7 +228,54 @@ export function createMessenger({ uiLanguage = "en" } = {}) {
       async setBadgeText({ tabId, text }) { messenger.messageDisplayAction._badges[tabId] = text; },
       async setBadgeBackgroundColor() {}, async setTitle() {}
     },
-    permissions: { async contains() { return true; }, async request() { return true; }, async remove() { return true; } }
+    permissions: { async contains() { return true; }, async request() { return true; }, async remove() { return true; } },
+    // The tlPrefs experiment (extension/experiments/tlPrefs) over an in-memory pref store.
+    tlPrefs: {
+      async get(names) { return names.map(describePref); },
+      async set(values) {
+        for (const n of Object.keys(values)) checkPref(n);
+        for (const [n, v] of Object.entries(values)) {
+          if (prefs.locked.has(n)) throw new Error(`Preference is locked: ${n}`);
+          if (typeof v !== (PREF_TYPES[n] === "bool" ? "boolean" : PREF_TYPES[n] === "int" ? "number" : "string")) throw new Error(`Wrong type for ${n}`);
+          prefs.user.set(n, v);
+        }
+        return Object.keys(values).map(describePref);
+      },
+      async reset(names) { for (const n of names) checkPref(n); for (const n of names) if (!prefs.locked.has(n)) prefs.user.delete(n); return names.map(describePref); }
+    }
   };
+  messenger._prefs = prefs;
   return messenger;
+}
+
+// Thunderbird 128 defaults for the prefs in extension/modules/tbprefs-catalog.js.
+export const TB_PREF_DEFAULTS = {
+  "mail.pane_config.dynamic": 0, "mail.threadpane.listview": 0, "mail.uidensity": 1, "mailnews.default_view_flags": 1,
+  "mailnews.default_sort_order": 2, "mail.operate_on_msgs_in_collapsed_threads": true, "mailnews.start_page.enabled": true,
+  "mail.tabs.autoHide": false, "mailnews.mark_message_read.auto": true, "mailnews.mark_message_read.delay": false,
+  "mailnews.mark_message_read.delay.interval": 5, "mail.openMessageBehavior": 2, "mailnews.display.html_as": 0,
+  "mail.inline_attachments": true, "mail.showCondensedAddresses": true, "mail.advance_on_spacebar": true,
+  "mail.close_message_window.on_delete": false, "mail.identity.default.compose_html": true,
+  "mail.identity.default.reply_on_top": 0, "mail.identity.default.sig_bottom": true, "mail.default_send_format": 0,
+  "mail.compose.default_to_paragraph": true, "mail.forward_message_mode": 2, "mail.warn_on_send_accel_key": true,
+  "mail.compose.attachment_reminder": true, "mail.compose.big_attachments.notify": true,
+  "mail.compose.big_attachments.threshold_kb": 5120, "mail.compose.add_link_preview": false, "mail.compose.autosave": true,
+  "mail.compose.autosaveinterval": 5, "mail.spellcheck.inline": true, "mail.SpellCheckBeforeSend": false,
+  "mail.collect_email_address_outgoing": true, "mailnews.sendInBackground": false, "mail.biff.show_alert": true,
+  "mail.biff.alert.show_preview": true, "mail.biff.alert.show_subject": true, "mail.biff.alert.show_sender": true,
+  "mail.biff.use_system_alert": false, "mail.biff.play_sound": true, "mail.biff.show_badge": true,
+  "mail.check_all_imap_folders_for_new": false, "mailnews.message_display.disable_remote_image": true,
+  "mail.phishing.detection.enabled": true, "mail.mdn.report.enabled": true, "mail.receipt.request_return_receipt_on": false,
+  "mailnews.headers.sendUserAgent": true, "mail.e2ee.auto_enable": false, "mail.spam.manualMark": false,
+  "mail.spam.manualMarkMode": 0, "mailnews.ui.junk.manualMarkAsJunkMarksRead": true, "mail.spam.markAsReadOnSpam": false,
+  "mail.identity.default.archive_granularity": 1, "mail.identity.default.archive_keep_folder_structure": false,
+  "mail.shell.checkDefaultClient": true, "mail.minimizeToTray": false, "mail.chat.enabled": true, "mail.tabs.loadInBackground": true
+};
+const PREF_TYPES = Object.fromEntries(Object.entries(TB_PREF_DEFAULTS).map(([k, v]) => [k, typeof v === "boolean" ? "bool" : "int"]));
+const prefs = { user: new Map(), locked: new Set() };
+function checkPref(n) { if (!(n in PREF_TYPES)) throw new Error(`Preference not allowed: ${n}`); }
+function describePref(n) {
+  checkPref(n);
+  const hasUserValue = prefs.user.has(n);
+  return { name: n, type: PREF_TYPES[n], exists: true, value: hasUserValue ? prefs.user.get(n) : TB_PREF_DEFAULTS[n], defaultValue: TB_PREF_DEFAULTS[n], hasUserValue, locked: prefs.locked.has(n) };
 }

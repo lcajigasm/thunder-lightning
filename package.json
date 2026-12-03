@@ -1,6 +1,6 @@
 {
   "name": "thunder-lightning",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "Thunderbird MailExtension: snooze, send later, undo send, follow-ups, split inbox, screener, unsubscribe, tracker detection, snippets, command palette and AI assistant.",
   "license": "MPL-2.0",
@@ -8,7 +8,7 @@
   "scripts": {
     "build:vendor": "esbuild scripts/vendor-entry.js --bundle --format=esm --platform=browser --target=firefox128 --legal-comments=inline --outfile=extension/vendor/anthropic.mjs",
     "test": "node --test tests/",
-    "lint": "web-ext lint --source-dir extension --self-hosted",
+    "lint": "node scripts/lint.mjs",
     "build": "npm run build:vendor && npm test && sh scripts/package.sh"
   },
   "devDependencies": {
