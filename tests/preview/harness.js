@@ -12,6 +12,7 @@ const L = (en, es) => (ES ? es : en);
 // Canned on-device AI output so the AI panels can be previewed and screenshotted.
 m.runtime.sendNativeMessage = async (_host, msg) => {
   const p = `${msg?.instructions || ""}\n${msg?.prompt || ""}`;
+  if (/Answer with only the label id/.test(p)) return { ok: true, text: /shop|sale|offer/i.test(p) ? "marketing" : /meet|reuni/i.test(p) ? "meeting" : "respond" };
   if (/JSON array/i.test(p)) return { ok: true, text: JSON.stringify(L(["Thanks, I'll take a look this week.", "Not interested right now, thanks.", "Could you send me the full catalogue?"], ["Gracias, le echo un vistazo esta semana.", "Ahora mismo no me interesa, gracias.", "¿Me podéis enviar el catálogo completo?"])) };
   if (/summar/i.test(p)) return { ok: true, text: L("- Winter sale: 30% off outerwear until Sunday.\n- Free shipping on orders over $50.\n- No action needed unless you want to buy.", "- Rebajas de invierno: 30 % en abrigos hasta el domingo.\n- Envío gratis en pedidos de más de 50 €.\n- No hace falta hacer nada salvo que quieras comprar.") };
   return { ok: true, text: "Sample reply from Apple Intelligence." };
@@ -37,6 +38,11 @@ await m.runtime.sendMessage({ type: "snooze:apply", ids: [b.id], when: "nextweek
 await m.runtime.sendMessage({ type: "snooze:apply", ids: [c.id], when: "weekend" });
 await m.storage.local.set({ screener: { allow: ["bob@acme.com"], block: [], pending: { "promo@x.biz": { name: "Promo", count: 2, lastSubject: L("You win!", "¡Has ganado!"), lastAt: Date.now() } } } });
 await m.runtime.sendMessage({ type: "settings:set", values: { "ai.enabled": true, "screener.enabled": true, ...(SHOT ? { "ai.provider": "apple" } : {}) } });
+// AI labels on, with Marketing set to mark as read and archive, to show what a label can do.
+{
+  const cur = (await m.runtime.sendMessage({ type: "settings:get" }))["aiLabels.labels"];
+  await m.runtime.sendMessage({ type: "settings:set", values: { "aiLabels.enabled": true, "aiLabels.labels": cur.map((l) => (l.id === "marketing" ? { ...l, markRead: true, archive: true } : l)) } });
+}
 // A month of history so the insights tab has something to show (deterministic, no Math.random).
 if ((query.get("page") || "") === "dashboard") {
   const people = ["Anna Perez <anna@client.com>", "Marco Rossi <marco@studio.it>", "Lena Fischer <lena@acme.com>", "Bob Stone <bob@acme.com>", "Yuki Sato <yuki@kumo.jp>"];

@@ -51,3 +51,8 @@ mark { background: color-mix(in srgb, var(--warn) 35%, transparent); color: inhe
 .pack-kind.addon { color: var(--accent); }
 .pack-undo { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; padding: 8px 10px; border-radius: 6px; background: color-mix(in srgb, var(--accent) 8%, transparent); }
 .tb-group h3 { margin: 18px 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.ai-labels { display: grid; gap: 6px; margin: 0 0 12px; }
+.ai-label { display: grid; grid-template-columns: 170px 1fr auto auto; gap: 10px; align-items: center; padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg2); }
+.ai-label .chip { justify-self: start; color: #fff; font-weight: 600; font-size: 12px; padding: 2px 10px; border-radius: 999px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.ai-label .desc { color: var(--muted); font-size: 12px; }
+.ai-label .does { font-size: 11px; padding: 1px 7px; border-radius: 6px; background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); white-space: nowrap; }

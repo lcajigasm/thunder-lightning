@@ -26,6 +26,10 @@ Sito web: <https://lcajigasm.github.io/thunder-lightning/>
   <img src="docs/screenshots/it/insights.png" alt="Statistiche: volume della posta, ore più intense, categorie, mittenti principali e tempi di risposta" width="860">
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/it/ai-labels.png" alt="Etichette IA: Da rispondere, Per info, Riunione, Marketing e Contatto a freddo, ognuna con il suo significato e ciò che fa" width="860">
+</p>
+
 Altre schermate si trovano in [docs/screenshots](docs/screenshots), con ogni interfaccia tradotta nella propria cartella (ad esempio [docs/screenshots/es](docs/screenshots/es) o [docs/screenshots/de](docs/screenshots/de)).
 
 ## Funzioni
@@ -63,9 +67,12 @@ Diverse funzioni esaminano lo stesso nuovo messaggio nel giro di pochi milliseco
 
 ## Installazione
 
-- **Da addons.thunderbird.net** (quando sarà pubblicato): cerca «Thunder Lightning».
-- **Manualmente:** scarica il file `.xpi` da [Releases](../../releases). In Thunderbird, apri *Componenti aggiuntivi e temi* → ⚙️ → *Installa componente aggiuntivo da file…*
-  Il file `.xpi` di Releases (non quello che termina con `-atn`) si aggiorna da solo: Thunderbird controlla l'ultima release di GitHub circa una volta al giorno e installa da solo le nuove versioni. Per controllare subito, apri *Componenti aggiuntivi e temi* → ⚙️ → *Cerca aggiornamenti*. Le versioni fino alla 1.3.1 non hanno questa funzione, quindi installa a mano una sola volta la prima versione che la include.
+- **Da GitHub, con aggiornamenti automatici tramite GitHub:** scarica `thunder-lightning-<version>.xpi` dall'[ultima release](../../releases/latest). In Thunderbird, apri *Componenti aggiuntivi e temi* → ⚙️ → *Installa componente aggiuntivo da file…*
+
+  > **La versione scaricata da GitHub si aggiorna da sola tramite GitHub.** Thunderbird controlla l'ultima release di GitHub circa una volta al giorno e installa da solo le nuove versioni. Per controllare subito, apri *Componenti aggiuntivi e temi* → ⚙️ → *Cerca aggiornamenti*.
+
+  Copie che non si aggiornano da sole: un `-atn.xpi` preso da una release fino alla 1.5.0 (quella build è solo per addons.thunderbird.net) e le versioni fino alla 1.3.1. Se ne hai una, installa a mano una sola volta il file `.xpi` di GitHub; da allora si mantiene aggiornato da solo.
+- **Da addons.thunderbird.net** (quando sarà pubblicato): cerca «Thunder Lightning». Quella copia riceve gli aggiornamenti da addons.thunderbird.net.
 
 ### Provider IA (facoltativi; l'IA è disattivata per impostazione predefinita)
 
@@ -109,10 +116,9 @@ npm run build        # rebuilds vendor/anthropic.mjs, runs the tests and creates
 1. Aumenta la versione in `extension/manifest.json`, `package.json` e `package-lock.json` e uniscila in `main`.
 2. Pubblica una release di GitHub il cui tag sia quella versione (`v1.3.0` o `1.3.0`).
 3. Il [workflow Release](.github/workflows/release.yml) verifica che il tag corrisponda alla versione, esegue il lint e i test, compila i file seguenti e li allega alla release:
-   - `thunder-lightning-<version>.xpi`: la build per GitHub. Il suo manifest riceve un `update_url` che punta a `releases/latest/download/updates.json`, così le installazioni si aggiornano da sole.
+   - `thunder-lightning-<version>.xpi`: la build per GitHub, l'unico `.xpi` della release. Il suo manifest riceve un `update_url` che punta a `releases/latest/download/updates.json`, così le installazioni si aggiornano da sole tramite GitHub.
    - `updates.json`: il manifest di aggiornamento letto da quelle installazioni (versione, link di download e hash SHA-256 del file `.xpi`). Poiché viene letto dall'*ultima* release, non contrassegnare una release come pre-release o bozza se deve raggiungerle.
-   - `thunder-lightning-<version>-atn.xpi`: lo stesso componente aggiuntivo senza `update_url`, per addons.thunderbird.net.
-   - `thunder-lightning-<version>-source.zip`: l'archivio dei sorgenti per i revisori di addons.thunderbird.net.
+   - `thunder-lightning-<version>-atn-submission.zip`: ciò che va caricato su addons.thunderbird.net, cioè il file `-atn.xpi` (lo stesso componente aggiuntivo senza `update_url`) e l'archivio dei sorgenti per i suoi revisori. Sono compressi in uno zip perché nessuno installi per errore il `-atn.xpi`, dato che quella build non si aggiorna mai da sola.
 
    Per ricompilare i file di una release esistente, esegui il workflow a mano dalla scheda *Actions* con il suo tag.
 

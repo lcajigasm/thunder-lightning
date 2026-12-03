@@ -24,6 +24,7 @@ const SHOTS = [
   { name: "command-palette", page: "popup", w: 560, h: 445, run: `const q=document.getElementById("q"); q.value=${JSON.stringify(SEARCH)}; q.dispatchEvent(new Event("input",{bubbles:true}));` },
   { name: "options", page: "options", w: 1280, h: 860, run: `document.getElementById("sec-general").scrollIntoView();` },
   { name: "packs", page: "options", w: 1280, h: 860 },
+  { name: "ai-labels", page: "options", w: 1280, h: 860, run: `document.getElementById("sec-aiLabels").scrollIntoView();` },
   { name: "thunderbird-settings", page: "options", w: 1280, h: 860, run: `document.getElementById("sec-thunderbird").scrollIntoView();` },
   { name: "compose", page: "compose", w: 560, h: 540 },
   { name: "message-ai-summary", page: "message", w: 600, h: 700, query: "&action=summarize" },

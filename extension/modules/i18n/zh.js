@@ -996,4 +996,11 @@ export default {
   "{n} of {total} message(s) labeled": "已为 {total} 封邮件中的 {n} 封贴上标签",
   "{{labels}} is replaced by the list of labels.": "{{labels}} 会被替换为标签列表。",
   "🏷 AI: label": "🏷 AI：贴标签",
+  "A person is asking the user a direct question or for a reply, a decision or an action.": "有人直接向你提问，或请你回复、做决定或采取行动。",
+  "Information from a person or team that the user should know about but does not need to answer.": "来自个人或团队、你需要知道但无需回复的信息。",
+  "Scheduling: meeting invitations, time proposals, reschedules, calendar updates.": "日程安排：会议邀请、时间提议、改期、日历更新。",
+  "Promotions, sales, newsletters and other bulk marketing.": "促销、特卖、新闻通讯及其他群发营销邮件。",
+  "Unsolicited sales or recruiting outreach from someone the user does not know.": "陌生人发来的未经请求的推销或招聘邮件。",
+  "Marks as read": "标为已读",
+  "Archives": "归档"
 };

@@ -337,4 +337,11 @@ export default {
   "{n} of {total} message(s) labeled": "{n} van {total} bericht(en) gelabeld",
   "{{labels}} is replaced by the list of labels.": "{{labels}} wordt vervangen door de lijst met labels.",
   "🏷 AI: label": "🏷 AI: label",
+  "A person is asking the user a direct question or for a reply, a decision or an action.": "Iemand stelt je een directe vraag of vraagt om een antwoord, een beslissing of een actie.",
+  "Information from a person or team that the user should know about but does not need to answer.": "Informatie van een persoon of team die je moet weten, maar waarop je niet hoeft te antwoorden.",
+  "Scheduling: meeting invitations, time proposals, reschedules, calendar updates.": "Planning: vergaderuitnodigingen, voorstellen voor tijden, verzettingen, agenda-updates.",
+  "Promotions, sales, newsletters and other bulk marketing.": "Aanbiedingen, kortingen, nieuwsbrieven en andere massamarketing.",
+  "Unsolicited sales or recruiting outreach from someone the user does not know.": "Ongevraagde verkoop- of wervingsberichten van iemand die je niet kent.",
+  "Marks as read": "Markeert als gelezen",
+  "Archives": "Archiveert"
 };

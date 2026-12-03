@@ -1,6 +1,6 @@
 {
   "name": "thunder-lightning",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "private": true,
   "description": "Thunderbird MailExtension: snooze, send later, undo send, follow-ups, split inbox, screener, unsubscribe, tracker detection, snippets, command palette and AI assistant.",
   "license": "MPL-2.0",

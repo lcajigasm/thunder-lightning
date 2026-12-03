@@ -26,6 +26,10 @@ Site web : <https://lcajigasm.github.io/thunder-lightning/>
   <img src="docs/screenshots/fr/insights.png" alt="Statistiques : volume de courrier, heures les plus chargées, catégories, principaux expéditeurs et délais de réponse" width="860">
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/fr/ai-labels.png" alt="Étiquettes IA : À répondre, Pour info, Réunion, Promotions et Prospection, chacune avec sa signification et son effet" width="860">
+</p>
+
 D’autres captures d’écran se trouvent dans [docs/screenshots](docs/screenshots), chaque interface traduite ayant son propre dossier (par exemple [docs/screenshots/es](docs/screenshots/es) ou [docs/screenshots/de](docs/screenshots/de)).
 
 ## Fonctions
@@ -63,9 +67,12 @@ Plusieurs fonctions examinent le même nouveau message à quelques millisecondes
 
 ## Installation
 
-- **Depuis addons.thunderbird.net** (une fois le module référencé) : recherchez « Thunder Lightning ».
-- **Manuellement :** téléchargez le `.xpi` depuis les [Releases](../../releases). Dans Thunderbird, ouvrez *Modules complémentaires et thèmes* → ⚙️ → *Installer un module depuis un fichier…*
-  Le `.xpi` des Releases (et non celui se terminant par `-atn`) se met à jour tout seul : Thunderbird vérifie la dernière version GitHub environ une fois par jour et installe les nouvelles versions de lui-même. Pour vérifier tout de suite, ouvrez *Modules complémentaires et thèmes* → ⚙️ → *Rechercher des mises à jour*. Les versions jusqu’à 1.3.1 n’ont pas cette fonction ; installez donc une fois à la main la première version qui l’a.
+- **Depuis GitHub, avec mises à jour automatiques via GitHub :** téléchargez `thunder-lightning-<version>.xpi` depuis la [dernière release](../../releases/latest). Dans Thunderbird, ouvrez *Modules complémentaires et thèmes* → ⚙️ → *Installer un module depuis un fichier…*
+
+  > **La version téléchargée depuis GitHub se met à jour toute seule via GitHub.** Thunderbird vérifie la dernière version GitHub environ une fois par jour et installe les nouvelles versions de lui-même. Pour vérifier tout de suite, ouvrez *Modules complémentaires et thèmes* → ⚙️ → *Rechercher des mises à jour*.
+
+  Copies qui ne se mettent pas à jour toutes seules : un `-atn.xpi` provenant d’une release jusqu’à 1.5.0 (cette version est réservée à addons.thunderbird.net) et les versions jusqu’à 1.3.1. Si vous en avez une, installez une fois à la main le `.xpi` de GitHub ; il se tient ensuite à jour tout seul.
+- **Depuis addons.thunderbird.net** (une fois le module référencé) : recherchez « Thunder Lightning ». Cette copie reçoit ses mises à jour depuis addons.thunderbird.net.
 
 ### Fournisseurs d’IA (facultatif ; l’IA est désactivée par défaut)
 
@@ -109,10 +116,9 @@ npm run build        # rebuilds vendor/anthropic.mjs, runs the tests and creates
 1. Augmentez la version dans `extension/manifest.json`, `package.json` et `package-lock.json`, puis fusionnez-la dans `main`.
 2. Publiez une release GitHub dont le tag est cette version (`v1.3.0` ou `1.3.0`).
 3. Le [workflow Release](.github/workflows/release.yml) vérifie que le tag correspond à la version, exécute le lint et les tests, construit les fichiers ci-dessous et les joint à la release :
-   - `thunder-lightning-<version>.xpi` : la version GitHub. Son manifeste reçoit un `update_url` pointant vers `releases/latest/download/updates.json`, de sorte que les installations se mettent à jour toutes seules.
+   - `thunder-lightning-<version>.xpi` : la version GitHub, le seul `.xpi` de la release. Son manifeste reçoit un `update_url` pointant vers `releases/latest/download/updates.json`, de sorte que les installations se mettent à jour toutes seules via GitHub.
    - `updates.json` : le manifeste de mise à jour que lisent ces installations (version, lien de téléchargement et hachage SHA-256 du `.xpi`). Comme il est lu depuis la *dernière* release, ne marquez pas une release comme préversion ou brouillon si elle doit les atteindre.
-   - `thunder-lightning-<version>-atn.xpi` : le même module sans `update_url`, pour addons.thunderbird.net.
-   - `thunder-lightning-<version>-source.zip` : l’archive des sources pour les relecteurs d’addons.thunderbird.net.
+   - `thunder-lightning-<version>-atn-submission.zip` : ce qu’il faut envoyer à addons.thunderbird.net, à savoir le `-atn.xpi` (le même module sans `update_url`) et l’archive des sources pour ses relecteurs. Ils sont zippés pour que personne n’installe le `-atn.xpi` par erreur, car cette version ne se met jamais à jour toute seule.
 
    Pour reconstruire les fichiers d’une release existante, lancez le workflow à la main depuis l’onglet *Actions* avec son tag.
 

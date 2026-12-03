@@ -2,11 +2,11 @@
 
 ## Submission checklist
 
-1. Publish a GitHub release tagged with the version: the Release workflow attaches `thunder-lightning-<version>-atn.xpi` and `thunder-lightning-<version>-source.zip` to it, among other files. (Locally, `npm ci && npm run build` produces the same files in `dist/`.)
+1. Publish a GitHub release tagged with the version: the Release workflow attaches `thunder-lightning-<version>-atn-submission.zip` to it, among other files. Unzip it to get `thunder-lightning-<version>-atn.xpi` and `thunder-lightning-<version>-source.zip`. (Locally, `npm ci && npm run build` produces the same files in `dist/`.)
 2. Go to https://addons.thunderbird.net/developers/addon/submit/, choose **On this site**, and upload the `-atn.xpi`. Don't upload the plain `.xpi`: it has an `update_url` for GitHub self-updates, which addons.thunderbird.net doesn't accept.
 3. When asked whether the add-on contains generated or bundled code, answer **Yes** and upload the source zip.
 4. Paste the listing text and the reviewer notes below.
-5. Upload the screenshots from `docs/screenshots/` (all in English): `packs.png`, `thunderbird-settings.png`, `command-palette.png`, `message-ai-summary.png`, `options.png`, `compose.png`, `dashboard.png`, `undo-send.png`. For the Spanish version of the listing, upload the same set from `docs/screenshots/es/`. To regenerate them, run `node scripts/screenshots.mjs` (English) and `node scripts/screenshots.mjs --lang=es` (Spanish).
+5. Upload the screenshots from `docs/screenshots/` (all in English): `packs.png`, `thunderbird-settings.png`, `command-palette.png`, `message-ai-summary.png`, `options.png`, `ai-labels.png`, `insights.png`, `compose.png`, `dashboard.png`, `undo-send.png`. For the Spanish version of the listing, upload the same set from `docs/screenshots/es/`. To regenerate them, run `node scripts/screenshots.mjs` (English) and `node scripts/screenshots.mjs --lang=es` (Spanish).
 6. Categories: *Message and News Reading*, *Miscellaneous*. Licence: MPL-2.0. Privacy policy: the contents of `PRIVACY.md`.
 
 ## Listing

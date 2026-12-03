@@ -7,6 +7,7 @@ let loadedLanguage; // general.language value the page was rendered with
 const inputs = new Map(); // key -> { el, field, row, get, set }
 let saveTimer = null;
 const pending = {};
+const afterSave = {}; // key -> callback run once a change to that setting is saved
 
 function flash() {
   const el = $("#saved");
@@ -25,6 +26,7 @@ function queueSave(key, value) {
     for (const k of Object.keys(pending)) delete pending[k];
     values = await send("settings:set", { values: batch });
     if (reloadIfLanguageChanged()) return;
+    for (const k of Object.keys(batch)) afterSave[k]?.();
     flash();
     renderNav();
   }, 350);
@@ -252,7 +254,43 @@ function contactPhotosButton() {
   return h("span", { class: "row", style: { alignItems: "center", gap: "8px" } }, btn, status);
 }
 
-const TOOLS = { notify: notifyTools, ai: aiTools, unsubscribe: unsubTools, split: splitTools, screener: screenerTools };
+// The built-in descriptions are written for the AI in English; show them in the interface language.
+const builtInDescriptions = () => ({
+  "A person is asking the user a direct question or for a reply, a decision or an action.": t("A person is asking the user a direct question or for a reply, a decision or an action."),
+  "Information from a person or team that the user should know about but does not need to answer.": t("Information from a person or team that the user should know about but does not need to answer."),
+  "Scheduling: meeting invitations, time proposals, reschedules, calendar updates.": t("Scheduling: meeting invitations, time proposals, reschedules, calendar updates."),
+  "Promotions, sales, newsletters and other bulk marketing.": t("Promotions, sales, newsletters and other bulk marketing."),
+  "Unsolicited sales or recruiting outreach from someone the user does not know.": t("Unsolicited sales or recruiting outreach from someone the user does not know.")
+});
+
+/** The AI labels as coloured chips (what each one means and does), plus manual labelling. */
+async function aiLabelsTools() {
+  const list = h("div", { class: "ai-labels" });
+  const render = async () => {
+    const labels = await send("aiLabels:list");
+    const desc = builtInDescriptions();
+    list.replaceChildren(...labels.map((l) => h("div", { class: "ai-label" },
+      h("span", { class: "chip", style: { background: l.color } }, l.name),
+      h("span", { class: "desc" }, desc[l.description] || l.description),
+      l.markRead ? h("span", { class: "does" }, t("Marks as read")) : null,
+      l.archive ? h("span", { class: "does" }, t("Archives")) : null)));
+  };
+  afterSave["aiLabels.labels"] = render;
+  await render();
+  const run = (type, payload) => async (e) => {
+    e.target.disabled = true;
+    try { const r = await send(type, payload); toast(t("{n} of {total} message(s) labeled", { n: r.count, total: r.total })); }
+    catch (err) { toast(err.message || String(err), "error"); }
+    e.target.disabled = false;
+  };
+  return h("div", {},
+    h("div", { class: "tools" },
+      h("button", { onclick: run("aiLabels:selected") }, t("AI: label selected messages")),
+      h("button", { onclick: run("aiLabels:recent", { days: 7 }) }, t("AI: label this week's inbox"))),
+    list);
+}
+
+const TOOLS = { aiLabels: aiLabelsTools, notify: notifyTools, ai: aiTools, unsubscribe: unsubTools, split: splitTools, screener: screenerTools };
 
 function renderNav() {
   const nav = $("#nav");
